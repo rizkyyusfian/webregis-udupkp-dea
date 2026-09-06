@@ -1,0 +1,307 @@
+$primary: #0b2545;
+$secondary: #163a63;
+$warning: #c8a24a;
+$body-bg: #f5f7fa;
+$body-color: #172033;
+$font-family-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+$border-radius: 0.75rem;
+$border-radius-lg: 1rem;
+$box-shadow: 0 1rem 2.5rem rgba(11, 37, 69, 0.1);
+
+@import "bootstrap/scss/bootstrap";
+
+:root {
+    --institutional-navy: #0b2545;
+    --institutional-blue: #163a63;
+    --institutional-gold: #c8a24a;
+    --institutional-cream: #fbf8ef;
+}
+
+html {
+    scroll-padding-top: 5rem;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 100% 0%, rgba(200, 162, 74, 0.1), transparent 24rem),
+        #f5f7fa;
+}
+
+:focus-visible {
+    outline: 3px solid #0b2545 !important;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px #fff !important;
+}
+
+.skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 1100;
+    transform: translateY(-160%);
+    transition: transform 0.15s ease-in-out;
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+}
+
+.institutional-bar {
+    min-height: 0.35rem;
+    background: linear-gradient(90deg, #c8a24a 0 18%, #e4ca87 18% 22%, #0b2545 22% 100%);
+}
+
+.brand-mark {
+    display: inline-grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    flex: 0 0 auto;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 50%;
+    color: #0b2545;
+    background: #c8a24a;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+}
+
+.navbar-brand small {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+}
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    background:
+        linear-gradient(120deg, rgba(11, 37, 69, 0.98), rgba(22, 58, 99, 0.92)),
+        #0b2545;
+}
+
+.hero::after {
+    position: absolute;
+    right: -8rem;
+    bottom: -12rem;
+    width: 32rem;
+    height: 32rem;
+    border: 1px solid rgba(200, 162, 74, 0.24);
+    border-radius: 50%;
+    box-shadow: 0 0 0 4rem rgba(200, 162, 74, 0.04), 0 0 0 8rem rgba(200, 162, 74, 0.03);
+    content: "";
+}
+
+.hero .container {
+    position: relative;
+    z-index: 1;
+}
+
+.eyebrow {
+    color: #e4ca87;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.hero-card {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.09);
+    backdrop-filter: blur(0.5rem);
+}
+
+.service-number {
+    display: inline-grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: 50%;
+    color: #0b2545;
+    background: #c8a24a;
+    font-weight: 800;
+}
+
+.section-kicker {
+    color: #8a691e;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.info-card {
+    height: 100%;
+    border: 1px solid rgba(11, 37, 69, 0.1);
+    border-top: 0.25rem solid #c8a24a;
+    box-shadow: 0 0.75rem 2rem rgba(11, 37, 69, 0.06);
+}
+
+.status-panel {
+    border-left: 0.35rem solid #c8a24a;
+    background: var(--institutional-cream);
+}
+
+.footer-link {
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.footer-link:hover {
+    color: #fff;
+}
+
+.account-section {
+    min-height: 68vh;
+    background:
+        linear-gradient(rgba(11, 37, 69, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(11, 37, 69, 0.04) 1px, transparent 1px);
+    background-size: 2rem 2rem;
+}
+
+.account-shell {
+    max-width: 62rem;
+    border: 1px solid rgba(11, 37, 69, 0.1);
+}
+
+.account-aside {
+    position: relative;
+    background: linear-gradient(145deg, #0b2545 15%, #163a63 100%);
+}
+
+.account-aside::after {
+    position: absolute;
+    right: -3rem;
+    bottom: -3rem;
+    width: 10rem;
+    height: 10rem;
+    border: 1.5rem solid rgba(200, 162, 74, 0.16);
+    border-radius: 50%;
+    content: "";
+}
+
+.account-card {
+    max-width: 34rem;
+    border-top: 0.35rem solid #c8a24a;
+}
+
+.admin-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.admin-seal {
+    position: absolute;
+    top: 2rem;
+    right: 2rem;
+    color: rgba(11, 37, 69, 0.16);
+    font-size: 1.25rem;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+}
+
+.account-divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.5rem 0;
+    color: #657184;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+}
+
+.account-divider::before,
+.account-divider::after {
+    height: 1px;
+    flex: 1;
+    background: rgba(11, 37, 69, 0.15);
+    content: "";
+}
+
+.form-control,
+.form-check-input,
+.form-select {
+    border-color: rgba(11, 37, 69, 0.3);
+}
+
+.participant-header {
+    border-bottom: 1px solid rgba(11, 37, 69, 0.08);
+    background:
+        linear-gradient(105deg, rgba(200, 162, 74, 0.12), transparent 38%),
+        rgba(255, 255, 255, 0.72);
+}
+
+.profile-form {
+    max-width: 68rem;
+    margin-inline: auto;
+}
+
+.profile-section {
+    overflow: hidden;
+    border: 1px solid rgba(11, 37, 69, 0.12);
+    box-shadow: 0 0.75rem 2rem rgba(11, 37, 69, 0.055);
+}
+
+.profile-section .card-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-bottom-color: rgba(11, 37, 69, 0.1);
+    padding: 1.1rem 1.5rem;
+    color: #0b2545;
+    background: #fff;
+}
+
+.profile-section .card-header > span {
+    display: inline-grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    color: #0b2545;
+    background: #c8a24a;
+    font-size: 0.78rem;
+    font-weight: 800;
+}
+
+.nip-lock {
+    border-left: 0.3rem solid #c8a24a;
+    border-radius: 0.5rem;
+    padding: 1rem 1.25rem;
+    background: #fbf8ef;
+}
+
+.origin-option {
+    cursor: pointer;
+    border: 1px solid rgba(11, 37, 69, 0.18);
+    border-radius: 0.75rem;
+    padding: 1rem;
+    background: #fff;
+}
+
+.origin-option:has(input:checked) {
+    border-color: #0b2545;
+    box-shadow: inset 0 0 0 1px #0b2545;
+    background: rgba(11, 37, 69, 0.035);
+}
+
+.profile-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    border-top: 1px solid rgba(11, 37, 69, 0.12);
+    padding: 1rem;
+    background: rgba(245, 247, 250, 0.96);
+    backdrop-filter: blur(0.5rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}

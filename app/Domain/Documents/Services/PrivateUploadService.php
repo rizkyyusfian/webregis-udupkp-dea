@@ -1,0 +1,170 @@
+<?php
+
+namespace App\Domain\Documents\Services;
+
+use App\Domain\Applications\Enums\ApplicationStatus;
+use App\Domain\Applications\Services\RevisionScope;
+use App\Models\DocumentUpload;
+use App\Models\PeriodRequirement;
+use App\Models\Registration;
+use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use RuntimeException;
+use Throwable;
+
+final class PrivateUploadService
+{
+    public function __construct(private readonly PhotoRuleValidator $photoValidator) {}
+
+    public function store(User $owner, PeriodRequirement $requirement, UploadedFile $file): DocumentUpload
+    {
+        return $this->storeFile($owner, $requirement, $file, false);
+    }
+
+    public function storeRevision(User $owner, Registration $registration, string $snapshotKey, UploadedFile $file): DocumentUpload
+    {
+        return DB::transaction(function () use ($owner, $registration, $snapshotKey, $file): DocumentUpload {
+            $locked = Registration::query()->lockForUpdate()->findOrFail($registration->id);
+
+            if ($locked->participant_id !== $owner->id) {
+                abort(403);
+            }
+
+            if ($locked->status !== ApplicationStatus::RevisionRequired) {
+                throw ValidationException::withMessages(['status' => 'Dokumen hanya dapat diganti saat pengajuan memerlukan perbaikan.']);
+            }
+
+            $entry = app(RevisionScope::class)->for($locked)['documents']->get($snapshotKey);
+
+            if (! is_array($entry)) {
+                throw ValidationException::withMessages(['document' => 'Dokumen ini tidak ditandai untuk diperbaiki.']);
+            }
+
+            $periodRequirement = PeriodRequirement::query()->findOrFail($entry['snapshot']['period_requirement_id']);
+
+            return $this->storeFile($owner, $periodRequirement, $file, true);
+        }, 3);
+    }
+
+    private function storeFile(User $owner, PeriodRequirement $requirement, UploadedFile $file, bool $allowInactive): DocumentUpload
+    {
+        $requirement->loadMissing('requirement');
+        $errors = $this->validationErrors($requirement, $file);
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages(['document' => $errors]);
+        }
+
+        $extension = strtolower($file->getClientOriginalExtension());
+        $mimeType = strtolower((string) $file->getMimeType());
+        $uuid = (string) Str::uuid();
+        $temporaryPath = '_temporary/'.$uuid.'.part';
+        $finalPath = 'documents/'.$uuid.'.'.$extension;
+        $disk = Storage::disk('private');
+
+        try {
+            $stream = fopen($file->getRealPath(), 'rb');
+
+            if ($stream === false) {
+                throw new RuntimeException('Berkas unggahan tidak dapat dibaca.');
+            }
+
+            try {
+                if (! $disk->put($temporaryPath, $stream)) {
+                    throw new RuntimeException('Berkas sementara tidak dapat disimpan.');
+                }
+            } finally {
+                fclose($stream);
+            }
+
+            return DB::transaction(function () use ($owner, $requirement, $file, $extension, $mimeType, $temporaryPath, $finalPath, $disk, $allowInactive): DocumentUpload {
+                $lockedOwner = User::query()->lockForUpdate()->findOrFail($owner->id);
+                $lockedRequirement = PeriodRequirement::query()
+                    ->with('requirement')
+                    ->lockForUpdate()
+                    ->findOrFail($requirement->id);
+
+                if (! $allowInactive && (! $lockedRequirement->is_active || ! $lockedRequirement->requirement->is_active)) {
+                    throw ValidationException::withMessages([
+                        'document' => 'Persyaratan ini sudah tidak aktif.',
+                    ]);
+                }
+
+                $existing = DocumentUpload::query()
+                    ->where('owner_id', $lockedOwner->id)
+                    ->where('period_requirement_id', $lockedRequirement->id)
+                    ->lockForUpdate()
+                    ->get();
+                $nextVersion = ((int) $existing->max('version')) + 1;
+
+                DocumentUpload::query()
+                    ->whereKey($existing->pluck('id'))
+                    ->where('is_latest', true)
+                    ->update(['is_latest' => false, 'latest_slot' => null]);
+
+                $dimensions = str_starts_with($mimeType, 'image/') ? @getimagesize($file->getRealPath()) : false;
+                $document = $lockedOwner->documentUploads()->create([
+                    'period_requirement_id' => $lockedRequirement->id,
+                    'version' => $nextVersion,
+                    'is_latest' => true,
+                    'disk' => 'private',
+                    'path' => $finalPath,
+                    'original_name' => mb_substr(basename($file->getClientOriginalName()), 0, 255),
+                    'extension' => $extension,
+                    'mime_type' => $mimeType,
+                    'size_bytes' => (int) $file->getSize(),
+                    'width' => $dimensions === false ? null : $dimensions[0],
+                    'height' => $dimensions === false ? null : $dimensions[1],
+                    'checksum_sha256' => hash_file('sha256', $file->getRealPath()),
+                ]);
+
+                if (! $disk->move($temporaryPath, $finalPath)) {
+                    throw new RuntimeException('Berkas tidak dapat dipindahkan ke penyimpanan privat.');
+                }
+
+                return $document;
+            }, 3);
+        } catch (Throwable $exception) {
+            $disk->delete([$temporaryPath, $finalPath]);
+
+            throw $exception;
+        }
+    }
+
+    /** @return list<string> */
+    private function validationErrors(PeriodRequirement $applicability, UploadedFile $file): array
+    {
+        if (! $file->isValid()) {
+            return ['Berkas gagal diunggah. Silakan pilih berkas kembali.'];
+        }
+
+        $definition = $applicability->requirement;
+        $extension = strtolower($file->getClientOriginalExtension());
+        $mimeType = strtolower((string) $file->getMimeType());
+        $errors = [];
+
+        if (! in_array($extension, $definition->accepted_extensions, true)) {
+            $errors[] = 'Ekstensi berkas tidak sesuai dengan persyaratan.';
+        }
+
+        if (! in_array($mimeType, $definition->accepted_mime_types, true)) {
+            $errors[] = 'Jenis isi berkas tidak sesuai dengan persyaratan.';
+        }
+
+        $maximumKb = min(2048, $definition->max_size_kb);
+
+        if (($file->getSize() ?: 0) > $maximumKb * 1024) {
+            $errors[] = "Ukuran berkas tidak boleh melebihi {$maximumKb} KB.";
+        }
+
+        if ($definition->code === 'photo') {
+            $errors = [...$errors, ...$this->photoValidator->validate($file)];
+        }
+
+        return array_values(array_unique($errors));
+    }
+}
