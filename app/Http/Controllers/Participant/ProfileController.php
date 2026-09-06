@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Participant;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Participant\UpdateProfileRequest;
 use App\Models\Institution;
+use App\Models\RegistrationPeriod;
 use App\Models\WorkUnit;
 use App\Support\DisplayName;
 use Illuminate\Http\RedirectResponse;
@@ -18,6 +19,7 @@ final class ProfileController extends Controller
     {
         return view('participant.dashboard', [
             'profile' => $request->user()->participantProfile,
+            'activePeriod' => RegistrationPeriod::active()->first(),
             'notifications' => $request->user()->inAppNotifications()->latest()->limit(10)->get(),
             'registrations' => $request->user()->registrations()->with(['period', 'category', 'upkpLevel'])->latest()->get(),
         ]);

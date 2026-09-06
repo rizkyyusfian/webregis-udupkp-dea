@@ -1,20 +1,29 @@
-@extends('layouts.public')
+@extends('layouts.participant')
 
 @section('title', 'Status Pengajuan | Registrasi UD-UPKP')
 
 @section('content')
     <section class="participant-header py-5" aria-labelledby="application-title"><div class="container">
-        <p class="section-kicker mb-2">Pengajuan peserta</p>
         <h1 class="display-6 fw-bold text-primary" id="application-title">{{ $registration->code ?? 'Draf registrasi' }}</h1>
         <p class="lead text-secondary mb-0">{{ $registration->category->name }}{{ $registration->upkpLevel ? ' · '.$registration->upkpLevel->name : '' }}</p>
     </div></section>
     <section class="pb-5"><div class="container"><div class="row g-4">
         <div class="col-lg-8"><article class="card info-card"><div class="card-body p-4 p-lg-5">
-            <h2 class="h4 text-primary">Status: {{ $registration->status->label() }}</h2>
+            <h2 class="h4 text-primary">Status pengajuan</h2>
+            <div class="mb-3"><x-participant.status :status="$registration->status" /></div>
+            <p class="text-secondary status-description">{{ match($registration->status->value) {
+                'draft' => 'Pengajuan belum dikirim. Lengkapi dokumen dan periksa kembali data Anda.',
+                'revision_required' => 'Periksa catatan administrator, lalu perbaiki bagian yang ditandai.',
+                'verified' => 'Pemeriksaan administrasi selesai. Bukti registrasi Anda tersedia untuk diunduh.',
+                'ineligible' => 'Pengajuan dinyatakan tidak memenuhi syarat berdasarkan hasil pemeriksaan administrasi.',
+                'cancelled' => 'Pengajuan telah dibatalkan dan tetap disimpan dalam riwayat.',
+                default => 'Pengajuan sudah diterima. Pantau halaman ini untuk hasil pemeriksaan administrasi.',
+            } }}</p>
+            @if ($registration->status->value === 'draft' && $registration->period->isOpenAt(now()))<a class="btn btn-primary mb-4" href="{{ route('participant.registrations.create') }}">Lanjutkan draf</a>@endif
             <dl class="row mb-0">
                 <dt class="col-sm-4">Periode</dt><dd class="col-sm-8">{{ $registration->period->name }}</dd>
-                <dt class="col-sm-4">Waktu pengiriman</dt><dd class="col-sm-8">{{ $registration->submitted_at?->timezone('Asia/Jayapura')->format('d-m-Y H.i').' WIT' ?? 'Belum dikirim' }}</dd>
-                <dt class="col-sm-4">Jumlah submission</dt><dd class="col-sm-8">{{ $registration->submissions->count() }}</dd>
+                <dt class="col-sm-4">Waktu pengiriman</dt><dd class="col-sm-8">{{ $registration->submitted_at ? $registration->submitted_at->timezone('Asia/Jayapura')->format('d-m-Y H.i').' WIT' : 'Belum dikirim' }}</dd>
+                <dt class="col-sm-4">Jumlah pengiriman</dt><dd class="col-sm-8">{{ $registration->submissions->count() }}</dd>
             </dl>
             @if ($registration->statusHistories->isNotEmpty())
                 <h3 class="h5 text-primary mt-4">Riwayat status</h3>

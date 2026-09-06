@@ -1,4 +1,4 @@
-@extends('layouts.public')
+@extends('layouts.participant')
 
 @section('title', 'Profil Peserta | Registrasi UD-UPKP')
 
@@ -31,7 +31,6 @@
     <section class="participant-header py-5" aria-labelledby="profile-title">
         <div class="container py-lg-3">
             <a class="small fw-semibold text-decoration-none" href="{{ route('participant.dashboard') }}">&larr; Kembali ke dasbor</a>
-            <p class="section-kicker mt-4 mb-2">Identitas peserta</p>
             <h1 class="display-6 fw-bold text-primary mb-3" id="profile-title">Profil dan data kepegawaian</h1>
             <p class="lead text-secondary mb-0">Pastikan data sesuai dokumen kepegawaian terbaru sebelum membuat pengajuan.</p>
         </div>
@@ -43,16 +42,17 @@
                 <div class="alert alert-danger profile-error-summary" id="profile-error-summary" role="alert" tabindex="-1">
                     <h2 class="h5">Profil belum dapat disimpan</h2>
                     <p class="mb-2">Periksa kembali bagian yang ditandai berikut.</p>
-                    <ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+                    <ul class="mb-0">@foreach ($errors->messages() as $field => $messages) @foreach($messages as $error)<li><a href="#{{ match($field) { 'holds_position' => 'holds_position_0', 'is_newly_transferred' => 'is_newly_transferred_0', 'origin_type' => 'office-heading', default => $field } }}">{{ $error }}</a></li>@endforeach @endforeach</ul>
                 </div>
             @endif
 
+            <nav class="workflow-nav" aria-label="Bagian profil"><a href="#identity-heading">Identitas</a><a href="#rank-heading">Pangkat</a><a href="#position-heading">Jabatan</a><a href="#office-heading">Instansi dan kontak</a></nav>
             <form method="post" action="{{ route('participant.profile.update') }}" class="profile-form" data-profile-form novalidate>
                 @csrf
                 @method('PUT')
 
                 <section class="card profile-section mb-4" aria-labelledby="identity-heading">
-                    <div class="card-header"><span>01</span><h2 class="h4 mb-0" id="identity-heading">Identitas pribadi</h2></div>
+                    <div class="card-header"><h2 class="h4 mb-0" id="identity-heading">Identitas pribadi</h2></div>
                     <div class="card-body p-4 p-lg-5">
                         <div class="nip-lock mb-4" aria-label="NIP akun terkunci">
                             <span class="small text-uppercase fw-bold text-secondary">NIP</span>
@@ -73,7 +73,7 @@
                 </section>
 
                 <section class="card profile-section mb-4" aria-labelledby="rank-heading">
-                    <div class="card-header"><span>02</span><h2 class="h4 mb-0" id="rank-heading">Pangkat dan SK terakhir</h2></div>
+                    <div class="card-header"><h2 class="h4 mb-0" id="rank-heading">Pangkat dan SK terakhir</h2></div>
                     <div class="card-body p-4 p-lg-5">
                         <div class="row g-4">
                             @foreach ($rankFields as [$field, $label, $type, $placeholder, $columns])
@@ -89,7 +89,7 @@
                 </section>
 
                 <section class="card profile-section mb-4" aria-labelledby="position-heading">
-                    <div class="card-header"><span>03</span><h2 class="h4 mb-0" id="position-heading">Jabatan</h2></div>
+                    <div class="card-header"><h2 class="h4 mb-0" id="position-heading">Jabatan</h2></div>
                     <div class="card-body p-4 p-lg-5"><div class="row g-4">
                         <div class="col-12">
                             <label class="form-label fw-semibold" for="position">Jabatan saat ini <span aria-hidden="true">*</span></label>
@@ -117,7 +117,7 @@
                 </section>
 
                 <section class="card profile-section mb-4" aria-labelledby="office-heading">
-                    <div class="card-header"><span>04</span><h2 class="h4 mb-0" id="office-heading">Asal instansi dan kontak</h2></div>
+                    <div class="card-header"><h2 class="h4 mb-0" id="office-heading">Asal instansi dan kontak</h2></div>
                     <div class="card-body p-4 p-lg-5">
                         <fieldset class="mb-4">
                             <legend class="form-label fw-semibold fs-6">Asal instansi <span aria-hidden="true">*</span></legend>

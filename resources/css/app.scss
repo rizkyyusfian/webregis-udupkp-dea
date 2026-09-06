@@ -15,6 +15,21 @@ $box-shadow: 0 1rem 2.5rem rgba(11, 37, 69, 0.1);
     --institutional-blue: #163a63;
     --institutional-gold: #c8a24a;
     --institutional-cream: #fbf8ef;
+    --gold-light: #e4ca87;
+    --gold-ink: #8a691e;
+    --surface-page: #f5f7fa;
+    --surface: #fff;
+    --surface-muted: #eaf0f6;
+    --text-ink: #172033;
+    --text-muted: #4c5d72;
+    --border-subtle: #d5dce5;
+    --border-control: #8492a4;
+    --text-placeholder: #586779;
+    --text-danger: #b42332;
+    --radius-sm: 8px;
+    --radius-panel: 12px;
+    --layer-actions: 1010;
+    --layer-navigation: 1020;
 }
 
 html {
@@ -23,15 +38,14 @@ html {
 
 body {
     min-height: 100vh;
-    background:
-        radial-gradient(circle at 100% 0%, rgba(200, 162, 74, 0.1), transparent 24rem),
-        #f5f7fa;
+    background: var(--surface-page);
+    overflow-wrap: anywhere;
 }
 
 :focus-visible {
-    outline: 3px solid #0b2545 !important;
+    outline: 3px solid var(--institutional-navy) !important;
     outline-offset: 3px;
-    box-shadow: 0 0 0 3px #fff !important;
+    box-shadow: 0 0 0 3px var(--surface) !important;
 }
 
 .skip-link {
@@ -49,7 +63,7 @@ body {
 
 .institutional-bar {
     min-height: 0.35rem;
-    background: linear-gradient(90deg, #c8a24a 0 18%, #e4ca87 18% 22%, #0b2545 22% 100%);
+    background: linear-gradient(90deg, var(--institutional-gold) 0 18%, var(--gold-light) 18% 22%, var(--institutional-navy) 22% 100%);
 }
 
 .brand-mark {
@@ -60,8 +74,8 @@ body {
     flex: 0 0 auto;
     border: 1px solid rgba(255, 255, 255, 0.45);
     border-radius: 50%;
-    color: #0b2545;
-    background: #c8a24a;
+    color: var(--institutional-navy);
+    background: var(--institutional-gold);
     font-size: 0.72rem;
     font-weight: 800;
     letter-spacing: 0.06em;
@@ -75,25 +89,10 @@ body {
 }
 
 .hero {
-    position: relative;
-    overflow: hidden;
-    color: #fff;
-    background:
-        linear-gradient(120deg, rgba(11, 37, 69, 0.98), rgba(22, 58, 99, 0.92)),
-        #0b2545;
+    color: var(--surface);
+    background: var(--institutional-navy);
 }
 
-.hero::after {
-    position: absolute;
-    right: -8rem;
-    bottom: -12rem;
-    width: 32rem;
-    height: 32rem;
-    border: 1px solid rgba(200, 162, 74, 0.24);
-    border-radius: 50%;
-    box-shadow: 0 0 0 4rem rgba(200, 162, 74, 0.04), 0 0 0 8rem rgba(200, 162, 74, 0.03);
-    content: "";
-}
 
 .hero .container {
     position: relative;
@@ -101,7 +100,7 @@ body {
 }
 
 .eyebrow {
-    color: #e4ca87;
+    color: var(--gold-light);
     font-size: 0.78rem;
     font-weight: 800;
     letter-spacing: 0.14em;
@@ -109,24 +108,12 @@ body {
 }
 
 .hero-card {
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(255, 255, 255, 0.09);
-    backdrop-filter: blur(0.5rem);
+    background: var(--institutional-blue);
 }
 
-.service-number {
-    display: inline-grid;
-    width: 2rem;
-    height: 2rem;
-    place-items: center;
-    border-radius: 50%;
-    color: #0b2545;
-    background: #c8a24a;
-    font-weight: 800;
-}
 
 .section-kicker {
-    color: #8a691e;
+    color: var(--gold-ink);
     font-size: 0.75rem;
     font-weight: 800;
     letter-spacing: 0.12em;
@@ -135,14 +122,12 @@ body {
 
 .info-card {
     height: 100%;
-    border: 1px solid rgba(11, 37, 69, 0.1);
-    border-top: 0.25rem solid #c8a24a;
-    box-shadow: 0 0.75rem 2rem rgba(11, 37, 69, 0.06);
+    border: 1px solid var(--border-subtle);
+    box-shadow: none;
 }
 
 .status-panel {
-    border-left: 0.35rem solid #c8a24a;
-    background: var(--institutional-cream);
+    background: var(--surface-muted);
 }
 
 .footer-link {
@@ -150,15 +135,12 @@ body {
 }
 
 .footer-link:hover {
-    color: #fff;
+    color: var(--surface);
 }
 
 .account-section {
     min-height: 68vh;
-    background:
-        linear-gradient(rgba(11, 37, 69, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(11, 37, 69, 0.04) 1px, transparent 1px);
-    background-size: 2rem 2rem;
+    background: var(--surface-page);
 }
 
 .account-shell {
@@ -167,24 +149,13 @@ body {
 }
 
 .account-aside {
-    position: relative;
-    background: linear-gradient(145deg, #0b2545 15%, #163a63 100%);
+    background: var(--institutional-navy);
 }
 
-.account-aside::after {
-    position: absolute;
-    right: -3rem;
-    bottom: -3rem;
-    width: 10rem;
-    height: 10rem;
-    border: 1.5rem solid rgba(200, 162, 74, 0.16);
-    border-radius: 50%;
-    content: "";
-}
 
 .account-card {
     max-width: 34rem;
-    border-top: 0.35rem solid #c8a24a;
+    border: 1px solid var(--border-subtle);
 }
 
 .admin-card {
@@ -192,22 +163,13 @@ body {
     overflow: hidden;
 }
 
-.admin-seal {
-    position: absolute;
-    top: 2rem;
-    right: 2rem;
-    color: rgba(11, 37, 69, 0.16);
-    font-size: 1.25rem;
-    font-weight: 900;
-    letter-spacing: 0.12em;
-}
 
 .account-divider {
     display: flex;
     align-items: center;
     gap: 1rem;
     margin: 1.5rem 0;
-    color: #657184;
+    color: var(--text-muted);
     font-size: 0.8rem;
     text-transform: uppercase;
 }
@@ -227,10 +189,8 @@ body {
 }
 
 .participant-header {
-    border-bottom: 1px solid rgba(11, 37, 69, 0.08);
-    background:
-        linear-gradient(105deg, rgba(200, 162, 74, 0.12), transparent 38%),
-        rgba(255, 255, 255, 0.72);
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--surface);
 }
 
 .profile-form {
@@ -240,8 +200,7 @@ body {
 
 .profile-section {
     overflow: hidden;
-    border: 1px solid rgba(11, 37, 69, 0.12);
-    box-shadow: 0 0.75rem 2rem rgba(11, 37, 69, 0.055);
+    border: 1px solid var(--border-subtle);
 }
 
 .profile-section .card-header {
@@ -250,8 +209,8 @@ body {
     gap: 1rem;
     border-bottom-color: rgba(11, 37, 69, 0.1);
     padding: 1.1rem 1.5rem;
-    color: #0b2545;
-    background: #fff;
+    color: var(--institutional-navy);
+    background: var(--surface);
 }
 
 .profile-section .card-header > span {
@@ -261,17 +220,17 @@ body {
     place-items: center;
     flex: 0 0 auto;
     border-radius: 50%;
-    color: #0b2545;
-    background: #c8a24a;
+    color: var(--institutional-navy);
+    background: var(--institutional-gold);
     font-size: 0.78rem;
     font-weight: 800;
 }
 
 .nip-lock {
-    border-left: 0.3rem solid #c8a24a;
-    border-radius: 0.5rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
     padding: 1rem 1.25rem;
-    background: #fbf8ef;
+    background: var(--surface-muted);
 }
 
 .origin-option {
@@ -279,23 +238,22 @@ body {
     border: 1px solid rgba(11, 37, 69, 0.18);
     border-radius: 0.75rem;
     padding: 1rem;
-    background: #fff;
+    background: var(--surface);
 }
 
 .origin-option:has(input:checked) {
-    border-color: #0b2545;
-    box-shadow: inset 0 0 0 1px #0b2545;
+    border-color: var(--institutional-navy);
+    box-shadow: inset 0 0 0 1px var(--institutional-navy);
     background: rgba(11, 37, 69, 0.035);
 }
 
 .profile-actions {
     position: sticky;
     bottom: 0;
-    z-index: 5;
-    border-top: 1px solid rgba(11, 37, 69, 0.12);
+    z-index: var(--layer-actions);
+    border-top: 1px solid var(--border-subtle);
     padding: 1rem;
-    background: rgba(245, 247, 250, 0.96);
-    backdrop-filter: blur(0.5rem);
+    background: var(--surface-page);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -305,3 +263,6 @@ body {
         animation-duration: 0.01ms !important;
     }
 }
+
+@import "./participant";
+@import "./interface";

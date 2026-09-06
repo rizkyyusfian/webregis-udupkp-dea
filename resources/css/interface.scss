@@ -1,0 +1,76 @@
+// Shared interaction and surface rules across public, participant, and admin pages.
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+.hero-supporting { color: var(--surface); }
+.btn, .navbar-toggler, .page-link {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.btn { border-radius: var(--radius-sm); }
+.nav-link { min-height: 44px; }
+.form-control, .form-select { min-height: 44px; border-color: var(--border-control); }
+.form-control::placeholder { color: var(--text-placeholder); opacity: 1; }
+.text-danger { color: var(--text-danger) !important; }
+.btn-outline-danger { --bs-btn-color: var(--text-danger); --bs-btn-border-color: var(--text-danger); --bs-btn-hover-bg: var(--text-danger); --bs-btn-hover-border-color: var(--text-danger); }
+.badge { white-space: normal; line-height: 1.4; }
+.pagination { flex-wrap: wrap; row-gap: .5rem; }
+.card { box-shadow: none !important; }
+.brand-mark { white-space: nowrap; }
+.account-table { min-width: 46rem; }
+.account-table td:first-child { min-width: 13rem; }
+.account-table td:nth-child(2) { min-width: 8rem; }
+.account-edit-form { width: min(28rem, calc(100vw - 4rem)); min-width: 16rem; }
+.admin-app {
+    .admin-header { background: var(--surface); border-bottom: 1px solid var(--border-subtle); }
+    .navbar-brand { color: var(--institutional-navy); font-size: 1rem; white-space: normal; margin: 0; }
+    .brand-caption { color: var(--text-muted); font-size: .75rem; }
+    .admin-workspace { display: grid; min-height: calc(100vh - 80px); }
+    .admin-navigation { background: var(--surface); border-bottom: 1px solid var(--border-subtle); align-content: start; padding: 0; }
+    .admin-navigation .nav { padding: .75rem; }
+    .admin-navigation .nav-link { color: var(--text-muted); border-radius: var(--radius-sm); display: flex; align-items: center; font-weight: 500; }
+    .admin-navigation .nav-link:hover, .admin-navigation .nav-link.active { color: var(--institutional-navy); background: var(--surface-muted); }
+    .admin-navigation .nav-link.active { font-weight: 700; }
+    main { min-width: 0; }
+    main .container { max-width: 1280px; padding-inline: 1.25rem; }
+    h1.display-6 { font-size: 2rem; }
+    .text-secondary { color: var(--text-muted) !important; }
+    .card { background: var(--surface); border: 1px solid var(--border-subtle) !important; border-radius: var(--radius-panel); }
+    .info-card { height: auto; }
+    .table { --bs-table-bg: transparent; }
+    .table td, .table th { padding-block: .9rem; }
+    .admin-task-list { list-style: none; padding: 0; }
+    .admin-task-list li { border-bottom: 1px solid var(--border-subtle); }
+    .admin-task-list a { display: block; padding-block: 1rem; text-decoration: none; }
+    .admin-task-list a:hover strong { text-decoration: underline; }
+    .admin-task-list span { display: block; color: var(--text-muted); margin-top: .25rem; }
+    @media (min-width: 992px) {
+        .admin-workspace { grid-template-columns: 15rem minmax(0, 1fr); }
+        .admin-navigation { border-inline-end: 1px solid var(--border-subtle); border-bottom: 0; display: block; }
+        .admin-navigation .navbar-collapse { position: sticky; top: 0; }
+        main .container { padding-inline: 2rem; }
+    }
+}
+@media (max-width: 575.98px) {
+    .navbar-brand { font-size: .875rem; gap: .5rem !important; margin-inline-end: 0; }
+    .navbar-brand .brand-mark { width: 2rem; height: 2rem; }
+    .navbar > .container { column-gap: .25rem; }
+    .navbar-brand small { font-size: .65rem; letter-spacing: 0; }
+    .hero .display-4 { font-size: 2rem; }
+    .admin-app h1.display-6 { font-size: 1.65rem; }
+    .btn { white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { .btn, .nav-link, .page-link { transition: none; } }
+
+.institutional-logo {
+    display: block;
+    width: 46px;
+    height: 48px;
+    object-fit: contain;
+    flex: 0 0 auto;
+}
+@media (max-width: 575.98px) {
+    .institutional-logo { width: 36px; height: 38px; }
+}

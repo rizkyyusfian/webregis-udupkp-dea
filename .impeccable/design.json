@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-09-06T11:15:06.679379+00:00",
+  "title": "Design System: Registrasi UD-UPKP",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "focus-separation",
+        "value": "0 0 0 3px #fff",
+        "purpose": "Separate the navy keyboard outline from its background."
+      }
+    ],
+    "motion": [
+      {
+        "name": "skip-link",
+        "value": "transform 0.15s ease-in-out",
+        "purpose": "Existing keyboard skip-link transition."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "576px"
+      },
+      {
+        "name": "tablet",
+        "value": "768px"
+      },
+      {
+        "name": "navigation",
+        "value": "992px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Existing Bootstrap primary action with local navy palette.",
+      "html": "<button class=\"example-primary\">Lengkapi profil</button>",
+      "css": ".example-primary{font:600 1rem/1.5 system-ui;padding:.375rem .75rem;min-height:44px;border:1px solid var(--institutional-navy);border-radius:var(--radius-sm);color:var(--surface);background:var(--institutional-navy)}.example-primary:hover{background:var(--institutional-blue)}.example-primary:focus-visible{outline:3px solid var(--institutional-navy);outline-offset:3px;box-shadow:0 0 0 3px var(--surface)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "description": "Secondary navigation or reversible action.",
+      "html": "<button class=\"secondary\">Kembali ke daftar</button>",
+      "css": ".secondary{font:600 1rem/1.5 system-ui;min-height:44px;padding:.375rem .75rem;border:1px solid var(--institutional-navy);border-radius:var(--radius-sm);color:var(--institutional-navy);background:var(--surface)}.secondary:hover{background:var(--surface-muted)}.secondary:focus-visible{outline:3px solid var(--institutional-navy);outline-offset:3px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "description": "Visible label and readable border for form input.",
+      "html": "<label for=\"example-name\">Nama lengkap</label><input id=\"example-name\" placeholder=\"Sesuai dokumen kepegawaian\">",
+      "css": "label{display:block;font:600 1rem/1.5 system-ui;margin-bottom:.5rem}input{box-sizing:border-box;width:100%;min-height:44px;padding:.375rem .75rem;border:1px solid var(--border-control);border-radius:var(--radius-panel);background:var(--surface);color:var(--text-ink);font:1rem/1.5 system-ui}input::placeholder{color:var(--text-placeholder)}input:focus-visible{outline:3px solid var(--institutional-navy);outline-offset:3px}"
+    },
+    {
+      "name": "Administrator Navigation",
+      "kind": "nav",
+      "description": "Active destination with a text label and restrained tint.",
+      "html": "<nav aria-label=\"Contoh navigasi\"><a href=\"#pengajuan\" aria-current=\"page\">Pengajuan peserta</a><a href=\"#laporan\">Laporan</a></nav>",
+      "css": "a{display:block;min-height:44px;box-sizing:border-box;padding:.65rem 1rem;font:500 1rem/1.5 system-ui;color:var(--text-muted);text-decoration:none;border-radius:var(--radius-sm)}a[aria-current],a:hover{background:var(--surface-muted);color:var(--institutional-navy)}a[aria-current]{font-weight:700}a:focus-visible{outline:3px solid var(--institutional-navy);outline-offset:3px}"
+    },
+    {
+      "name": "Workflow Panel",
+      "kind": "card",
+      "description": "A distinct form task separated by one border.",
+      "html": "<section><h2>Dokumen pendukung</h2><p>Unggah dokumen sesuai persyaratan periode.</p></section>",
+      "css": "section{padding:1.5rem;border:1px solid var(--border-subtle);border-radius:var(--radius-panel);background:var(--surface);color:var(--text-ink);font:1rem/1.5 system-ui}h2{font-size:1.25rem;margin:0 0 .75rem}p{margin:0}"
+    },
+    {
+      "name": "Neutral Status",
+      "kind": "chip",
+      "description": "Status remains explicit in text, independent of color.",
+      "html": "<span>Draf</span>",
+      "css": "span{display:inline-block;padding:.35rem .65rem;font:600 .875rem/1.4 system-ui;background:var(--surface-muted);color:var(--institutional-navy);border-radius:var(--radius-sm)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Clear registration service desk",
+    "overview": "Clear, calm, official registration workflows with shared semantic tokens, task navigation, and flat readable surfaces.",
+    "keyCharacteristics": [
+      "Institutional navy and gold",
+      "Readable light surfaces",
+      "Consistent familiar controls"
+    ],
+    "rules": []
+  }
+}

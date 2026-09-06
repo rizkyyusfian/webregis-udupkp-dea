@@ -30,5 +30,5 @@ return Application::configure(basePath: dirname(__DIR__))
             : route('participant.login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->dontFlash(['temporary_password', 'temporary_password_confirmation']);
     })->create();

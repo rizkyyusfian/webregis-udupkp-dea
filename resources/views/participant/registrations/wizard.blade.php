@@ -1,4 +1,4 @@
-@extends('layouts.public')
+@extends('layouts.participant')
 
 @section('title', 'Pengajuan Registrasi | Registrasi UD-UPKP')
 
@@ -9,7 +9,6 @@
     @endphp
     <section class="participant-header py-5" aria-labelledby="registration-title">
         <div class="container">
-            <p class="section-kicker mb-2">Portal peserta</p>
             <h1 class="display-6 fw-bold text-primary" id="registration-title">Pengajuan registrasi UD-UPKP</h1>
             <p class="lead text-secondary mb-0">Lengkapi pilihan, periksa profil, unggah dokumen, lalu kirim pernyataan kebenaran data.</p>
         </div>
@@ -20,19 +19,27 @@
             <div class="alert alert-danger" role="alert" tabindex="-1"><strong>Pengajuan belum dapat diproses.</strong><ul class="mb-0 mt-2">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
         @endif
 
-        @unless ($period)
+        @unless ($period && $period->isOpenAt(now()))
             <div class="alert alert-warning">Belum ada periode registrasi aktif. Silakan kembali setelah Administrator BKDD membuka periode.</div>
         @else
             <div class="row g-4">
-                <div class="col-lg-8">
-                    <form class="vstack gap-4" method="post" action="{{ route('participant.registrations.draft') }}" data-registration-form data-registration-id="{{ $registration?->id }}" data-category-id="{{ $registration?->category_id }}" data-level-id="{{ $registration?->upkp_level_id }}">
+                <div class="col-12"><aside class="workflow-summary"><div>
+                    <h2 class="h5 text-primary">Langkah pengajuan</h2>
+                    <nav class="workflow-nav" aria-label="Bagian pengajuan"><a href="#registration-selection">1. Pilihan</a><a href="#registration-profile">2. Profil</a><a href="#registration-documents">3. Dokumen</a><a href="#registration-review">4. Kirim</a></nav>
+                    <p>{{ $registration ? 'Draf tersimpan' : 'Belum disimpan' }}</p>
+                    @if($registration)<p class="small text-secondary">{{ $requirements->filter(fn ($item) => $item->is_required && $item->requirement->code !== 'biodata' && $documents->has($item->id))->count() }} dari {{ $requirements->filter(fn ($item) => $item->is_required && $item->requirement->code !== 'biodata')->count() }} dokumen wajib sudah tersimpan. Kelengkapan akan diperiksa kembali saat pengiriman.</p>@endif
+
+                </div></aside></div>
+
+                <div class="col-12">
+                    <form id="registration-draft-form" class="vstack gap-4" method="post" action="{{ route('participant.registrations.draft') }}" data-registration-form data-registration-id="{{ $registration?->id }}" data-category-id="{{ $registration?->category_id }}" data-level-id="{{ $registration?->upkp_level_id }}">
                         @csrf
                         <input type="hidden" name="step" value="6">
                         <input type="hidden" name="request_token" value="{{ $requestToken }}">
                         <input type="hidden" name="declaration_version" value="truth-v1">
 
-                        <article class="card info-card"><div class="card-body p-4">
-                            <span class="service-number" aria-hidden="true">01</span>
+                        <article class="card info-card" id="registration-selection"><div class="card-body p-4">
+                            <span class="service-number" aria-hidden="true">1</span>
                             <h2 class="h4 text-primary mt-3">Periode dan kategori</h2>
                             <input type="hidden" name="period_id" value="{{ $period->id }}">
                             <p class="text-secondary">Periode aktif: <strong>{{ $period->name }}</strong></p>
@@ -52,10 +59,10 @@
                             </div>
                         </div></article>
 
-                        <article class="card info-card"><div class="card-body p-4">
-                            <span class="service-number" aria-hidden="true">02</span>
+                        <article class="card info-card" id="registration-profile"><div class="card-body p-4">
+                            <span class="service-number" aria-hidden="true">2</span>
                             <h2 class="h4 text-primary mt-3">Profil dan data kategori</h2>
-                            <p class="text-secondary">Pastikan profil kepegawaian telah benar. Snapshot profil akan dikunci saat pengajuan dikirim.</p>
+                            <p class="text-secondary">Pastikan profil kepegawaian telah benar. Data profil pada pengajuan akan dikunci setelah dikirim.</p>
                             <a class="btn btn-outline-primary mb-3" href="{{ route('participant.profile.edit') }}">Periksa profil</a>
                             <label class="form-label" for="paper-title">Judul makalah, jika dipersyaratkan</label>
                             <input class="form-control" id="paper-title" name="category_data[paper_title]" maxlength="2000" value="{{ old('category_data.paper_title', $registration?->draft_data['paper_title'] ?? '') }}">
@@ -66,25 +73,11 @@
                             </div>
                         </div></article>
 
-                        <article class="card info-card"><div class="card-body p-4">
-                            <span class="service-number" aria-hidden="true">05</span>
-                            <h2 class="h4 text-primary mt-3">Ringkasan dan pernyataan</h2>
-                            <p class="text-secondary">Periksa kembali semua data dan dokumen. Data yang dikirim disimpan sebagai snapshot pengajuan.</p>
-                            <div class="form-check mb-3">
-                                <input @class(['form-check-input', 'is-invalid' => $errors->has('declaration_accepted')]) type="checkbox" id="truth-declaration" name="declaration_accepted" value="1" @if ($errors->has('declaration_accepted')) aria-invalid="true" aria-describedby="truth-declaration-error" @endif>
-                                <label class="form-check-label" for="truth-declaration">Saya menyatakan bahwa seluruh data dan dokumen yang saya sampaikan adalah benar dan dapat dipertanggungjawabkan.</label>
-                                @error('declaration_accepted')<div class="invalid-feedback" id="truth-declaration-error">{{ $message }}</div>@enderror
-                            </div>
-                            <div class="d-flex flex-wrap gap-2">
-                                <button class="btn btn-outline-primary" type="submit">Simpan draf</button>
-                                <button class="btn btn-primary" type="submit" data-submit-registration formaction="{{ $registration ? route('participant.registrations.submit', $registration) : '' }}" @disabled(! $registration)>Kirim pengajuan</button>
-                            </div>
-                            <p class="small text-secondary mt-3 mb-0" data-autosave-status aria-live="polite">Perubahan akan disimpan otomatis saat koneksi tersedia.</p>
-                        </div></article>
+                        <div><button class="btn btn-outline-primary" type="submit">Simpan draf</button><p class="small text-secondary mt-3" data-autosave-status>{{ $registration ? 'Draf tersimpan. Perubahan disimpan otomatis.' : 'Pilih kategori, lalu simpan draf untuk menampilkan dokumen.' }}</p></div>
                     </form>
 
-                    <article class="card info-card mt-4"><div class="card-body p-4">
-                        <span class="service-number" aria-hidden="true">04</span>
+                    <article class="card info-card mt-4" id="registration-documents"><div class="card-body p-4">
+                        <span class="service-number" aria-hidden="true">3</span>
                         <h2 class="h4 text-primary mt-3">Dokumen persyaratan</h2>
                         @if (! $registration)
                             <p class="text-secondary mb-0">Simpan draf terlebih dahulu agar daftar dokumen dapat ditentukan.</p>
@@ -92,7 +85,7 @@
                             <p class="text-secondary">Maksimum setiap berkas 2 MB. Kompres berkas sebelum memilihnya jika ukurannya terlalu besar.</p>
                             <div class="vstack gap-3">
                                 @forelse ($requirements as $item)
-                                    <div class="border rounded-3 p-3">
+                                    <div class="document-row">
                                         <div class="d-flex justify-content-between gap-3"><strong>{{ $item->requirement->name }}</strong><span>{{ $item->is_required ? 'Wajib' : 'Opsional' }}</span></div>
                                         <p class="small text-secondary">{{ $item->requirement->instructions }} Format: {{ implode(', ', $item->requirement->accepted_extensions) }}. Maksimum {{ $item->requirement->max_size_kb }} KB.</p>
                                         @if ($item->requirement->code === 'biodata')
@@ -113,12 +106,21 @@
                             </div>
                         @endif
                     </div></article>
+                        <article class="card registration-review" id="registration-review"><div class="card-body p-4">
+                            <span class="service-number" aria-hidden="true">4</span>
+                            <h2 class="h4 text-primary mt-3">Ringkasan dan pernyataan</h2>
+                            <p class="text-secondary">Periksa kembali semua data dan dokumen. Pastikan data sudah tersimpan sebelum mengirim. Data pengajuan yang dikirim tidak dapat diubah kecuali diminta oleh administrator.</p>
+                            <div class="form-check mb-3">
+                                <input @class(['form-check-input', 'is-invalid' => $errors->has('declaration_accepted')]) type="checkbox" id="truth-declaration" form="registration-draft-form" name="declaration_accepted" value="1" @if ($errors->has('declaration_accepted')) aria-invalid="true" aria-describedby="truth-declaration-error" @endif>
+                                <label class="form-check-label" for="truth-declaration">Saya menyatakan bahwa seluruh data dan dokumen yang saya sampaikan adalah benar dan dapat dipertanggungjawabkan.</label>
+                                @error('declaration_accepted')<div class="invalid-feedback" id="truth-declaration-error">{{ $message }}</div>@enderror
+                            </div>
+                            <p class="small text-secondary" data-autosave-status aria-live="polite">{{ $registration ? 'Draf tersimpan.' : 'Simpan draf sebelum mengirim.' }}</p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button class="btn btn-primary" type="submit" form="registration-draft-form" data-submit-registration formaction="{{ $registration ? route('participant.registrations.submit', $registration) : '' }}" @disabled(! $registration)>Kirim pengajuan</button>
+                            </div>
+                        </div></article>
                 </div>
-                <div class="col-lg-4"><aside class="card border-0 shadow-sm"><div class="card-body p-4">
-                    <h2 class="h5 text-primary">Status draf</h2>
-                    <p>{{ $registration ? 'Draf tersimpan' : 'Belum disimpan' }}</p>
-                    <p class="small text-secondary mb-0">Pengiriman hanya dapat dilakukan selama periode terbuka dan setelah semua bagian wajib lengkap.</p>
-                </div></aside></div>
             </div>
         @endunless
     </div></section>

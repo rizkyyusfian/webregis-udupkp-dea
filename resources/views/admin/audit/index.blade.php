@@ -1,4 +1,4 @@
-@extends('layouts.public')
+@extends('layouts.admin')
 @section('title', 'Log Aktivitas | Administrator')
 @section('content')
 <section class="py-5"><div class="container"><a href="{{ route('admin.dashboard') }}">&larr; Dasbor administrator</a><h1 class="display-6 fw-bold text-primary mt-3">Log aktivitas</h1><p class="text-secondary">Riwayat ini hanya dapat dibaca dan tidak menyediakan tindakan ubah atau hapus.</p>

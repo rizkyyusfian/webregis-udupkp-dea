@@ -1,0 +1,9 @@
+{
+  "files": [
+    "resources/views/layouts/public.blade.php",
+    "resources/views/layouts/participant.blade.php"
+  ],
+  "insertBefore": "</body>",
+  "commentSyntax": "html",
+  "cspChecked": true
+}

@@ -12,6 +12,16 @@ class CorrectParticipantNipRequest extends FormRequest
         return true;
     }
 
+    protected function failedValidation(\Illuminate\Contracts\Validation\Validator $validator)
+    {
+        $this->session()->flash('account_error_context', [
+            '_account_id' => $this->route('participant')->getKey(),
+            '_account_action' => 'nip',
+        ]);
+
+        parent::failedValidation($validator);
+    }
+
     public function rules(): array
     {
         return ['nip' => ['required', 'digits:18', Rule::unique('users', 'nip')->ignore($this->route('participant'))], 'reason' => ['required', 'string', 'max:2000']];

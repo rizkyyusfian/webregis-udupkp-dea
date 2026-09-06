@@ -30,8 +30,8 @@ final class HomePageTest extends TestCase
         $stylesheet = file_get_contents(resource_path('css/app.scss'));
 
         $this->assertIsString($stylesheet);
-        $this->assertStringContainsString('outline: 3px solid #0b2545', $stylesheet);
-        $this->assertStringContainsString('box-shadow: 0 0 0 3px #fff', $stylesheet);
+        $this->assertStringContainsString('outline: 3px solid var(--institutional-navy)', $stylesheet);
+        $this->assertStringContainsString('box-shadow: 0 0 0 3px var(--surface)', $stylesheet);
         $this->assertStringContainsString('@media (prefers-reduced-motion: reduce)', $stylesheet);
     }
 }

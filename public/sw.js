@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ud-upkp-public-v1';
-const PUBLIC_SHELL = ['/', '/offline.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
+const CACHE_NAME = 'ud-upkp-public-v2';
+const PUBLIC_SHELL = ['/', '/offline.html', '/images/logo-kabupaten-sorong.png', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(PUBLIC_SHELL)));
@@ -16,7 +16,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith('/build/') || url.pathname.startsWith('/icons/')) {
+  if (url.pathname.startsWith('/build/') || url.pathname.startsWith('/icons/') || url.pathname === '/images/logo-kabupaten-sorong.png') {
     event.respondWith(caches.match(request).then((cached) => cached || fetch(request).then((response) => {
       if (response.ok) caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
       return response;

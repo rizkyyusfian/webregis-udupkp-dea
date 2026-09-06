@@ -6,7 +6,7 @@
     <meta name="description" content="Layanan registrasi Ujian Dinas dan Ujian Penyesuaian Kenaikan Pangkat BKDD Kabupaten Sorong.">
     <meta name="theme-color" content="#073b70">
     <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="icon" href="/icons/icon-192.png">
+    <link rel="icon" href="/images/logo-kabupaten-sorong.png" type="image/png">
     <title>@yield('title', 'Registrasi UD-UPKP | BKDD Kabupaten Sorong')</title>
     @vite('resources/js/app.js')
 </head>
@@ -17,7 +17,7 @@
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top shadow-sm" aria-label="Navigasi utama">
         <div class="container py-2">
             <a class="navbar-brand d-flex align-items-center gap-3" href="{{ route('home') }}" aria-label="Registrasi UD-UPKP, beranda">
-                <span class="brand-mark" aria-hidden="true">BKDD</span>
+                <img class="institutional-logo" src="{{ asset('images/logo-kabupaten-sorong.png') }}" width="688" height="720" alt="Lambang Kabupaten Sorong">
                 <span class="d-flex flex-column lh-sm">
                     <strong>Registrasi UD-UPKP</strong>
                     <small>BKDD Kabupaten Sorong</small>

@@ -1,4 +1,4 @@
-@extends('layouts.public')
+@extends('layouts.admin')
 
 @section('title', 'Pemeriksaan Pengajuan | Administrator BKDD')
 
@@ -21,7 +21,7 @@
         ];
     @endphp
     <section class="py-5" aria-labelledby="review-title"><div class="container">
-        <div class="d-flex flex-wrap justify-content-between gap-3 mb-4"><div><p class="section-kicker mb-2">Ruang pemeriksaan</p><h1 class="h2 text-primary" id="review-title">{{ $registration->code ?? 'Pengajuan peserta' }}</h1><p class="text-secondary mb-0">{{ $registration->status->label() }} · submission {{ $submission->sequence }}</p></div><a class="btn btn-outline-primary align-self-start" href="{{ route('admin.applications.index') }}">Kembali ke daftar</a></div>
+        <div class="d-flex flex-wrap justify-content-between gap-3 mb-4"><div><p class="section-kicker mb-2">Ruang pemeriksaan</p><h1 class="h2 text-primary" id="review-title">{{ $registration->code ?? 'Pengajuan peserta' }}</h1><p class="text-secondary mb-0">{{ $registration->status->label() }} · Pengiriman ke-{{ $submission->sequence }}</p></div><a class="btn btn-outline-primary align-self-start" href="{{ route('admin.applications.index') }}">Kembali ke daftar</a></div>
         @if ($errors->any())<div class="alert alert-danger" role="alert" tabindex="-1"><strong>Tindakan belum dapat diproses.</strong><ul class="mb-0 mt-2">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 
         @if (in_array($registration->status, [\App\Domain\Applications\Enums\ApplicationStatus::Submitted, \App\Domain\Applications\Enums\ApplicationStatus::Resubmitted], true))
@@ -29,7 +29,7 @@
         @endif
 
         <div class="row g-4">
-            <div class="col-lg-5"><div class="card info-card sticky-lg-top" style="top: 7rem"><div class="card-body p-4"><h2 class="h4 text-primary">Snapshot peserta</h2><dl class="row small mb-0">
+            <div class="col-lg-5"><div class="card info-card sticky-lg-top" style="top: 7rem"><div class="card-body p-4"><h2 class="h4 text-primary">Data peserta saat dikirim</h2><dl class="row small mb-0">
                 <dt class="col-5">Nama</dt><dd class="col-7">{{ $submission->profile_snapshot['full_name'] ?? '—' }} {{ $submission->profile_snapshot['title'] ?? '' }}</dd>
                 <dt class="col-5">NIP</dt><dd class="col-7">{{ $submission->profile_snapshot['nip'] ?? '—' }}</dd>
                 <dt class="col-5">Instansi</dt><dd class="col-7">{{ $submission->profile_snapshot['institution_name'] ?? '—' }}</dd>

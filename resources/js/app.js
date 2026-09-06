@@ -12,59 +12,131 @@ document.addEventListener('DOMContentLoaded', () => {
     const registrationForm = document.querySelector('[data-registration-form]');
 
     if (registrationForm) {
-        const status = registrationForm.querySelector('[data-autosave-status]');
-        const submitButton = registrationForm.querySelector('[data-submit-registration]');
+        const status = {
+            set textContent(message) {
+                document.querySelectorAll('[data-autosave-status]').forEach((region) => { region.textContent = message; });
+            },
+        };
+        const submitButton = document.querySelector('[data-submit-registration]');
         const category = registrationForm.querySelector('#registration-category');
         const level = registrationForm.querySelector('#registration-level');
         const levelGroup = registrationForm.querySelector('[data-upkp-level]');
         let autosaveTimer;
+        let saveQueue = Promise.resolve(true);
+        let committing = false;
+        let nativeSubmit = false;
 
         const toggleLevel = () => {
             const isUpkp = category?.selectedOptions[0]?.dataset.code === 'upkp';
             levelGroup.hidden = !isUpkp;
-            levelGroup.querySelector('select').required = isUpkp;
-            if (!isUpkp) levelGroup.querySelector('select').value = '';
+            level.required = isUpkp;
+            if (!isUpkp) level.value = '';
         };
-        const autosave = async () => {
-            if (!registrationForm.reportValidity()) return;
-            status.textContent = 'Menyimpan draf…';
-            try {
-                const response = await fetch(registrationForm.action, {
-                    method: 'POST',
-                    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-                    body: new FormData(registrationForm),
-                });
-                if (!response.ok) throw new Error('autosave-failed');
-                const result = await response.json();
-                submitButton.formAction = result.submit_url;
-                submitButton.disabled = false;
-                const scopeChanged = !registrationForm.dataset.registrationId
-                    || registrationForm.dataset.categoryId !== category.value
-                    || (registrationForm.dataset.levelId || '') !== (level.value || '');
-                if (scopeChanged) {
-                    window.location.reload();
-                    return;
+        const save = (interactive = false) => {
+            // Serialize writes so an older response cannot overwrite newer input.
+            saveQueue = saveQueue.then(async () => {
+                if (!(interactive ? registrationForm.reportValidity() : registrationForm.checkValidity())) {
+                    status.textContent = 'Lengkapi pilihan wajib agar draf dapat disimpan.';
+                    return false;
                 }
-                status.textContent = `Draf tersimpan pada ${new Date(result.saved_at).toLocaleTimeString('id-ID')}.`;
-            } catch {
-                status.textContent = 'Draf belum tersimpan. Periksa koneksi lalu coba lagi.';
-            }
+                status.textContent = 'Menyimpan draf…';
+                try {
+                    const payload = new FormData(registrationForm);
+                    const fingerprint = new URLSearchParams(payload).toString();
+                    const response = await fetch(registrationForm.action, {
+                        method: 'POST',
+                        headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                        body: payload,
+                    });
+                    if (!response.ok) {
+                        const error = await response.json().catch(() => null);
+                        throw new Error(error?.errors ? Object.values(error.errors).flat().join(' ') : 'Periksa koneksi atau muat ulang halaman jika sesi berakhir.');
+                    }
+                    const result = await response.json();
+                    registrationForm.dataset.savedFingerprint = fingerprint;
+                    submitButton.formAction = result.submit_url;
+                    const scopeChanged = !registrationForm.dataset.registrationId
+                        || registrationForm.dataset.categoryId !== category.value
+                        || (registrationForm.dataset.levelId || '') !== (level.value || '');
+                    if (fingerprint !== new URLSearchParams(new FormData(registrationForm)).toString()) {
+                        status.textContent = 'Perubahan terbaru belum tersimpan.';
+                        return true;
+                    }
+                    if (scopeChanged) {
+                        status.textContent = 'Draf tersimpan. Memperbarui daftar dokumen…';
+                        window.location.reload();
+                        return false;
+                    }
+                    status.textContent = `Draf tersimpan pada ${new Date(result.saved_at).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jayapura' })} WIT.`;
+                    return true;
+                } catch (error) {
+                    status.textContent = `Draf belum tersimpan. ${error.message} Gunakan Simpan draf untuk mencoba kembali.`;
+                    return false;
+                }
+            });
+            return saveQueue;
         };
-
+        const setBusy = (disabled) => {
+            registrationForm.setAttribute('aria-busy', String(disabled));
+            submitButton.disabled = disabled;
+        };
         registrationForm.addEventListener('input', () => {
+            if (committing) return;
             clearTimeout(autosaveTimer);
-            autosaveTimer = setTimeout(autosave, 800);
+            status.textContent = 'Perubahan belum tersimpan.';
+            autosaveTimer = setTimeout(() => save(), 800);
         });
-        registrationForm.addEventListener('submit', (event) => {
-            if (event.submitter !== submitButton) return;
-            if (submitButton.dataset.processing === 'true') {
-                event.preventDefault();
+        registrationForm.addEventListener('submit', async (event) => {
+            if (nativeSubmit) { nativeSubmit = false; return; }
+            event.preventDefault();
+            if (committing) return;
+            const finalSubmission = event.submitter === submitButton;
+            if (!finalSubmission) document.querySelector('#truth-declaration').setCustomValidity('');
+            const declaration = document.querySelector('#truth-declaration');
+            if (finalSubmission && !declaration.checked) {
+                declaration.setCustomValidity('Setujui pernyataan kebenaran data sebelum mengirim.');
+                declaration.reportValidity();
+                declaration.setCustomValidity('');
                 return;
             }
-            submitButton.dataset.processing = 'true';
-            submitButton.textContent = 'Mengirim…';
-            setTimeout(() => { submitButton.disabled = true; }, 0);
+            committing = true;
+            clearTimeout(autosaveTimer);
+            setBusy(true);
+            let saved = await save(true);
+            while (saved && registrationForm.dataset.savedFingerprint !== new URLSearchParams(new FormData(registrationForm)).toString()) {
+                saved = await save(true);
+            }
+            if (saved && finalSubmission) {
+                nativeSubmit = true;
+                submitButton.disabled = false;
+                submitButton.textContent = 'Mengirim…';
+                registrationForm.requestSubmit(submitButton);
+            } else {
+                committing = false;
+                setBusy(false);
+            }
         });
+        document.querySelectorAll('#registration-documents form').forEach((uploadForm) => {
+            let uploadReady = false;
+            uploadForm.addEventListener('submit', async (event) => {
+                if (uploadReady) return;
+                event.preventDefault();
+                if (committing) return;
+                committing = true;
+                clearTimeout(autosaveTimer);
+                document.querySelector('#truth-declaration').setCustomValidity('');
+                setBusy(true);
+                const saved = await save(true);
+                if (saved && registrationForm.dataset.savedFingerprint === new URLSearchParams(new FormData(registrationForm)).toString()) {
+                    uploadReady = true;
+                    uploadForm.requestSubmit(event.submitter);
+                } else {
+                    committing = false;
+                    setBusy(false);
+                }
+            });
+        });
+        document.querySelector('#truth-declaration')?.addEventListener('change', (event) => event.target.setCustomValidity(''));
         category?.addEventListener('change', toggleLevel);
         toggleLevel();
     }

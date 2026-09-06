@@ -1,11 +1,57 @@
-@extends('layouts.public')
+@extends('layouts.admin')
 @section('title', 'Akun Peserta | Administrator')
 @section('content')
-<section class="py-5"><div class="container"><a href="{{ route('admin.dashboard') }}">&larr; Dasbor administrator</a><h1 class="display-6 fw-bold text-primary mt-3">Akun peserta</h1>
-<form class="row g-2 mb-4"><div class="col-md-8"><label class="visually-hidden" for="q">Cari nama atau NIP</label><input id="q" name="q" value="{{ $search }}" class="form-control" placeholder="Cari nama atau NIP"></div><div class="col-md-4"><button class="btn btn-primary">Cari</button></div></form>
-<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Peserta</th><th>Status</th><th>Tindakan</th></tr></thead><tbody>@forelse($participants as $participant)<tr><td><strong>{{ $participant->name ?: 'Profil belum lengkap' }}</strong><br><span class="text-secondary">NIP {{ $participant->nip }}</span></td><td>{{ $participant->is_active ? 'Aktif' : 'Nonaktif' }}@if($participant->must_change_password)<br><span class="badge text-bg-warning">Wajib ganti kata sandi</span>@endif</td><td>
-<details class="mb-2"><summary class="btn btn-sm btn-outline-primary">Koreksi NIP</summary><form method="post" action="{{ route('admin.participants.nip', $participant) }}" class="mt-2">@csrf @method('PATCH')<label for="nip-{{ $participant->id }}">NIP baru</label><input id="nip-{{ $participant->id }}" name="nip" class="form-control" inputmode="numeric" pattern="[0-9]{18}" required><label for="reason-{{ $participant->id }}">Alasan</label><textarea id="reason-{{ $participant->id }}" name="reason" class="form-control" required></textarea><button class="btn btn-primary btn-sm mt-2">Simpan koreksi</button></form></details>
-<details class="mb-2"><summary class="btn btn-sm btn-outline-primary">Reset kata sandi</summary><form method="post" action="{{ route('admin.participants.password', $participant) }}" class="mt-2">@csrf @method('PATCH')<label for="pw-{{ $participant->id }}">Kata sandi sementara</label><input id="pw-{{ $participant->id }}" name="temporary_password" type="password" class="form-control" required><label for="pwc-{{ $participant->id }}">Ketik ulang</label><input id="pwc-{{ $participant->id }}" name="temporary_password_confirmation" type="password" class="form-control" required><button class="btn btn-primary btn-sm mt-2">Tetapkan</button></form></details>
-<form method="post" action="{{ $participant->is_active ? route('admin.participants.deactivate', $participant) : route('admin.participants.activate', $participant) }}" onsubmit="return confirm('Yakin melanjutkan perubahan status akun ini?')">@csrf @method('PATCH')<button class="btn btn-sm btn-outline-secondary">{{ $participant->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button></form>
-</td></tr>@empty<tr><td colspan="3">Belum ada peserta.</td></tr>@endforelse</tbody></table></div>{{ $participants->links() }}</div></section>
+<section class="py-5"><div class="container">
+    <h1 class="display-6 fw-bold text-primary">Akun peserta</h1>
+    <p class="text-secondary">Cari peserta untuk mengoreksi NIP, mengatur akses, atau membantu pemulihan kata sandi.</p>
+    @if($errors->any())
+        <div class="alert alert-danger" role="alert" tabindex="-1">
+            <strong>Perubahan akun belum disimpan.</strong>
+            <ul class="mb-0">@foreach($errors->messages() as $field => $messages)<li><a href="#{{ $field }}-{{ session('account_error_context._account_id') }}">{{ $messages[0] }}</a></li>@endforeach</ul>
+        </div>
+    @endif
+    <form class="row g-2 mb-4">
+        <div class="col-md-8"><label class="visually-hidden" for="q">Cari nama atau NIP</label><input id="q" name="q" value="{{ $search }}" class="form-control" placeholder="Cari nama atau NIP"></div>
+        <div class="col-md-4"><button class="btn btn-primary">Cari peserta</button></div>
+    </form>
+    <div class="table-responsive"><table class="table align-middle account-table"><thead><tr><th>Peserta</th><th>Status</th><th>Tindakan</th></tr></thead><tbody>
+    @forelse($participants as $participant)
+        @php
+            $failed = $errors->any() && (string) session('account_error_context._account_id') === (string) $participant->id;
+        @endphp
+        <tr><td><strong>{{ $participant->name ?: 'Profil belum lengkap' }}</strong><br><span class="text-secondary">NIP {{ $participant->nip }}</span></td>
+        <td>{{ $participant->is_active ? 'Aktif' : 'Nonaktif' }}@if($participant->must_change_password)<br><span class="badge text-bg-warning">Wajib ganti kata sandi</span>@endif</td>
+        <td>
+            @foreach(['nip' => 'Koreksi NIP', 'password' => 'Reset kata sandi'] as $action => $label)
+                @php $reopen = $failed && session('account_error_context._account_action') === $action; @endphp
+                <details class="mb-2" @if($reopen) open @endif>
+                    <summary class="btn btn-sm btn-outline-primary">{{ $label }}</summary>
+                    <form method="post" action="{{ route('admin.participants.'.$action, $participant) }}" class="mt-3 account-edit-form">
+                        @csrf @method('PATCH')
+                        <p class="small">{{ $label }} untuk <strong>{{ $participant->name ?: $participant->nip }}</strong>.</p>
+                        @if($action === 'password')<p class="small text-secondary" id="password-help-{{ $participant->id }}">Minimal 12 karakter, berisi huruf besar, huruf kecil, angka, dan simbol. Peserta wajib menggantinya setelah masuk.</p>@endif
+                        @foreach(($action === 'nip' ? ['nip' => 'NIP baru', 'reason' => 'Alasan koreksi'] : ['temporary_password' => 'Kata sandi sementara', 'temporary_password_confirmation' => 'Ketik ulang kata sandi']) as $field => $fieldLabel)
+                            @php $invalid = $reopen && $errors->has($field); $id = $field.'-'.$participant->id; @endphp
+                            <label class="form-label" for="{{ $id }}">{{ $fieldLabel }}</label>
+                            @if($field === 'reason')
+                                <textarea id="{{ $id }}" name="{{ $field }}" class="form-control mb-2" maxlength="2000" required @if($invalid) aria-invalid="true" aria-describedby="{{ $id }}-error" @endif>{{ $reopen ? old($field) : '' }}</textarea>
+                            @else
+                                <input id="{{ $id }}" name="{{ $field }}" type="{{ $action === 'password' ? 'password' : 'text' }}" class="form-control mb-2" required
+                                    @if($action === 'nip') inputmode="numeric" pattern="[0-9]{18}" maxlength="18" value="{{ $reopen ? old($field) : '' }}"
+                                    @else autocomplete="new-password" minlength="12" maxlength="72" @endif
+                                    @if($invalid) aria-invalid="true" @endif
+                                    aria-describedby="{{ $action === 'password' ? 'password-help-'.$participant->id : '' }} {{ $invalid ? $id.'-error' : '' }}">
+                            @endif
+                            @if($invalid)<p class="text-danger small" id="{{ $id }}-error">{{ $errors->first($field) }}</p>@endif
+                        @endforeach
+                        <button class="btn btn-primary mt-2">{{ $action === 'nip' ? 'Simpan koreksi' : 'Tetapkan kata sandi' }}</button>
+                    </form>
+                </details>
+            @endforeach
+            <form method="post" action="{{ $participant->is_active ? route('admin.participants.deactivate', $participant) : route('admin.participants.activate', $participant) }}" onsubmit="return confirm('Yakin melanjutkan perubahan status akun ini?')">@csrf @method('PATCH')<button class="btn btn-sm btn-outline-secondary">{{ $participant->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button></form>
+        </td></tr>
+    @empty<tr><td colspan="3">Tidak ada peserta yang cocok. Coba nama atau NIP lain.</td></tr>@endforelse
+    </tbody></table></div>
+    {{ $participants->links() }}
+</div></section>
 @endsection

@@ -1,4 +1,4 @@
-@extends('layouts.public')
+@extends('layouts.admin')
 
 @section('title', 'Laporan Registrasi | Administrator BKDD')
 
@@ -27,7 +27,7 @@
         <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Kode</th><th>Nama / NIP</th><th>Instansi / Unit</th><th>Periode</th><th>Kategori</th><th>Status</th><th>Dikirim</th><th>Riwayat</th></tr></thead><tbody>
             @forelse ($applications as $application)
                 @php $profile = $application->participant->participantProfile; @endphp
-                <tr><td><strong>{{ $application->code ?? '—' }}</strong></td><td>{{ $profile?->display_name ?? $application->participant->name }}<br><small>{{ $application->participant->nip }}</small></td><td>{{ $profile?->institution?->name ?? $profile?->outside_institution_name ?? '—' }}<br><small>{{ $profile?->workUnit?->name ?? $profile?->outside_work_unit_name ?? '—' }}</small></td><td>{{ $application->period->name }}</td><td>{{ $application->category->name }}<br><small>{{ $application->upkpLevel?->name }}</small></td><td>{{ $application->status->label() }}</td><td>{{ $application->submitted_at?->timezone('Asia/Jayapura')->format('d-m-Y H.i').' WIT' ?? '—' }}</td><td>@if ($application->latestSubmission)<a class="btn btn-sm btn-outline-primary" href="{{ route('admin.applications.review', $application) }}">Lihat riwayat</a>@else<span class="text-secondary">—</span>@endif</td></tr>
+                <tr><td><strong>{{ $application->code ?? '—' }}</strong></td><td>{{ $profile?->display_name ?? $application->participant->name }}<br><small>{{ $application->participant->nip }}</small></td><td>{{ $profile?->institution?->name ?? $profile?->outside_institution_name ?? '—' }}<br><small>{{ $profile?->workUnit?->name ?? $profile?->outside_work_unit_name ?? '—' }}</small></td><td>{{ $application->period->name }}</td><td>{{ $application->category->name }}<br><small>{{ $application->upkpLevel?->name }}</small></td><td>{{ $application->status->label() }}</td><td>{{ $application->submitted_at ? $application->submitted_at->timezone('Asia/Jayapura')->format('d-m-Y H.i').' WIT' : '—' }}</td><td>@if ($application->latestSubmission)<a class="btn btn-sm btn-outline-primary" href="{{ route('admin.applications.review', $application) }}">Lihat riwayat</a>@else<span class="text-secondary">—</span>@endif</td></tr>
             @empty<tr><td colspan="8" class="text-center text-secondary">Belum ada pengajuan sesuai filter.</td></tr>@endforelse
         </tbody></table></div>
         {{ $applications->links() }}

@@ -1,4 +1,4 @@
-@extends('layouts.public')
+@extends('layouts.admin')
 
 @section('title', 'Konten Publik | Administrator')
 
@@ -32,7 +32,7 @@
             <label class="form-label" for="body-{{ $item->id }}">Isi</label><textarea class="form-control mb-2" id="body-{{ $item->id }}" name="body">{{ $item->body }}</textarea>
             <label class="form-label" for="url-{{ $item->id }}">Tautan</label><input class="form-control mb-2" id="url-{{ $item->id }}" name="url" type="url" value="{{ $item->url }}">
             <label class="form-label" for="file-{{ $item->id }}">Ganti berkas (opsional)</label><input class="form-control mb-2" id="file-{{ $item->id }}" name="file" type="file">
-            <input name="sort_order" type="number" min="0" value="{{ $item->sort_order }}" class="form-control mb-2"><button class="btn btn-primary btn-sm">Simpan</button>
+            <label class="form-label" for="sort-order-{{ $item->id }}">Urutan</label><input id="sort-order-{{ $item->id }}" name="sort_order" type="number" min="0" max="9999" value="{{ $item->sort_order }}" class="form-control mb-2"><button class="btn btn-primary btn-sm">Simpan</button>
         </form></details>
         <form method="post" class="mt-2" action="{{ $item->is_active ? route('admin.content.deactivate', $item) : route('admin.content.activate', $item) }}">@csrf @method('PATCH')<button class="btn btn-sm btn-outline-secondary">{{ $item->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button></form>
     </td></tr>@empty<tr><td colspan="4" class="text-center text-secondary">Belum ada konten.</td></tr>@endforelse

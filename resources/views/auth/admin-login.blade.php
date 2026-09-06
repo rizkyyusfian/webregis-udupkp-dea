@@ -6,7 +6,6 @@
     <section class="account-section py-5" aria-labelledby="admin-login-title">
         <div class="container py-lg-4">
             <div class="account-card admin-card bg-white rounded-4 shadow-lg p-4 p-lg-5 mx-auto">
-                <span class="admin-seal" aria-hidden="true">BKDD</span>
                 <p class="section-kicker mb-2">Akses internal</p>
                 <h1 class="h2 fw-bold text-primary" id="admin-login-title">Administrator BKDD</h1>
                 <p class="text-secondary mb-4">Halaman ini khusus untuk pengelolaan dan verifikasi administrasi.</p>
