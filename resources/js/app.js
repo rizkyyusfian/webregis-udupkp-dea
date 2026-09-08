@@ -1,145 +1,114 @@
 import './bootstrap';
-import 'bootstrap';
+import { Modal } from 'bootstrap';
 import '../css/app.scss';
+import { initializeAdminShell } from './admin-shell';
+import { initializeComboboxes } from './combobox';
 
 if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
     window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    initializeAdminShell();
+    initializeComboboxes();
     document.querySelector('[role="alert"][tabindex="-1"]')?.focus();
 
-    const registrationForm = document.querySelector('[data-registration-form]');
+    document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+        const input = document.getElementById(button.dataset.passwordToggle);
+
+        if (!input) return;
+
+        button.addEventListener('click', () => {
+            const reveal = input.type === 'password';
+            const label = `${reveal ? 'Sembunyikan' : 'Tampilkan'} kata sandi`;
+            input.type = reveal ? 'text' : 'password';
+            button.setAttribute('aria-pressed', String(reveal));
+            button.setAttribute('aria-label', label);
+            button.querySelector('[data-password-label]').textContent = label;
+            button.querySelector('[data-password-icon="show"]').hidden = reveal;
+            button.querySelector('[data-password-icon="hide"]').hidden = !reveal;
+        });
+    });
+
+    const registrationForm = document.querySelector('[data-registration-check-form]');
 
     if (registrationForm) {
-        const status = {
-            set textContent(message) {
-                document.querySelectorAll('[data-autosave-status]').forEach((region) => { region.textContent = message; });
-            },
-        };
-        const submitButton = document.querySelector('[data-submit-registration]');
         const category = registrationForm.querySelector('#registration-category');
-        const level = registrationForm.querySelector('#registration-level');
-        const levelGroup = registrationForm.querySelector('[data-upkp-level]');
-        let autosaveTimer;
-        let saveQueue = Promise.resolve(true);
-        let committing = false;
-        let nativeSubmit = false;
+        const education = registrationForm.querySelector('#education_level_id');
+        const derivedUpkp = registrationForm.querySelector('[data-derived-upkp]');
+        const derivedUpkpGroup = registrationForm.querySelector('[data-derived-upkp-group]');
+        const paperTitle = registrationForm.querySelector('#paper-title');
+        const paperTitleGroup = registrationForm.querySelector('[data-paper-title]');
+        const degreeGroup = registrationForm.querySelector('[data-degree-position]');
+        const staleNotice = registrationForm.querySelector('[data-eligibility-stale]');
+        const eligibilityResult = document.querySelector('[data-eligibility-result]');
+        const modalElement = document.querySelector('[data-eligibility-modal]');
+        const modal = modalElement ? Modal.getOrCreateInstance(modalElement) : null;
+        modalElement?.querySelector('[data-bs-dismiss="modal"]')?.addEventListener('click', () => {
+            modal?.hide();
+            window.setTimeout(() => modal?.hide(), 350);
+        });
+        let previousCategory = category?.selectedOptions[0]?.dataset.code || '';
 
-        const toggleLevel = () => {
-            const isUpkp = category?.selectedOptions[0]?.dataset.code === 'upkp';
-            levelGroup.hidden = !isUpkp;
-            level.required = isUpkp;
-            if (!isUpkp) level.value = '';
-        };
-        const save = (interactive = false) => {
-            // Serialize writes so an older response cannot overwrite newer input.
-            saveQueue = saveQueue.then(async () => {
-                if (!(interactive ? registrationForm.reportValidity() : registrationForm.checkValidity())) {
-                    status.textContent = 'Lengkapi pilihan wajib agar draf dapat disimpan.';
-                    return false;
-                }
-                status.textContent = 'Menyimpan draf…';
-                try {
-                    const payload = new FormData(registrationForm);
-                    const fingerprint = new URLSearchParams(payload).toString();
-                    const response = await fetch(registrationForm.action, {
-                        method: 'POST',
-                        headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-                        body: payload,
-                    });
-                    if (!response.ok) {
-                        const error = await response.json().catch(() => null);
-                        throw new Error(error?.errors ? Object.values(error.errors).flat().join(' ') : 'Periksa koneksi atau muat ulang halaman jika sesi berakhir.');
-                    }
-                    const result = await response.json();
-                    registrationForm.dataset.savedFingerprint = fingerprint;
-                    submitButton.formAction = result.submit_url;
-                    const scopeChanged = !registrationForm.dataset.registrationId
-                        || registrationForm.dataset.categoryId !== category.value
-                        || (registrationForm.dataset.levelId || '') !== (level.value || '');
-                    if (fingerprint !== new URLSearchParams(new FormData(registrationForm)).toString()) {
-                        status.textContent = 'Perubahan terbaru belum tersimpan.';
-                        return true;
-                    }
-                    if (scopeChanged) {
-                        status.textContent = 'Draf tersimpan. Memperbarui daftar dokumen…';
-                        window.location.reload();
-                        return false;
-                    }
-                    status.textContent = `Draf tersimpan pada ${new Date(result.saved_at).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jayapura' })} WIT.`;
-                    return true;
-                } catch (error) {
-                    status.textContent = `Draf belum tersimpan. ${error.message} Gunakan Simpan draf untuk mencoba kembali.`;
-                    return false;
-                }
+        const toggleCategoryFields = () => {
+            const categoryCode = category?.selectedOptions[0]?.dataset.code;
+            const educationOption = education?.selectedOptions[0];
+            const educationCode = educationOption?.dataset.code;
+            const isUpkp = categoryCode === 'upkp';
+            const needsPaperTitle = categoryCode === 'ud-ii' || (isUpkp && ['d-iv', 's-1', 's-2', 's-3'].includes(educationCode));
+            const holdsPosition = registrationForm.querySelector('[name="holds_position"]:checked')?.value === '1';
+            const needsDegreeDeclaration = isUpkp && ['d-iv', 's-1'].includes(educationCode) && holdsPosition;
+
+            derivedUpkpGroup.hidden = !isUpkp;
+            if (derivedUpkp) derivedUpkp.value = isUpkp ? (educationOption?.dataset.upkpLabel || 'Pilih pendidikan terakhir') : '';
+
+            paperTitleGroup.hidden = !needsPaperTitle;
+            paperTitle.disabled = !needsPaperTitle;
+            paperTitle.required = needsPaperTitle;
+            degreeGroup.hidden = !needsDegreeDeclaration;
+            degreeGroup.querySelectorAll('input').forEach((input) => {
+                input.disabled = !needsDegreeDeclaration;
+                input.required = needsDegreeDeclaration;
             });
-            return saveQueue;
         };
-        const setBusy = (disabled) => {
-            registrationForm.setAttribute('aria-busy', String(disabled));
-            submitButton.disabled = disabled;
-        };
-        registrationForm.addEventListener('input', () => {
-            if (committing) return;
-            clearTimeout(autosaveTimer);
-            status.textContent = 'Perubahan belum tersimpan.';
-            autosaveTimer = setTimeout(() => save(), 800);
+
+        category?.addEventListener('change', () => {
+            const categoryCode = category.selectedOptions[0]?.dataset.code || '';
+            toggleCategoryFields();
+            if (categoryCode && categoryCode !== previousCategory && modalElement?.querySelector(`[data-guidance="${categoryCode}"]`)) {
+                modalElement.querySelectorAll('[data-guidance]').forEach((item) => item.hidden = item.dataset.guidance !== categoryCode);
+                modal?.show();
+            }
+            previousCategory = categoryCode;
         });
-        registrationForm.addEventListener('submit', async (event) => {
-            if (nativeSubmit) { nativeSubmit = false; return; }
-            event.preventDefault();
-            if (committing) return;
-            const finalSubmission = event.submitter === submitButton;
-            if (!finalSubmission) document.querySelector('#truth-declaration').setCustomValidity('');
-            const declaration = document.querySelector('#truth-declaration');
-            if (finalSubmission && !declaration.checked) {
-                declaration.setCustomValidity('Setujui pernyataan kebenaran data sebelum mengirim.');
-                declaration.reportValidity();
-                declaration.setCustomValidity('');
-                return;
-            }
-            committing = true;
-            clearTimeout(autosaveTimer);
-            setBusy(true);
-            let saved = await save(true);
-            while (saved && registrationForm.dataset.savedFingerprint !== new URLSearchParams(new FormData(registrationForm)).toString()) {
-                saved = await save(true);
-            }
-            if (saved && finalSubmission) {
-                nativeSubmit = true;
-                submitButton.disabled = false;
-                submitButton.textContent = 'Mengirim…';
-                registrationForm.requestSubmit(submitButton);
-            } else {
-                committing = false;
-                setBusy(false);
+
+        registrationForm.addEventListener('change', (event) => {
+            if (event.target.matches('#education_level_id, [name="holds_position"]')) toggleCategoryFields();
+            if (eligibilityResult && event.target.matches('select, input:not([type="hidden"])')) {
+                staleNotice.hidden = false;
+                document.querySelectorAll('[data-final-submission] button, .document-upload input, .document-upload button').forEach((control) => control.disabled = true);
             }
         });
-        document.querySelectorAll('#registration-documents form').forEach((uploadForm) => {
-            let uploadReady = false;
-            uploadForm.addEventListener('submit', async (event) => {
-                if (uploadReady) return;
-                event.preventDefault();
-                if (committing) return;
-                committing = true;
-                clearTimeout(autosaveTimer);
-                document.querySelector('#truth-declaration').setCustomValidity('');
-                setBusy(true);
-                const saved = await save(true);
-                if (saved && registrationForm.dataset.savedFingerprint === new URLSearchParams(new FormData(registrationForm)).toString()) {
-                    uploadReady = true;
-                    uploadForm.requestSubmit(event.submitter);
-                } else {
-                    committing = false;
-                    setBusy(false);
-                }
-            });
-        });
-        document.querySelector('#truth-declaration')?.addEventListener('change', (event) => event.target.setCustomValidity(''));
-        category?.addEventListener('change', toggleLevel);
-        toggleLevel();
+
+        if (modalElement?.dataset.open === 'true') modal?.show();
+        toggleCategoryFields();
     }
+
+    document.querySelectorAll('[data-reference-panel]').forEach((panel) => {
+        const search = panel.querySelector('[data-reference-search]');
+        const items = [...panel.querySelectorAll('[data-reference-item]')];
+        const empty = panel.querySelector('[data-reference-empty]');
+        search?.addEventListener('input', () => {
+            const query = search.value.trim().toLocaleLowerCase('id-ID');
+            let visible = 0;
+            items.forEach((item) => {
+                const matches = !query || item.dataset.searchText.includes(query);
+                item.hidden = !matches;
+                if (matches) visible += 1;
+            });
+            if (empty) empty.hidden = visible > 0;
+        });
+    });
 
     const profileForm = document.querySelector('[data-profile-form]');
 
@@ -163,7 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         profileForm.querySelectorAll('[data-position-detail]').forEach((group) => {
             group.hidden = !holdsPosition;
-            group.querySelectorAll('input').forEach((field) => field.required = holdsPosition);
+            group.querySelectorAll('input, select').forEach((field) => field.required = holdsPosition);
         });
 
         if (institution && workUnit) {
@@ -182,6 +151,11 @@ document.addEventListener('DOMContentLoaded', () => {
     profileForm.addEventListener('change', (event) => {
         if (['origin_type', 'holds_position', 'institution_id'].includes(event.target.name)) {
             toggleProfileFields();
+        }
+        if (event.target.name === 'rank_grade_id') {
+            const grade = event.target.selectedOptions[0]?.dataset.grade || '';
+            const display = profileForm.querySelector('[data-rank-grade-display]');
+            if (display) display.value = grade;
         }
     });
     toggleProfileFields();

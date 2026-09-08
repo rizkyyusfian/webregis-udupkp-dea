@@ -10,33 +10,51 @@
 </head>
 <body class="admin-app">
     <a class="skip-link btn btn-primary" href="#main-content">Lewati ke konten utama</a>
-    <header class="admin-header"><div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-3 py-3">
-        <a class="navbar-brand d-flex align-items-center gap-3" href="{{ route('admin.dashboard') }}"><img class="institutional-logo" src="{{ asset('images/logo-kabupaten-sorong.png') }}" width="688" height="720" alt="Lambang Kabupaten Sorong"><span><strong class="d-block">Registrasi UD-UPKP</strong><small class="brand-caption">Administrator BKDD Kabupaten Sorong</small></span></a>
-        <form method="post" action="{{ route('logout') }}">@csrf<button class="btn btn-outline-primary">Keluar</button></form>
-    </div></header>
-    <div class="admin-workspace">
-        <nav class="admin-navigation navbar navbar-expand-lg" aria-label="Navigasi administrator">
-            <button class="navbar-toggler m-3" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavigation" aria-controls="adminNavigation" aria-expanded="false">Menu administrator</button>
-            <div class="collapse navbar-collapse" id="adminNavigation"><ul class="nav flex-column w-100">
+    <div class="admin-shell" data-admin-shell data-sidebar-state="expanded">
+        <aside class="admin-sidebar" id="adminSidebar" data-admin-sidebar aria-label="Navigasi administrator">
+            <a class="admin-brand" href="{{ route('admin.dashboard') }}">
+                <img class="institutional-logo" src="{{ asset('images/logo-kabupaten-sorong.png') }}" width="688" height="720" alt="Lambang Kabupaten Sorong">
+                <span class="admin-nav-label"><strong>Registrasi UD-UPKP</strong><small>Administrator BKDD</small></span>
+            </a>
+            <nav class="admin-nav" data-admin-navigation>
                 @foreach([
-                    'admin.dashboard' => ['Dasbor', 'admin.dashboard'],
-                    'admin.applications.index' => ['Pengajuan peserta', 'admin.applications.*'],
-                    'admin.reports.index' => ['Laporan', 'admin.reports.*'],
-                    'admin.participants.index' => ['Akun peserta', 'admin.participants.*'],
-                    'admin.periods.index' => ['Periode registrasi', 'admin.periods.*'],
-                    'admin.requirements.index' => ['Persyaratan', 'admin.requirements.*'],
-                    'admin.references.index' => ['Data referensi', 'admin.references.*'],
-                    'admin.content.index' => ['Konten publik', 'admin.content.*'],
-                    'admin.audit.index' => ['Log aktivitas', 'admin.audit.*'],
-                ] as $route => [$label, $pattern])
+                    ['admin.dashboard', 'admin.dashboard', 'Dashboard', 'home'],
+                    ['admin.periods.index', 'admin.periods.*', 'Data Periode', 'calendar'],
+                    ['admin.applications.index', 'admin.applications.*', 'Data Pendaftaran Peserta', 'clipboard'],
+                    ['admin.reports.index', 'admin.reports.*', 'Laporan', 'report'],
+                    ['admin.participants.index', 'admin.participants.*', 'Data Akun Peserta', 'users'],
+                    ['admin.references.index', 'admin.references.*', 'Data Referensi', 'database'],
+                ] as [$route, $pattern, $label, $icon])
                     @php $active = request()->routeIs($pattern); @endphp
-                    <li class="nav-item"><a @class(['nav-link', 'active' => $active]) @if($active) aria-current="page" @endif href="{{ route($route) }}">{{ $label }}</a></li>
+                    <a @class(['admin-nav-link', 'active' => $active]) @if($active) aria-current="page" @endif href="{{ route($route) }}" title="{{ $label }}">
+                        <span class="admin-nav-icon" aria-hidden="true">@include('components.icon', ['name' => $icon])</span>
+                        <span class="admin-nav-label">{{ $label }}</span>
+                    </a>
                 @endforeach
-                <li class="nav-item mt-3"><a class="nav-link" href="{{ route('home') }}">Lihat informasi publik</a></li>
-            </ul></div>
-        </nav>
+            </nav>
+            <button class="admin-sidebar-collapse" type="button" data-sidebar-toggle aria-controls="adminSidebar" aria-expanded="true">
+                <span class="admin-nav-icon" aria-hidden="true">@include('components.icon', ['name' => 'chevron-left'])</span>
+                <span class="admin-nav-label">Ciutkan sidebar</span>
+            </button>
+        </aside>
+        <button class="admin-sidebar-backdrop" type="button" data-sidebar-backdrop aria-label="Tutup navigasi" hidden></button>
+
+        <header class="admin-topbar" data-admin-header>
+            <div class="admin-topbar-start">
+                <button class="btn btn-outline-primary admin-mobile-menu" type="button" data-sidebar-mobile-toggle aria-controls="adminSidebar" aria-expanded="false">
+                    @include('components.icon', ['name' => 'menu'])
+                    <span>Menu</span>
+                </button>
+                <div><strong>Administrator</strong><small>BKDD Kabupaten Sorong</small></div>
+            </div>
+            <div class="admin-topbar-actions">
+                <a class="btn btn-outline-primary" href="{{ route('home') }}">@include('components.icon', ['name' => 'home'])<span>Buka halaman utama</span></a>
+                <form method="post" action="{{ route('logout') }}">@csrf<button class="btn btn-primary">Keluar</button></form>
+            </div>
+        </header>
+
         <main id="main-content" tabindex="-1">
-            @if(session('status'))<div class="container pt-4"><div class="alert alert-info mb-0" role="status">{{ session('status') }}</div></div>@endif
+            @if(session('status'))<div class="admin-flash"><div class="alert alert-info mb-0" role="status">{{ session('status') }}</div></div>@endif
             @yield('content')
         </main>
     </div>

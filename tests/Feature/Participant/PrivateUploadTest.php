@@ -3,9 +3,12 @@
 namespace Tests\Feature\Participant;
 
 use App\Domain\Documents\Services\PrivateUploadService;
+use App\Domain\Applications\Services\EligibilityFingerprint;
 use App\Http\Middleware\ExpireIdleSession;
 use App\Models\DocumentUpload;
 use App\Models\PeriodRequirement;
+use App\Models\Registration;
+use App\Models\ExamCategory;
 use App\Models\Requirement;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -133,6 +136,16 @@ final class PrivateUploadTest extends TestCase
         $participant = User::factory()->participant()->create();
         $admin = User::factory()->admin()->create();
         $applicability = $this->applicability();
+        $profile = \App\Models\ParticipantProfile::factory()->for($participant, 'user')->create();
+        $registration = Registration::factory()->for($participant, 'participant')->create([
+            'period_id' => $applicability->period_id,
+            'category_id' => ExamCategory::factory()->create(['code' => 'ud-i'])->id,
+            'eligibility_result' => ['eligible' => true],
+            'eligibility_checked_at' => now(),
+        ]);
+        $registration->update([
+            'eligibility_fingerprint' => app(EligibilityFingerprint::class)->for($profile, $registration),
+        ]);
 
         $this->actingAs($participant)
             ->post(route('participant.documents.store', $applicability), [

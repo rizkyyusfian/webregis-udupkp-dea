@@ -24,8 +24,10 @@ class ParticipantProfile extends Model
         'birth_place',
         'birth_date',
         'last_education',
+        'education_level_id',
         'rank',
         'grade',
+        'rank_grade_id',
         'rank_decree_number',
         'rank_decree_date',
         'rank_tmt',
@@ -34,6 +36,7 @@ class ParticipantProfile extends Model
         'holds_position',
         'position_tmt',
         'echelon',
+        'echelon_id',
         'origin_type',
         'institution_id',
         'work_unit_id',
@@ -104,6 +107,21 @@ class ParticipantProfile extends Model
     public function workUnit(): BelongsTo
     {
         return $this->belongsTo(WorkUnit::class);
+    }
+
+    public function educationLevel(): BelongsTo
+    {
+        return $this->belongsTo(EducationLevel::class);
+    }
+
+    public function rankGrade(): BelongsTo
+    {
+        return $this->belongsTo(RankGrade::class);
+    }
+
+    public function echelonReference(): BelongsTo
+    {
+        return $this->belongsTo(Echelon::class, 'echelon_id');
     }
 
     /** @return array<string, mixed> */

@@ -23,8 +23,11 @@
     .card { background: var(--surface); box-shadow: none !important; border: 1px solid var(--participant-line) !important; border-radius: var(--radius-panel); }
     .info-card { height: auto; border-top: 1px solid var(--participant-line); }
     .card-header { background: var(--surface); }
-    .profile-section .card-header { padding: 1.25rem 1.5rem; }
+    .profile-section { overflow: visible; }
+    .profile-section .card-header { padding: 1.25rem 1.5rem; border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
     .profile-section .card-header > span { display: none; }
+    .profile-group-title { margin-bottom: 1rem; color: var(--institutional-navy); font-size: 1rem; font-weight: 700; letter-spacing: 0; }
+    .profile-group-divider { margin-block: .25rem 0; border-color: var(--participant-line); opacity: 1; }
     .nip-lock { border: 1px solid var(--participant-line); background: var(--surface-page); }
     .form-control, .form-select { min-height: 44px; background-color: var(--surface); border-color: var(--border-control); }
     .form-control::placeholder { color: var(--text-placeholder); opacity: 1; }
@@ -34,27 +37,71 @@
     .btn, .nav-link { transition: color 160ms ease-out, background-color 160ms ease-out; }
     .profile-actions { z-index: var(--layer-actions); background: var(--surface-page); backdrop-filter: none; }
     .profile-section, [id^="registration-"] { scroll-margin-top: 6rem; }
-    .workflow-nav { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; padding: 1rem 0; margin-bottom: 1rem; border-block: 1px solid var(--participant-line); }
-    .workflow-nav a { padding-block: .5rem; font-weight: 600; text-underline-offset: .3em; }
-    .workflow-summary { padding: 1.5rem; background: var(--surface-muted); border-radius: var(--radius-panel); }
-    .workflow-summary ol { padding-left: 1.25rem; margin: 0; }
-    .workflow-summary li + li { margin-top: .75rem; }
+    .workflow-card { display: grid; grid-template-columns: minmax(14rem, .65fr) minmax(0, 1.35fr); gap: 2rem; align-items: center; border: 1px solid var(--participant-line); border-radius: var(--radius-panel); padding: 1.5rem; background: var(--surface); }
+    .workflow-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; counter-reset: workflow; }
+    .workflow-steps li { position: relative; min-width: 0; padding: 2.2rem .75rem 0; color: var(--institutional-navy); font-size: .9rem; font-weight: 650; text-align: center; counter-increment: workflow; }
+    .workflow-steps li::before { position: absolute; top: 0; left: 50%; display: grid; width: 1.75rem; height: 1.75rem; place-items: center; border-radius: 50%; color: var(--surface); background: var(--institutional-navy); content: counter(workflow); transform: translateX(-50%); }
+    .workflow-steps li::after { position: absolute; top: .84rem; left: calc(50% + 1.1rem); width: calc(100% - 2.2rem); height: 1px; background: var(--border-control); content: ""; }
+    .workflow-steps li:last-child::after { display: none; }
     .document-row { border: 0 !important; border-radius: 0 !important; padding: 1.25rem 0 !important; border-top: 1px solid var(--participant-line) !important; }
     .document-row:first-child { border-top: 0 !important; padding-top: 0 !important; }
-    .document-row form { align-items: flex-start; }
+    .document-guidance { margin: .35rem 0 .8rem; color: var(--participant-muted); font-size: .875rem; }
+    .document-requirement { color: var(--participant-muted); font-size: .875rem; font-weight: 650; }
+    .document-state { margin-bottom: .75rem; color: var(--participant-muted); font-size: .875rem; }
+    .document-state--success { color: var(--bs-success-text-emphasis); }
+    .document-upload { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; align-items: start; }
     .document-row input[type=file] { width: 100%; }
+    .registration-choice { overflow: visible; }
+    .registration-choice .card-header, .registration-documents .card-header { padding: 1.25rem 1.5rem; border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
+    .registration-period { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 1rem; border-bottom: 1px solid var(--participant-line); padding-bottom: 1rem; }
+    .registration-period span { color: var(--participant-muted); }
+    .registration-period strong { color: var(--institutional-navy); }
+    .registration-choice__actions { display: flex; justify-content: flex-end; margin-top: 1.5rem; border-top: 1px solid var(--participant-line); padding-top: 1.5rem; }
+    .registration-check-action { display: flex; align-items: center; justify-content: space-between; gap: 2rem; border: 1px solid var(--participant-line); border-radius: var(--radius-panel); padding: 1.5rem; background: var(--surface); }
+    .eligibility-panel { display: grid; grid-template-columns: minmax(14rem, .7fr) minmax(0, 1.3fr); gap: 2rem; border: 1px solid var(--participant-line); border-radius: var(--radius-panel); padding: 1.5rem; background: var(--surface); scroll-margin-top: 6rem; }
+    .eligibility-panel--passed { border-color: var(--bs-success); }
+    .eligibility-panel--failed { border-color: var(--text-danger); }
+    .eligibility-rules { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+    .eligibility-rules li { display: flex; gap: .65rem; align-items: flex-start; line-height: 1.45; }
+    .eligibility-rules li > span { width: .65rem; height: .65rem; flex: 0 0 auto; margin-top: .35rem; border-radius: 50%; background: var(--border-control); }
+    .eligibility-rules .is-passed > span { background: var(--bs-success); }
+    .eligibility-rules .is-failed > span { background: var(--text-danger); }
+    .modal-content { border: 0; border-radius: var(--radius-panel); box-shadow: 0 1rem 3rem rgba(7, 33, 67, .2); }
+    .registration-profile-summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; margin-block: 1.5rem; border: 1px solid var(--participant-line); border-radius: var(--radius-panel); padding: 1.25rem 1.5rem; background: var(--surface-muted); }
+    .registration-documents { margin-top: 1.5rem; }
+    .registration-submit-panel { display: flex; align-items: center; justify-content: space-between; gap: 2rem; margin-top: 1.5rem; border: 1px solid var(--participant-line); border-radius: var(--radius-panel); padding: 1.5rem; background: var(--surface); }
     .participant-history { list-style: none; padding: 0; margin: 0; }
     .participant-history > li { padding-block: 1rem; border-top: 1px solid var(--participant-line); }
     [aria-labelledby="notification-title"] article > .d-flex { flex-wrap: wrap; }
     [aria-labelledby="notification-title"] article > .d-flex > div { flex: 1 1 240px; }
     .participant-history .btn { flex-shrink: 0; }
+    .dashboard-primary-action {
+        overflow: hidden;
+        border-radius: var(--radius-panel);
+        color: var(--surface);
+        background: var(--institutional-navy);
+    }
+    .dashboard-primary-action h2 { color: var(--surface); }
+    .dashboard-meta { color: var(--gold-light); font-weight: 600; }
+    .dashboard-description { color: rgba(255, 255, 255, .9); }
+    .dashboard-readiness { background: var(--institutional-blue); }
+    .dashboard-readiness h3 { color: var(--gold-light); }
+    .dashboard-readiness dl > div { display: flex; justify-content: space-between; gap: 1rem; padding-block: .7rem; border-top: 1px solid rgba(255, 255, 255, .2); }
+    .dashboard-readiness dt { font-weight: 500; color: rgba(255, 255, 255, .78); }
+    .dashboard-readiness dd { margin: 0; font-weight: 700; text-align: right; color: var(--surface); }
+    .dashboard-history .participant-history > li:first-child { border-top: 0; padding-top: .25rem; }
     .btn-outline-danger { --bs-btn-color: var(--text-danger); --bs-btn-border-color: var(--text-danger); --bs-btn-hover-bg: var(--text-danger); --bs-btn-hover-border-color: var(--text-danger); }
     .text-danger { color: var(--text-danger) !important; }
     details > summary { cursor: pointer; padding-block: .75rem; font-weight: 600; }
     .status-description { font-size: 1.125rem; }
     .registration-review { margin-top: 1.5rem; }
     .revision-submit { margin-top: 1.5rem; }
-    .badge { white-space: normal; line-height: 1.4; }
+    .participant-status { display: inline-flex; align-items: center; gap: .45rem; color: var(--text-muted); font-size: .875rem; font-weight: 650; }
+    .participant-status > span { width: .55rem; height: .55rem; flex: 0 0 auto; border-radius: 50%; background: var(--border-control); }
+    .participant-status--success > span { background: var(--bs-success); }
+    .participant-status--warning > span { background: var(--institutional-gold); }
+    .participant-status--danger > span { background: var(--text-danger); }
+    .participant-status--primary > span, .participant-status--info > span { background: var(--institutional-blue); }
     .participant-nav { position: sticky; top: 0; z-index: var(--layer-navigation); background: var(--surface); border-bottom: 1px solid var(--participant-line); }
     .navbar { min-height: 80px; }
     .navbar-brand { color: var(--institutional-navy); font-size: 1rem; margin-right: .5rem; }
@@ -70,7 +117,21 @@
         .navbar-brand { font-size: .875rem; gap: .5rem !important; }
         .participant-brand { width: 32px; height: 36px; }
         .participant-history .d-flex, .document-row > .d-flex { flex-wrap: wrap; }
+        .dashboard-primary-action .btn { width: 100%; }
+        .dashboard-readiness dl > div { align-items: flex-start; }
+        .dashboard-history .participant-history .btn { width: 100%; margin-top: .5rem; }
         .profile-actions { position: static; }
+        .registration-choice__actions .btn, .registration-profile-summary .btn, .registration-submit-panel > .btn { width: 100%; }
+        .registration-profile-summary, .registration-submit-panel, .registration-check-action { align-items: stretch; flex-direction: column; }
+        .registration-check-action .btn { width: 100%; }
+        .eligibility-panel { grid-template-columns: 1fr; gap: 1.25rem; }
+        .document-upload { grid-template-columns: 1fr; }
+        .document-upload .btn { width: 100%; }
+        .workflow-card { grid-template-columns: 1fr; gap: 1.25rem; }
+        .workflow-steps { grid-template-columns: 1fr; gap: .9rem; }
+        .workflow-steps li { min-height: 1.75rem; padding: .2rem 0 .2rem 2.5rem; text-align: left; }
+        .workflow-steps li::before { top: 0; left: 0; transform: none; }
+        .workflow-steps li::after { top: 2rem; bottom: auto; left: .85rem; width: 1px; height: .65rem; }
     }
     @media (prefers-reduced-motion: reduce) { .btn, .nav-link { transition: none; } }
 }

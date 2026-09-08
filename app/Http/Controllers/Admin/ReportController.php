@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Domain\Applications\Enums\ApplicationStatus;
-use App\Domain\Reports\Events\ReportExported;
 use App\Domain\Reports\Services\ApplicationReportQuery;
 use App\Exports\ApplicationReportExport;
 use App\Http\Controllers\Controller;
@@ -24,11 +23,9 @@ final class ReportController extends Controller
     {
         $filters = $request->validated();
         $query = $reports->fromFilters($filters);
-        $summary = $reports->summarize((clone $query)->get());
 
         return view('admin.reports.index', [
             'applications' => $query->paginate(25)->withQueryString(),
-            'summary' => $summary,
             'periods' => RegistrationPeriod::query()->latest('opens_at')->get(),
             'categories' => ExamCategory::query()->orderBy('sort_order')->get(),
             'levels' => UpkpLevel::query()->orderBy('sort_order')->get(),
@@ -73,8 +70,6 @@ final class ReportController extends Controller
     /** @param array<string, mixed> $filters */
     private function recordExport(ApplicationReportRequest $request, string $format, array $filters, int $rowCount): void
     {
-        event(new ReportExported($request->user()->id, $format, $filters, $rowCount));
-
         Log::info('Laporan registrasi diekspor.', [
             'actor_id' => $request->user()->id,
             'format' => $format,

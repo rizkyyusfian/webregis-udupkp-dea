@@ -4,7 +4,7 @@
 
 @section('content')
     <section class="participant-header py-5" aria-labelledby="application-title"><div class="container">
-        <h1 class="display-6 fw-bold text-primary" id="application-title">{{ $registration->code ?? 'Draf registrasi' }}</h1>
+        <h1 class="display-6 fw-bold text-primary" id="application-title">{{ $registration->code ?? 'Registrasi belum dikirim' }}</h1>
         <p class="lead text-secondary mb-0">{{ $registration->category->name }}{{ $registration->upkpLevel ? ' · '.$registration->upkpLevel->name : '' }}</p>
     </div></section>
     <section class="pb-5"><div class="container"><div class="row g-4">
@@ -19,7 +19,7 @@
                 'cancelled' => 'Pengajuan telah dibatalkan dan tetap disimpan dalam riwayat.',
                 default => 'Pengajuan sudah diterima. Pantau halaman ini untuk hasil pemeriksaan administrasi.',
             } }}</p>
-            @if ($registration->status->value === 'draft' && $registration->period->isOpenAt(now()))<a class="btn btn-primary mb-4" href="{{ route('participant.registrations.create') }}">Lanjutkan draf</a>@endif
+            @if ($registration->status->value === 'draft' && $registration->period->isOpenAt(now()))<a class="btn btn-primary mb-4" href="{{ route('participant.registrations.create') }}">Lanjutkan registrasi</a>@endif
             <dl class="row mb-0">
                 <dt class="col-sm-4">Periode</dt><dd class="col-sm-8">{{ $registration->period->name }}</dd>
                 <dt class="col-sm-4">Waktu pengiriman</dt><dd class="col-sm-8">{{ $registration->submitted_at ? $registration->submitted_at->timezone('Asia/Jayapura')->format('d-m-Y H.i').' WIT' : 'Belum dikirim' }}</dd>

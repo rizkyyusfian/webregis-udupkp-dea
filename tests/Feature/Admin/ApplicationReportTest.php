@@ -3,7 +3,6 @@
 namespace Tests\Feature\Admin;
 
 use App\Domain\Applications\Enums\ApplicationStatus;
-use App\Domain\Reports\Events\ReportExported;
 use App\Exports\ApplicationReportExport;
 use App\Http\Middleware\ExpireIdleSession;
 use App\Models\ExamCategory;
@@ -12,7 +11,6 @@ use App\Models\Registration;
 use App\Models\RegistrationPeriod;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Event;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\TestCase;
@@ -36,7 +34,7 @@ final class ApplicationReportTest extends TestCase
         $excel = $this->get(route('admin.reports.excel', $filters));
         $pdf = $this->get(route('admin.reports.pdf', $filters));
 
-        $screen->assertOk()->assertSee($included->code)->assertDontSee($excluded->code)->assertSee('1 pengajuan');
+        $screen->assertOk()->assertSee($included->code)->assertDontSee($excluded->code)->assertSee('1 pendaftaran');
         $excel->assertOk()->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         $pdf->assertOk()->assertHeader('content-type', 'application/pdf');
         self::assertSame('1', $excel->headers->get('X-Report-Row-Count'));
@@ -89,20 +87,6 @@ final class ApplicationReportTest extends TestCase
             self::assertStringStartsWith("'", $sheet->getCell("C{$row}")->getValue());
             self::assertSame(DataType::TYPE_STRING, $sheet->getCell("C{$row}")->getDataType());
         }
-    }
-
-    public function test_exports_record_structured_local_audit_context(): void
-    {
-        [$admin, $registration] = $this->scenario();
-        Event::fake([ReportExported::class]);
-
-        $this->actingAs($admin)->get(route('admin.reports.pdf', ['period_id' => $registration->period_id]))->assertOk();
-        Event::assertDispatched(ReportExported::class);
-        $event = Event::dispatched(ReportExported::class)->first()[0];
-        self::assertSame($admin->id, $event->actorId);
-        self::assertSame('pdf', $event->format);
-        self::assertSame(['period_id' => (string) $registration->period_id], $event->filters);
-        self::assertSame(1, $event->rowCount);
     }
 
     public function test_reports_are_admin_only_and_validation_is_shared(): void

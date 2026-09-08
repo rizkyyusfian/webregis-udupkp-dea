@@ -13,11 +13,15 @@ class UpkpLevel extends Model
     use HasFactory;
 
     public const DEFINITIONS = [
-        'smp' => 'SMP',
-        'sma' => 'SMA',
-        's1' => 'S-1',
-        's2' => 'S-2',
-        's3' => 'S-3',
+        'sltp' => 'SMP/SLTP',
+        'slta' => 'SMA/SLTA',
+        'd-i' => 'D-I',
+        'd-ii' => 'D-II',
+        'd-iii' => 'D-III',
+        'd-iv' => 'D-IV',
+        's-1' => 'S-1',
+        's-2' => 'S-2',
+        's-3' => 'S-3',
     ];
 
     protected $fillable = ['code', 'name', 'sort_order', 'is_active', 'deactivated_at', 'deactivated_by'];

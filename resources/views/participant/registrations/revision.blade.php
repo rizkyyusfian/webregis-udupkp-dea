@@ -26,7 +26,7 @@
                     <form class="row g-3" method="post" action="{{ route('participant.revisions.update', $registration) }}">@csrf @method('PATCH')
                         @foreach (collect($scope['submission']->profile_snapshot)->filter(fn ($value, $field) => $scope['profile']->has($field)) as $field => $value)
                             @continue(in_array($field, ['nip', 'institution_name', 'work_unit_name'], true))
-                            <div class="col-md-6"><label class="form-label" for="revision-{{ $field }}">{{ $labels[$field] ?? str($field)->headline() }}</label>
+                            <div class="col-md-6">@unless(in_array($field, ['work_unit_id', 'last_education', 'rank', 'echelon'], true))<label class="form-label" for="revision-{{ $field }}">{{ $labels[$field] ?? str($field)->headline() }}</label>@endunless
                                 @if ($scope['profile']->has($field))
                                     @if (in_array($field, $booleanFields, true))
                                         <select @class(['form-select', 'is-invalid' => $errors->has($field)]) id="revision-{{ $field }}" name="{{ $field }}" aria-describedby="revision-{{ $field }}-note @if($errors->has($field)) revision-{{ $field }}-error @endif" @if($errors->has($field)) aria-invalid="true" @endif><option value="1" @selected((string) old($field, $profile->getAttribute($field) ? '1' : '0') === '1')>Ya</option><option value="0" @selected((string) old($field, $profile->getAttribute($field) ? '1' : '0') === '0')>Tidak</option></select>
@@ -35,13 +35,19 @@
                                     @elseif ($field === 'institution_id')
                                         <select @class(['form-select', 'is-invalid' => $errors->has($field)]) id="revision-{{ $field }}" name="{{ $field }}" aria-describedby="revision-{{ $field }}-note @if($errors->has($field)) revision-{{ $field }}-error @endif" @if($errors->has($field)) aria-invalid="true" @endif><option value="">Pilih instansi</option>@foreach ($institutions as $institution)<option value="{{ $institution->id }}" @selected((string) old($field, $profile->institution_id) === (string) $institution->id)>{{ $institution->name }}</option>@endforeach</select>
                                     @elseif ($field === 'work_unit_id')
-                                        <select @class(['form-select', 'is-invalid' => $errors->has($field)]) id="revision-{{ $field }}" name="{{ $field }}" aria-describedby="revision-{{ $field }}-note @if($errors->has($field)) revision-{{ $field }}-error @endif" @if($errors->has($field)) aria-invalid="true" @endif><option value="">Pilih unit kerja</option>@foreach ($workUnits as $workUnit)<option value="{{ $workUnit->id }}" @selected((string) old($field, $profile->work_unit_id) === (string) $workUnit->id)>{{ $workUnit->name }}</option>@endforeach</select>
+                                        <x-combobox :name="$field" :id="'revision-'.$field" label="OPD" :selected="old($field, $profile->work_unit_id)" placeholder="Cari OPD" :required="true" :error="$errors->first($field)" :options="$workUnits->map(fn($item) => ['value' => $item->id, 'label' => $item->name])->all()" />
+                                    @elseif ($field === 'last_education')
+                                        <x-combobox :name="$field" :id="'revision-'.$field" label="Pendidikan terakhir" :selected="old($field, $profile->last_education)" placeholder="Cari pendidikan" :required="true" :error="$errors->first($field)" :options="$educationLevels->map(fn($item) => ['value' => $item->name, 'label' => $item->name])->all()" />
+                                    @elseif ($field === 'rank')
+                                        <x-combobox :name="$field" :id="'revision-'.$field" label="Pangkat" :selected="old($field, $profile->rank)" placeholder="Cari pangkat" :required="true" :error="$errors->first($field)" :options="$rankGrades->map(fn($item) => ['value' => $item->name, 'label' => $item->name.' — '.$item->grade])->all()" />
+                                    @elseif ($field === 'echelon')
+                                        <x-combobox :name="$field" :id="'revision-'.$field" label="Eselon" :selected="old($field, $profile->echelon)" placeholder="Cari eselon" :required="true" :error="$errors->first($field)" :options="$echelons->map(fn($item) => ['value' => $item->code, 'label' => $item->code.' — '.$item->minimum_grade.' s.d. '.$item->maximum_grade])->all()" />
                                     @else
                                         <input @class(['form-control', 'is-invalid' => $errors->has($field)]) id="revision-{{ $field }}" type="{{ in_array($field, $dateFields, true) ? 'date' : 'text' }}" name="{{ $field }}" value="{{ old($field, $profile->getAttribute($field)) }}" aria-describedby="revision-{{ $field }}-note @if($errors->has($field)) revision-{{ $field }}-error @endif" @if ($errors->has($field)) aria-invalid="true" @endif>
                                     @endif
                                     <div class="form-text text-danger" id="revision-{{ $field }}-note">{{ $scope['profile']->get($field)->note }}</div>@error($field)<div class="invalid-feedback" id="revision-{{ $field }}-error">{{ $message }}</div>@enderror
                                 @else
-                                    <div class="form-control bg-light" role="textbox" aria-readonly="true">{{ is_bool($value) ? ($value ? 'Ya' : 'Tidak') : ($value ?: '—') }}</div><div class="form-text">Bagian ini sudah dikunci.</div>
+                                    <div class="form-control bg-light" role="textbox" aria-readonly="true">{{ is_bool($value) ? ($value ? 'Ya' : 'Tidak') : ($value ?: '—') }}</div>
                                 @endif
                             </div>
                         @endforeach

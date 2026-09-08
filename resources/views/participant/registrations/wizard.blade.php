@@ -1,127 +1,126 @@
 @extends('layouts.participant')
 
-@section('title', 'Pengajuan Registrasi | Registrasi UD-UPKP')
+@section('title', 'Registrasi UD-UPKP | BKDD Kabupaten Sorong')
 
 @section('content')
     @php
-        $selectedCategory = (int) old('category_id', $registration?->category_id);
-        $selectedLevel = (int) old('upkp_level_id', $registration?->upkp_level_id);
+        $profile = $profile ?? auth()->user()->participantProfile;
+        $fieldValue = function (string $field, mixed $fallback = '') use ($profile) {
+            $value = old($field, $profile?->{$field} ?? $fallback);
+
+            return $value instanceof \DateTimeInterface ? $value->format('Y-m-d') : $value;
+        };
+        $selectedCategory = (string) old('category_id', $registration?->category_id);
+        $origin = old('origin_type', $profile?->origin_type ?? 'sorong');
+        $holdsPosition = (string) old('holds_position', $profile?->holds_position ? '1' : '0');
+        $newlyTransferred = (string) old('is_newly_transferred', $profile?->is_newly_transferred ? '1' : '0');
+        $selectedWorkUnit = (string) old('work_unit_id', $profile?->work_unit_id);
+        $selectedEducation = (string) old('education_level_id', $profile?->education_level_id);
+        $selectedRankGrade = (string) old('rank_grade_id', $profile?->rank_grade_id);
+        $selectedEchelon = (string) old('echelon_id', $profile?->echelon_id);
+        $identityFields = [
+            ['full_name', 'Nama lengkap', 'text', 'Nama sesuai dokumen kepegawaian', 8],
+            ['title', 'Gelar', 'text', 'Contoh: S.E.', 4],
+            ['birth_place', 'Tempat lahir', 'text', 'Contoh: Aimas', 7],
+            ['birth_date', 'Tanggal lahir', 'date', '', 5],
+        ];
+        $rankFields = [
+            ['rank_decree_number', 'Nomor SK pangkat', 'text', 'Contoh: 821.2/123/BKDD', 6],
+            ['rank_decree_signatory', 'Pejabat penandatangan SK pangkat', 'text', 'Contoh: Bupati Sorong', 6],
+            ['rank_decree_date', 'Tanggal SK pangkat', 'date', '', 6],
+            ['rank_tmt', 'TMT pangkat', 'date', '', 6],
+        ];
+        $upkpLabels = $educationLevels->mapWithKeys(fn($education) => [$education->code => 'UPKP '.match($education->code) {
+            'sltp' => 'SMP/SLTP', 'slta' => 'SMA/SLTA', default => strtoupper($education->code),
+        }])->all();
+        $eligibility = $registration?->eligibility_result;
     @endphp
-    <section class="participant-header py-5" aria-labelledby="registration-title">
-        <div class="container">
-            <h1 class="display-6 fw-bold text-primary" id="registration-title">Pengajuan registrasi UD-UPKP</h1>
-            <p class="lead text-secondary mb-0">Lengkapi pilihan, periksa profil, unggah dokumen, lalu kirim pernyataan kebenaran data.</p>
-        </div>
-    </section>
+
+    <section class="participant-header" aria-labelledby="registration-title"><div class="container">
+        <h1 class="display-6 fw-bold text-primary" id="registration-title">Registrasi UD-UPKP</h1>
+        <p class="lead text-secondary mb-0">Pilih ujian, lengkapi data, periksa kelayakan, lalu unggah dokumen.</p>
+    </div></section>
 
     <section class="pb-5"><div class="container">
         @if ($errors->any())
-            <div class="alert alert-danger" role="alert" tabindex="-1"><strong>Pengajuan belum dapat diproses.</strong><ul class="mb-0 mt-2">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
+            <div class="alert alert-danger profile-error-summary" role="alert" tabindex="-1"><strong>Data belum dapat diperiksa.</strong><ul class="mb-0 mt-2">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
         @endif
 
-        @unless ($period && $period->isOpenAt(now()))
-            <div class="alert alert-warning">Belum ada periode registrasi aktif. Silakan kembali setelah Administrator BKDD membuka periode.</div>
+        @unless($period && $period->isOpenAt(now()))
+            <div class="alert alert-warning">Belum ada periode registrasi yang sedang dibuka.</div>
         @else
-            <div class="row g-4">
-                <div class="col-12"><aside class="workflow-summary"><div>
-                    <h2 class="h5 text-primary">Langkah pengajuan</h2>
-                    <nav class="workflow-nav" aria-label="Bagian pengajuan"><a href="#registration-selection">1. Pilihan</a><a href="#registration-profile">2. Profil</a><a href="#registration-documents">3. Dokumen</a><a href="#registration-review">4. Kirim</a></nav>
-                    <p>{{ $registration ? 'Draf tersimpan' : 'Belum disimpan' }}</p>
-                    @if($registration)<p class="small text-secondary">{{ $requirements->filter(fn ($item) => $item->is_required && $item->requirement->code !== 'biodata' && $documents->has($item->id))->count() }} dari {{ $requirements->filter(fn ($item) => $item->is_required && $item->requirement->code !== 'biodata')->count() }} dokumen wajib sudah tersimpan. Kelengkapan akan diperiksa kembali saat pengiriman.</p>@endif
+            <form method="post" action="{{ route('participant.registrations.check') }}" data-registration-check-form data-profile-form novalidate>
+                @csrf
+                <input type="hidden" name="period_id" value="{{ $period->id }}">
 
-                </div></aside></div>
+                <section class="card registration-choice mb-4" aria-labelledby="exam-choice-title">
+                    <div class="card-header"><h2 class="h4 mb-0" id="exam-choice-title">1. Pilih jenis ujian</h2></div>
+                    <div class="card-body p-4 p-lg-5">
+                        <div class="registration-period mb-4"><span>Periode aktif</span><strong>{{ $period->name }}</strong></div>
+                        <label class="form-label fw-semibold" for="registration-category">Jenis ujian <span aria-hidden="true">*</span></label>
+                        <select class="form-select @error('category_id') is-invalid @enderror" id="registration-category" name="category_id" required>
+                            <option value="">Pilih jenis ujian</option>
+                            @foreach($categories as $category)<option value="{{ $category->id }}" data-code="{{ $category->code }}" @selected($selectedCategory === (string) $category->id)>{{ $category->name }}</option>@endforeach
+                        </select>
+                        @error('category_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                </section>
 
-                <div class="col-12">
-                    <form id="registration-draft-form" class="vstack gap-4" method="post" action="{{ route('participant.registrations.draft') }}" data-registration-form data-registration-id="{{ $registration?->id }}" data-category-id="{{ $registration?->category_id }}" data-level-id="{{ $registration?->upkp_level_id }}">
-                        @csrf
-                        <input type="hidden" name="step" value="6">
-                        <input type="hidden" name="request_token" value="{{ $requestToken }}">
-                        <input type="hidden" name="declaration_version" value="truth-v1">
+                @include('participant.registrations._participant-fields')
 
-                        <article class="card info-card" id="registration-selection"><div class="card-body p-4">
-                            <span class="service-number" aria-hidden="true">1</span>
-                            <h2 class="h4 text-primary mt-3">Periode dan kategori</h2>
-                            <input type="hidden" name="period_id" value="{{ $period->id }}">
-                            <p class="text-secondary">Periode aktif: <strong>{{ $period->name }}</strong></p>
-                            <label class="form-label" for="registration-category">Kategori ujian</label>
-                            <select @class(['form-select', 'is-invalid' => $errors->has('category_id')]) id="registration-category" name="category_id" required @if ($errors->has('category_id')) aria-invalid="true" aria-describedby="registration-category-error" @endif>
-                                <option value="">Pilih kategori</option>
-                                @foreach ($categories as $category)<option value="{{ $category->id }}" data-code="{{ $category->code }}" @selected($selectedCategory === $category->id)>{{ $category->name }}</option>@endforeach
-                            </select>
-                            @error('category_id')<div class="invalid-feedback" id="registration-category-error">{{ $message }}</div>@enderror
-                            <div class="mt-3" data-upkp-level>
-                                <label class="form-label" for="registration-level">Jenjang UPKP</label>
-                                <select @class(['form-select', 'is-invalid' => $errors->has('upkp_level_id')]) id="registration-level" name="upkp_level_id" @if ($errors->has('upkp_level_id')) aria-invalid="true" aria-describedby="registration-level-error" @endif>
-                                    <option value="">Pilih jenjang</option>
-                                    @foreach ($levels as $level)<option value="{{ $level->id }}" @selected($selectedLevel === $level->id)>{{ $level->name }}</option>@endforeach
-                                </select>
-                                @error('upkp_level_id')<div class="invalid-feedback" id="registration-level-error">{{ $message }}</div>@enderror
-                            </div>
-                        </div></article>
-
-                        <article class="card info-card" id="registration-profile"><div class="card-body p-4">
-                            <span class="service-number" aria-hidden="true">2</span>
-                            <h2 class="h4 text-primary mt-3">Profil dan data kategori</h2>
-                            <p class="text-secondary">Pastikan profil kepegawaian telah benar. Data profil pada pengajuan akan dikunci setelah dikirim.</p>
-                            <a class="btn btn-outline-primary mb-3" href="{{ route('participant.profile.edit') }}">Periksa profil</a>
-                            <label class="form-label" for="paper-title">Judul makalah, jika dipersyaratkan</label>
-                            <input class="form-control" id="paper-title" name="category_data[paper_title]" maxlength="2000" value="{{ old('category_data.paper_title', $registration?->draft_data['paper_title'] ?? '') }}">
-                            <div class="form-check mt-3">
-                                <input @class(['form-check-input', 'is-invalid' => $errors->has('outside_warning_confirmed')]) type="checkbox" id="outside-warning" name="outside_warning_confirmed" value="1" @checked(old('outside_warning_confirmed', $registration?->outside_warning_confirmed)) @if ($errors->has('outside_warning_confirmed')) aria-invalid="true" aria-describedby="outside-warning-error" @endif>
-                                <label class="form-check-label" for="outside-warning">Saya memahami bahwa peserta instansi luar wajib memenuhi dokumen tambahan sesuai konfigurasi periode.</label>
-                                @error('outside_warning_confirmed')<div class="invalid-feedback" id="outside-warning-error">{{ $message }}</div>@enderror
-                            </div>
-                        </div></article>
-
-                        <div><button class="btn btn-outline-primary" type="submit">Simpan draf</button><p class="small text-secondary mt-3" data-autosave-status>{{ $registration ? 'Draf tersimpan. Perubahan disimpan otomatis.' : 'Pilih kategori, lalu simpan draf untuk menampilkan dokumen.' }}</p></div>
-                    </form>
-
-                    <article class="card info-card mt-4" id="registration-documents"><div class="card-body p-4">
-                        <span class="service-number" aria-hidden="true">3</span>
-                        <h2 class="h4 text-primary mt-3">Dokumen persyaratan</h2>
-                        @if (! $registration)
-                            <p class="text-secondary mb-0">Simpan draf terlebih dahulu agar daftar dokumen dapat ditentukan.</p>
-                        @else
-                            <p class="text-secondary">Maksimum setiap berkas 2 MB. Kompres berkas sebelum memilihnya jika ukurannya terlalu besar.</p>
-                            <div class="vstack gap-3">
-                                @forelse ($requirements as $item)
-                                    <div class="document-row">
-                                        <div class="d-flex justify-content-between gap-3"><strong>{{ $item->requirement->name }}</strong><span>{{ $item->is_required ? 'Wajib' : 'Opsional' }}</span></div>
-                                        <p class="small text-secondary">{{ $item->requirement->instructions }} Format: {{ implode(', ', $item->requirement->accepted_extensions) }}. Maksimum {{ $item->requirement->max_size_kb }} KB.</p>
-                                        @if ($item->requirement->code === 'biodata')
-                                            <span class="badge text-bg-info">Dihasilkan otomatis oleh sistem</span>
-                                        @else
-                                            @if ($documents->has($item->id))<p class="small text-success">Versi {{ $documents->get($item->id)->version }} sudah tersimpan.</p>@endif
-                                            <form class="d-flex flex-wrap gap-2" method="post" enctype="multipart/form-data" action="{{ route('participant.documents.store', $item) }}">
-                                                @csrf
-                                                <label class="visually-hidden" for="document-{{ $item->id }}">Pilih {{ $item->requirement->name }}</label>
-                                                <input class="form-control" id="document-{{ $item->id }}" type="file" name="document" accept="{{ collect($item->requirement->accepted_extensions)->map(fn ($extension) => '.'.$extension)->implode(',') }}" required>
-                                                <button class="btn btn-outline-primary" type="submit">Unggah</button>
-                                            </form>
-                                        @endif
-                                    </div>
-                                @empty
-                                    <p class="text-secondary mb-0">Belum ada persyaratan yang diterapkan pada pilihan ini.</p>
-                                @endforelse
-                            </div>
-                        @endif
-                    </div></article>
-                        <article class="card registration-review" id="registration-review"><div class="card-body p-4">
-                            <span class="service-number" aria-hidden="true">4</span>
-                            <h2 class="h4 text-primary mt-3">Ringkasan dan pernyataan</h2>
-                            <p class="text-secondary">Periksa kembali semua data dan dokumen. Pastikan data sudah tersimpan sebelum mengirim. Data pengajuan yang dikirim tidak dapat diubah kecuali diminta oleh administrator.</p>
-                            <div class="form-check mb-3">
-                                <input @class(['form-check-input', 'is-invalid' => $errors->has('declaration_accepted')]) type="checkbox" id="truth-declaration" form="registration-draft-form" name="declaration_accepted" value="1" @if ($errors->has('declaration_accepted')) aria-invalid="true" aria-describedby="truth-declaration-error" @endif>
-                                <label class="form-check-label" for="truth-declaration">Saya menyatakan bahwa seluruh data dan dokumen yang saya sampaikan adalah benar dan dapat dipertanggungjawabkan.</label>
-                                @error('declaration_accepted')<div class="invalid-feedback" id="truth-declaration-error">{{ $message }}</div>@enderror
-                            </div>
-                            <p class="small text-secondary" data-autosave-status aria-live="polite">{{ $registration ? 'Draf tersimpan.' : 'Simpan draf sebelum mengirim.' }}</p>
-                            <div class="d-flex flex-wrap gap-2">
-                                <button class="btn btn-primary" type="submit" form="registration-draft-form" data-submit-registration formaction="{{ $registration ? route('participant.registrations.submit', $registration) : '' }}" @disabled(! $registration)>Kirim pengajuan</button>
-                            </div>
-                        </div></article>
+                <div class="alert alert-warning" role="status" data-eligibility-stale hidden>Data berubah. Periksa kembali kelayakan sebelum mengunggah atau mengirim dokumen.</div>
+                <div class="registration-check-action mb-4">
+                    <div><h2 class="h4 text-primary mb-1">3. Periksa kelayakan</h2><p class="text-secondary mb-0">Pemeriksaan dilakukan dari data di atas sebelum dokumen dapat diunggah.</p></div>
+                    <button class="btn btn-primary btn-lg" type="submit">Periksa kelayakan</button>
                 </div>
-            </div>
+            </form>
+
+            @if($eligibility)
+                <section class="eligibility-panel {{ data_get($eligibility, 'eligible') ? 'eligibility-panel--passed' : 'eligibility-panel--failed' }} mb-4" id="kelayakan" aria-labelledby="eligibility-title" data-eligibility-result>
+                    <div><p class="section-label mb-1">Hasil pemeriksaan</p><h2 class="h4 mb-1" id="eligibility-title">{{ data_get($eligibility, 'eligible') ? 'Anda memenuhi syarat' : 'Anda belum memenuhi syarat' }}</h2><p class="mb-0">{{ data_get($eligibility, 'eligible') ? 'Lanjutkan dengan mengunggah dokumen yang diminta.' : 'Perbarui data atau pilih jenis ujian yang sesuai.' }}</p></div>
+                    <ul class="eligibility-rules">@foreach(data_get($eligibility, 'rules', []) as $rule)<li class="{{ data_get($rule, 'passed') ? 'is-passed' : 'is-failed' }}"><span aria-hidden="true"></span>{{ data_get($rule, 'message') }}</li>@endforeach</ul>
+                </section>
+            @endif
+
+            @if($registration && $eligibilityIsCurrent)
+                <section class="card registration-documents" id="registration-documents" aria-labelledby="registration-documents-title">
+                    <div class="card-header"><h2 class="h4 mb-0" id="registration-documents-title">4. Unggah dokumen</h2></div>
+                    <div class="card-body p-4 p-lg-5"><div class="vstack">
+                        @forelse($requirements as $item)
+                            <div class="document-row">
+                                <div class="d-flex justify-content-between gap-3"><strong>{{ $item->requirement->name }}</strong><span class="document-requirement">{{ $item->is_required ? 'Wajib' : 'Opsional' }}</span></div>
+                                <p class="document-guidance">{{ strtoupper(implode(', ', $item->requirement->accepted_extensions)) }} · Maks. {{ $item->requirement->max_size_kb >= 1024 ? rtrim(rtrim(number_format($item->requirement->max_size_kb / 1024, 1), '0'), '.').' MB' : $item->requirement->max_size_kb.' KB' }}</p>
+                                @if($item->requirement->code === 'biodata')
+                                    <p class="document-state mb-0">Dibuat otomatis ketika pengajuan dikirim.</p>
+                                @else
+                                    @if($documents->has($item->id))<p class="document-state document-state--success">Berkas tersimpan.</p>@endif
+                                    <form class="document-upload" method="post" enctype="multipart/form-data" action="{{ route('participant.documents.store', $item) }}">@csrf<label class="visually-hidden" for="document-{{ $item->id }}">Pilih {{ $item->requirement->name }}</label><input class="form-control" id="document-{{ $item->id }}" type="file" name="document" accept="{{ collect($item->requirement->accepted_extensions)->map(fn($extension) => '.'.$extension)->implode(',') }}" required><button class="btn btn-outline-primary" type="submit">Unggah</button></form>
+                                @endif
+                            </div>
+                        @empty<p class="text-secondary mb-0">Tidak ada dokumen untuk pilihan ini.</p>@endforelse
+                    </div></div>
+                </section>
+
+                <form class="registration-submit-panel" method="post" action="{{ route('participant.registrations.submit', $registration) }}" aria-labelledby="registration-review-title" data-final-submission>
+                    @csrf
+                    <input type="hidden" name="request_token" value="{{ $requestToken }}">
+                    <input type="hidden" name="declaration_version" value="truth-v1">
+                    <div><h2 class="h4 text-primary" id="registration-review-title">5. Kirim pengajuan</h2><div class="form-check"><input class="form-check-input" type="checkbox" id="truth-declaration" name="declaration_accepted" value="1" required><label class="form-check-label" for="truth-declaration">Saya menyatakan seluruh data dan dokumen yang disampaikan benar.</label></div></div>
+                    <button class="btn btn-primary" type="submit" data-submit-registration>Kirim pengajuan</button>
+                </form>
+            @endif
         @endunless
     </div></section>
+
+    <div class="modal fade" id="eligibility-modal" tabindex="-1" aria-labelledby="eligibility-modal-title" aria-hidden="true" data-eligibility-modal data-open="{{ session('show_eligibility_modal') ? 'true' : 'false' }}">
+        <div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title h4" id="eligibility-modal-title">Informasi kelayakan</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body">
+            @if($eligibility && !data_get($eligibility, 'eligible'))
+                <p>Pengajuan belum dapat dilanjutkan karena:</p><ul>@foreach(data_get($eligibility, 'rules', []) as $rule)@unless(data_get($rule, 'passed'))<li>{{ data_get($rule, 'message') }}</li>@endunless @endforeach</ul>
+            @else
+                <div data-guidance="ud-i" hidden><p>UD I memerlukan pangkat II/d dengan masa pangkat minimal 2 tahun dan pendidikan di bawah D-IV/S-1.</p></div>
+                <div data-guidance="ud-ii" hidden><p>UD II memerlukan jabatan struktural Eselon III/IV, pangkat III/d minimal 4 tahun, dan makalah.</p></div>
+                <div data-guidance="upkp" hidden><p>UPKP ditentukan otomatis dari pendidikan terakhir dan batas pangkat yang berlaku.</p></div>
+            @endif
+        </div><div class="modal-footer"><button type="button" class="btn btn-primary" data-bs-dismiss="modal">Saya mengerti</button></div></div></div>
+    </div>
 @endsection

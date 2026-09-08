@@ -2,8 +2,8 @@
 @section('title', 'Akun Peserta | Administrator')
 @section('content')
 <section class="py-5"><div class="container">
-    <h1 class="display-6 fw-bold text-primary">Akun peserta</h1>
-    <p class="text-secondary">Cari peserta untuk mengoreksi NIP, mengatur akses, atau membantu pemulihan kata sandi.</p>
+    <h1 class="display-6 fw-bold text-primary">Data Akun Peserta</h1>
+    <p class="text-secondary mb-4">Cari peserta untuk mengoreksi NIP, mengatur akses, atau membantu pemulihan kata sandi.</p>
     @if($errors->any())
         <div class="alert alert-danger" role="alert" tabindex="-1">
             <strong>Perubahan akun belum disimpan.</strong>
@@ -21,10 +21,10 @@
         @endphp
         <tr><td><strong>{{ $participant->name ?: 'Profil belum lengkap' }}</strong><br><span class="text-secondary">NIP {{ $participant->nip }}</span></td>
         <td>{{ $participant->is_active ? 'Aktif' : 'Nonaktif' }}@if($participant->must_change_password)<br><span class="badge text-bg-warning">Wajib ganti kata sandi</span>@endif</td>
-        <td>
+        <td><div class="account-actions">
             @foreach(['nip' => 'Koreksi NIP', 'password' => 'Reset kata sandi'] as $action => $label)
                 @php $reopen = $failed && session('account_error_context._account_action') === $action; @endphp
-                <details class="mb-2" @if($reopen) open @endif>
+                <details @if($reopen) open @endif>
                     <summary class="btn btn-sm btn-outline-primary">{{ $label }}</summary>
                     <form method="post" action="{{ route('admin.participants.'.$action, $participant) }}" class="mt-3 account-edit-form">
                         @csrf @method('PATCH')
@@ -49,7 +49,7 @@
                 </details>
             @endforeach
             <form method="post" action="{{ $participant->is_active ? route('admin.participants.deactivate', $participant) : route('admin.participants.activate', $participant) }}" onsubmit="return confirm('Yakin melanjutkan perubahan status akun ini?')">@csrf @method('PATCH')<button class="btn btn-sm btn-outline-secondary">{{ $participant->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button></form>
-        </td></tr>
+        </div></td></tr>
     @empty<tr><td colspan="3">Tidak ada peserta yang cocok. Coba nama atau NIP lain.</td></tr>@endforelse
     </tbody></table></div>
     {{ $participants->links() }}

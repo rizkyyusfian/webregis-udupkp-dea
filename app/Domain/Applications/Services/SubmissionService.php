@@ -10,6 +10,7 @@ use App\Models\Registration;
 use App\Models\RegistrationPeriod;
 use App\Models\RegistrationSubmission;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -21,6 +22,8 @@ final class SubmissionService
         private readonly ApplicationCodeGenerator $codeGenerator,
         private readonly ApplicationStateMachine $stateMachine,
         private readonly RevisionScope $revisionScope,
+        private readonly EligibilityEvaluator $eligibilityEvaluator,
+        private readonly EligibilityFingerprint $eligibilityFingerprint,
     ) {}
 
     public function submit(
@@ -37,7 +40,7 @@ final class SubmissionService
 
         return DB::transaction(function () use ($registration, $actor, $declarationVersion, $idempotencyKey): RegistrationSubmission {
             $locked = Registration::query()
-                ->with(['participant.participantProfile.institution', 'participant.participantProfile.workUnit', 'category', 'upkpLevel'])
+                ->with(['participant.participantProfile.institution', 'participant.participantProfile.workUnit', 'participant.participantProfile.educationLevel', 'participant.participantProfile.rankGrade', 'participant.participantProfile.echelonReference', 'category', 'upkpLevel'])
                 ->lockForUpdate()
                 ->findOrFail($registration->id);
 
@@ -65,6 +68,21 @@ final class SubmissionService
 
             if ($errors !== []) {
                 throw ValidationException::withMessages($errors);
+            }
+
+            $eligibility = $this->eligibilityEvaluator->evaluate(
+                $profile,
+                $locked->category,
+                data_get($locked->draft_data, 'paper_title'),
+                $locked->degree_matches_position,
+                CarbonImmutable::now('Asia/Jayapura'),
+            );
+            $currentFingerprint = $this->eligibilityFingerprint->for($profile, $locked);
+
+            if (! $eligibility->eligible || ! $locked->hasCurrentEligibility($currentFingerprint)) {
+                throw ValidationException::withMessages([
+                    'eligibility' => 'Periksa kembali kelayakan menggunakan data terbaru sebelum mengirim pengajuan.',
+                ]);
             }
 
             $resolved = $this->requirementResolver->forApplication($locked);
@@ -104,6 +122,7 @@ final class SubmissionService
                     'upkp_level_code' => $locked->upkpLevel?->code,
                     'upkp_level_name' => $locked->upkpLevel?->name,
                     'category_data' => $locked->draft_data ?? [],
+                    'eligibility_snapshot' => $eligibility->toArray(),
                     'outside_warning_confirmed' => $locked->outside_warning_confirmed,
                 ],
                 'requirement_snapshot' => $resolved->map(fn ($item): array => [
@@ -263,10 +282,6 @@ final class SubmissionService
 
         if ($registration->category->code !== 'upkp' && $registration->upkp_level_id !== null) {
             $errors['upkp_level_id'] = 'Jenjang hanya dapat digunakan untuk kategori UPKP.';
-        }
-
-        if ($profile?->origin_type === ParticipantProfile::ORIGIN_OUTSIDE && ! $registration->outside_warning_confirmed) {
-            $errors['outside_warning_confirmed'] = 'Konfirmasi persyaratan tambahan instansi luar wajib disetujui.';
         }
 
         return $errors;

@@ -29,9 +29,9 @@ class RevisionAndVerificationJourneyTest extends DuskTestCase
             $participant->assertScript('document.documentElement.scrollWidth <= window.innerWidth')->screenshot('participant-revision-mobile');
             $this->participantViewport($participant, 1440, 1000);
             $participant->screenshot('participant-revision-desktop');
-            $admin->visit('/administrator/masuk')->type('username', (string) env('ADMIN_INITIAL_USERNAME', 'admin_bkdd'))->type('password', (string) env('ADMIN_INITIAL_PASSWORD', 'Testing!12345'))->press('Masuk sebagai administrator')->waitForLocation('/ubah-kata-sandi');
-            $admin->type('password', 'AdminBaru!12345')->type('password_confirmation', 'AdminBaru!12345')->press('Simpan kata sandi baru')->waitForLocation('/administrator')->assertPathIs('/administrator');
-            $admin->clickLink('Pengajuan peserta')->waitForLocation('/administrator/pengajuan')->assertSourceHas('Terverifikasi')->assertSourceHas('Perlu Perbaikan');
+            $admin->visit('/admin/masuk')->type('username', (string) env('ADMIN_INITIAL_USERNAME', 'admin_bkdd'))->type('password', (string) env('ADMIN_INITIAL_PASSWORD', 'Testing!12345'))->press('Masuk sebagai administrator')->waitForLocation('/ubah-kata-sandi');
+            $admin->type('password', 'AdminBaru!12345')->type('password_confirmation', 'AdminBaru!12345')->press('Simpan kata sandi baru')->waitForLocation('/admin')->assertPathIs('/admin');
+            $admin->clickLink('Data Pendaftaran Peserta')->waitForLocation('/admin/pengajuan')->assertSourceHas('Terverifikasi')->assertSourceHas('Perlu Perbaikan');
         });
     }
 }

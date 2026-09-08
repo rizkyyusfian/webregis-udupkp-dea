@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Participant;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Participant\UpdateProfileRequest;
-use App\Models\Institution;
 use App\Models\RegistrationPeriod;
-use App\Models\WorkUnit;
+use App\Models\ParticipantProfile;
+use App\Models\User;
 use App\Support\DisplayName;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,26 +25,20 @@ final class ProfileController extends Controller
         ]);
     }
 
-    public function edit(Request $request): View
+    public function edit(): RedirectResponse
     {
-        return view('participant.profile.edit', [
-            'profile' => $request->user()->participantProfile,
-            'institutions' => Institution::active()->orderBy('name')->get(),
-            'workUnits' => WorkUnit::active()->orderBy('name')->get(),
-        ]);
+        return redirect()->to(route('participant.registrations.create').'#data-peserta');
     }
 
     public function update(UpdateProfileRequest $request): RedirectResponse
     {
-        $data = $request->normalized();
-
-        DB::transaction(function () use ($request, $data): void {
-            $user = $request->user();
-            $user->participantProfile()->updateOrCreate([], $data);
-            $user->update(['name' => DisplayName::combine($data['full_name'], $data['title'])]);
+        DB::transaction(function () use ($request): void {
+            $participant = User::query()->lockForUpdate()->findOrFail($request->user()->id);
+            $data = array_intersect_key($request->normalized(), array_flip(ParticipantProfile::PROFILE_FIELDS));
+            $participant->participantProfile()->updateOrCreate([], $data);
+            $participant->update(['name' => DisplayName::combine($data['full_name'], $data['title'])]);
         });
 
-        return redirect()->route('participant.profile.edit')
-            ->with('status', 'Profil berhasil disimpan.');
+        return redirect()->route('participant.profile.edit')->with('status', 'Data peserta berhasil disimpan.');
     }
 }

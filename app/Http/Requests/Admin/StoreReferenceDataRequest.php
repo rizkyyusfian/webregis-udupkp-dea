@@ -9,12 +9,14 @@ class StoreReferenceDataRequest extends FormRequest
     public function getErrorBag(): string
     {
         return match ($this->route()->getActionMethod()) {
-            'storeCategory' => 'category-create',
-            'storeLevel' => 'level-create',
-            'storeInstitution' => 'institution-create',
-            'updateInstitution' => 'institution-'.$this->route('institution')?->getKey(),
-            'storeWorkUnit' => 'work-unit-create',
-            'updateWorkUnit' => 'work-unit-'.$this->route('workUnit')?->getKey(),
+            'storeOpd' => 'opd-create',
+            'updateOpd' => 'opd-'.$this->route('workUnit')?->getKey(),
+            'storeRankGrade' => 'rank-grade-create',
+            'updateRankGrade' => 'rank-grade-'.$this->route('rankGrade')?->getKey(),
+            'storeEchelon' => 'echelon-create',
+            'updateEchelon' => 'echelon-'.$this->route('echelon')?->getKey(),
+            'storeEducation' => 'education-create',
+            'updateEducation' => 'education-'.$this->route('educationLevel')?->getKey(),
             default => 'reference',
         };
     }
@@ -31,11 +33,22 @@ class StoreReferenceDataRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
-            'code' => ['sometimes', 'required', 'string', 'max:20'],
-            'name' => ['required', 'string', 'max:255'],
-            'institution_id' => ['sometimes', 'required', 'integer', 'exists:institutions,id'],
-        ];
+        return match ($this->route()->getActionMethod()) {
+            'storeOpd', 'updateOpd' => ['name' => ['required', 'string', 'max:255']],
+            'storeRankGrade', 'updateRankGrade' => [
+                'code' => ['required', 'string', 'max:30'], 'name' => ['required', 'string', 'max:255'],
+                'grade' => ['required', 'string', 'max:30'], 'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            ],
+            'storeEchelon', 'updateEchelon' => [
+                'code' => ['required', 'string', 'max:30'], 'minimum_grade' => ['required', 'string', 'max:30'],
+                'maximum_grade' => ['required', 'string', 'max:30'], 'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            ],
+            'storeEducation', 'updateEducation' => [
+                'code' => ['required', 'string', 'max:30'], 'name' => ['required', 'string', 'max:255'],
+                'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            ],
+            default => [],
+        };
     }
 
     public function messages(): array
@@ -43,8 +56,9 @@ class StoreReferenceDataRequest extends FormRequest
         return [
             'code.required' => 'Kode wajib dipilih.',
             'name.required' => 'Nama wajib diisi.',
-            'institution_id.required' => 'Instansi wajib dipilih.',
-            'institution_id.exists' => 'Instansi yang dipilih tidak tersedia.',
+            'grade.required' => 'Golongan wajib diisi.',
+            'minimum_grade.required' => 'Golongan terendah wajib diisi.',
+            'maximum_grade.required' => 'Golongan tertinggi wajib diisi.',
         ];
     }
 }

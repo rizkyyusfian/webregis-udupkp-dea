@@ -64,6 +64,21 @@ final class ParticipantAuthenticationTest extends TestCase
         $this->assertAuthenticated();
     }
 
+    public function test_authenticated_participant_is_redirected_away_from_guest_pages(): void
+    {
+        $participant = User::factory()->participant()->create();
+
+        foreach ([
+            route('participant.login'),
+            route('participant.register'),
+            route('admin.login'),
+            route('password.forgot'),
+        ] as $guestPage) {
+            $this->actingAs($participant)->get($guestPage)
+                ->assertRedirect(route('participant.dashboard'));
+        }
+    }
+
     public function test_registration_validates_nip_password_and_consent_rules(): void
     {
         User::factory()->participant()->create(['nip' => '199001012020121001']);

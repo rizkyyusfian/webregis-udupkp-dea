@@ -2,13 +2,11 @@
 
 use App\Domain\Accounts\Enums\UserRole;
 use App\Http\Controllers\Admin\ApplicationReviewController;
-use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ParticipantAccountController;
-use App\Http\Controllers\Admin\PublicContentController;
 use App\Http\Controllers\Admin\ReferenceDataController;
 use App\Http\Controllers\Admin\RegistrationPeriodController;
 use App\Http\Controllers\Admin\ReportController;
-use App\Http\Controllers\Admin\RequirementController;
 use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\ChangePasswordController;
 use App\Http\Controllers\Auth\ParticipantAuthController;
@@ -22,14 +20,12 @@ use App\Http\Controllers\Participant\RegistrationRevisionController;
 use App\Http\Controllers\Participant\RegistrationWizardController;
 use App\Http\Controllers\PrivateDocumentController;
 use App\Http\Controllers\Public\HomeController;
-use App\Http\Controllers\Public\PublicContentDownloadController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::view('/privasi', 'public.privacy')->name('privacy');
-Route::get('/unduhan/{publicContent}', PublicContentDownloadController::class)->name('public-content.download');
 
 Route::middleware('guest')->group(function () {
     Route::get('/daftar', [ParticipantAuthController::class, 'showRegistration'])
@@ -40,13 +36,12 @@ Route::middleware('guest')->group(function () {
         ->name('participant.login');
     Route::post('/masuk', [ParticipantAuthController::class, 'login'])
         ->name('participant.login.store');
-    Route::get('/administrator/masuk', [AdminAuthController::class, 'showLogin'])
+    Route::get('/admin/masuk', [AdminAuthController::class, 'showLogin'])
         ->name('admin.login');
-    Route::post('/administrator/masuk', [AdminAuthController::class, 'login'])
+    Route::post('/admin/masuk', [AdminAuthController::class, 'login'])
         ->name('admin.login.store');
+    Route::view('/lupa-kata-sandi', 'auth.forgot-password')->name('password.forgot');
 });
-
-Route::view('/lupa-kata-sandi', 'auth.forgot-password')->name('password.forgot');
 
 Route::middleware(['auth', 'idle', 'sensitive.no-store'])->group(function () {
     Route::get('/berkas/{documentUpload}', PrivateDocumentController::class)->name('documents.show');
@@ -71,7 +66,7 @@ Route::middleware(['auth', 'idle', 'sensitive.no-store'])->group(function () {
             Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
             Route::post('/persyaratan/{periodRequirement}/unggah', [DocumentUploadController::class, 'store'])->name('documents.store');
             Route::get('/registrasi', [RegistrationWizardController::class, 'create'])->name('registrations.create');
-            Route::post('/registrasi/draf', [RegistrationWizardController::class, 'storeDraft'])->name('registrations.draft');
+            Route::post('/registrasi/periksa', [RegistrationWizardController::class, 'check'])->name('registrations.check');
             Route::post('/registrasi/{registration}/kirim', [RegistrationWizardController::class, 'submit'])->name('registrations.submit');
             Route::get('/registrasi/{registration}', [RegistrationWizardController::class, 'show'])->name('registrations.show');
             Route::get('/registrasi/{registration}/biodata.pdf', BiodataPdfController::class)->name('registrations.biodata');
@@ -84,11 +79,11 @@ Route::middleware(['auth', 'idle', 'sensitive.no-store'])->group(function () {
             Route::patch('/notifikasi/{notification}/dibaca', [NotificationController::class, 'read'])->name('notifications.read');
         });
 
-    Route::middleware(['role:'.UserRole::Admin->value, 'password.changed', 'audit.admin'])
-        ->prefix('administrator')
+    Route::middleware(['role:'.UserRole::Admin->value, 'password.changed'])
+        ->prefix('admin')
         ->name('admin.')
         ->group(function () {
-            Route::view('/', 'admin.dashboard')->name('dashboard');
+            Route::get('/', DashboardController::class)->name('dashboard');
 
             Route::get('/periode', [RegistrationPeriodController::class, 'index'])->name('periods.index');
             Route::post('/periode', [RegistrationPeriodController::class, 'store'])->name('periods.store');
@@ -96,28 +91,22 @@ Route::middleware(['auth', 'idle', 'sensitive.no-store'])->group(function () {
             Route::patch('/periode/{registrationPeriod}/nonaktifkan', [RegistrationPeriodController::class, 'deactivate'])->name('periods.deactivate');
 
             Route::get('/referensi', [ReferenceDataController::class, 'index'])->name('references.index');
-            Route::post('/referensi/kategori', [ReferenceDataController::class, 'storeCategory'])->name('references.categories.store');
-            Route::patch('/referensi/kategori/{examCategory}/aktifkan', [ReferenceDataController::class, 'activateCategory'])->name('references.categories.activate');
-            Route::patch('/referensi/kategori/{examCategory}/nonaktifkan', [ReferenceDataController::class, 'deactivateCategory'])->name('references.categories.deactivate');
-            Route::post('/referensi/jenjang', [ReferenceDataController::class, 'storeLevel'])->name('references.levels.store');
-            Route::patch('/referensi/jenjang/{upkpLevel}/aktifkan', [ReferenceDataController::class, 'activateLevel'])->name('references.levels.activate');
-            Route::patch('/referensi/jenjang/{upkpLevel}/nonaktifkan', [ReferenceDataController::class, 'deactivateLevel'])->name('references.levels.deactivate');
-            Route::post('/referensi/instansi', [ReferenceDataController::class, 'storeInstitution'])->name('references.institutions.store');
-            Route::put('/referensi/instansi/{institution}', [ReferenceDataController::class, 'updateInstitution'])->name('references.institutions.update');
-            Route::patch('/referensi/instansi/{institution}/aktifkan', [ReferenceDataController::class, 'activateInstitution'])->name('references.institutions.activate');
-            Route::patch('/referensi/instansi/{institution}/nonaktifkan', [ReferenceDataController::class, 'deactivateInstitution'])->name('references.institutions.deactivate');
-            Route::post('/referensi/unit-kerja', [ReferenceDataController::class, 'storeWorkUnit'])->name('references.work-units.store');
-            Route::put('/referensi/unit-kerja/{workUnit}', [ReferenceDataController::class, 'updateWorkUnit'])->name('references.work-units.update');
-            Route::patch('/referensi/unit-kerja/{workUnit}/aktifkan', [ReferenceDataController::class, 'activateWorkUnit'])->name('references.work-units.activate');
-            Route::patch('/referensi/unit-kerja/{workUnit}/nonaktifkan', [ReferenceDataController::class, 'deactivateWorkUnit'])->name('references.work-units.deactivate');
-
-            Route::get('/persyaratan', [RequirementController::class, 'index'])->name('requirements.index');
-            Route::post('/persyaratan', [RequirementController::class, 'store'])->name('requirements.store');
-            Route::put('/persyaratan/{requirement}', [RequirementController::class, 'revise'])->name('requirements.revise');
-            Route::patch('/persyaratan/{requirement}/aktifkan', [RequirementController::class, 'activate'])->name('requirements.activate');
-            Route::patch('/persyaratan/{requirement}/nonaktifkan', [RequirementController::class, 'deactivate'])->name('requirements.deactivate');
-            Route::post('/penerapan-persyaratan', [RequirementController::class, 'storeApplicability'])->name('requirements.applicabilities.store');
-            Route::patch('/penerapan-persyaratan/{periodRequirement}/nonaktifkan', [RequirementController::class, 'deactivateApplicability'])->name('requirements.applicabilities.deactivate');
+            Route::post('/referensi/opd', [ReferenceDataController::class, 'storeOpd'])->name('references.opds.store');
+            Route::put('/referensi/opd/{workUnit}', [ReferenceDataController::class, 'updateOpd'])->name('references.opds.update');
+            Route::patch('/referensi/opd/{workUnit}/aktifkan', [ReferenceDataController::class, 'activateOpd'])->name('references.opds.activate');
+            Route::patch('/referensi/opd/{workUnit}/nonaktifkan', [ReferenceDataController::class, 'deactivateOpd'])->name('references.opds.deactivate');
+            Route::post('/referensi/pangkat-golongan', [ReferenceDataController::class, 'storeRankGrade'])->name('references.rank-grades.store');
+            Route::put('/referensi/pangkat-golongan/{rankGrade}', [ReferenceDataController::class, 'updateRankGrade'])->name('references.rank-grades.update');
+            Route::patch('/referensi/pangkat-golongan/{rankGrade}/aktifkan', [ReferenceDataController::class, 'activateRankGrade'])->name('references.rank-grades.activate');
+            Route::patch('/referensi/pangkat-golongan/{rankGrade}/nonaktifkan', [ReferenceDataController::class, 'deactivateRankGrade'])->name('references.rank-grades.deactivate');
+            Route::post('/referensi/eselon', [ReferenceDataController::class, 'storeEchelon'])->name('references.echelons.store');
+            Route::put('/referensi/eselon/{echelon}', [ReferenceDataController::class, 'updateEchelon'])->name('references.echelons.update');
+            Route::patch('/referensi/eselon/{echelon}/aktifkan', [ReferenceDataController::class, 'activateEchelon'])->name('references.echelons.activate');
+            Route::patch('/referensi/eselon/{echelon}/nonaktifkan', [ReferenceDataController::class, 'deactivateEchelon'])->name('references.echelons.deactivate');
+            Route::post('/referensi/pendidikan', [ReferenceDataController::class, 'storeEducation'])->name('references.education.store');
+            Route::put('/referensi/pendidikan/{educationLevel}', [ReferenceDataController::class, 'updateEducation'])->name('references.education.update');
+            Route::patch('/referensi/pendidikan/{educationLevel}/aktifkan', [ReferenceDataController::class, 'activateEducation'])->name('references.education.activate');
+            Route::patch('/referensi/pendidikan/{educationLevel}/nonaktifkan', [ReferenceDataController::class, 'deactivateEducation'])->name('references.education.deactivate');
 
             Route::get('/pengajuan', [ApplicationReviewController::class, 'index'])->name('applications.index');
             Route::get('/pengajuan/{registration}', [ApplicationReviewController::class, 'review'])->name('applications.review');
@@ -132,17 +121,10 @@ Route::middleware(['auth', 'idle', 'sensitive.no-store'])->group(function () {
             Route::get('/laporan/excel', [ReportController::class, 'excel'])->name('reports.excel');
             Route::get('/laporan/pdf', [ReportController::class, 'pdf'])->name('reports.pdf');
 
-            Route::get('/konten-publik', [PublicContentController::class, 'index'])->name('content.index');
-            Route::post('/konten-publik', [PublicContentController::class, 'store'])->name('content.store');
-            Route::put('/konten-publik/{publicContent}', [PublicContentController::class, 'update'])->name('content.update');
-            Route::patch('/konten-publik/{publicContent}/aktifkan', [PublicContentController::class, 'activate'])->name('content.activate');
-            Route::patch('/konten-publik/{publicContent}/nonaktifkan', [PublicContentController::class, 'deactivate'])->name('content.deactivate');
-
             Route::get('/akun-peserta', [ParticipantAccountController::class, 'index'])->name('participants.index');
             Route::patch('/akun-peserta/{participant}/kata-sandi', [ParticipantAccountController::class, 'resetPassword'])->name('participants.password');
             Route::patch('/akun-peserta/{participant}/nip', [ParticipantAccountController::class, 'correctNip'])->name('participants.nip');
             Route::patch('/akun-peserta/{participant}/nonaktifkan', [ParticipantAccountController::class, 'deactivate'])->name('participants.deactivate');
             Route::patch('/akun-peserta/{participant}/aktifkan', [ParticipantAccountController::class, 'activate'])->name('participants.activate');
-            Route::get('/log-aktivitas', [AuditLogController::class, 'index'])->name('audit.index');
         });
 });

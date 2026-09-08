@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Auth;
 use App\Domain\Accounts\Enums\UserRole;
 use App\Domain\Accounts\Services\LoginCredentialVerifier;
 use App\Domain\Accounts\Services\LoginThrottleKey;
-use App\Domain\Audit\Services\AuditLogger;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -27,7 +26,7 @@ final class AdminAuthController extends Controller
         return view('auth.admin-login');
     }
 
-    public function login(Request $request, LoginCredentialVerifier $verifier, AuditLogger $audit): RedirectResponse
+    public function login(Request $request, LoginCredentialVerifier $verifier): RedirectResponse
     {
         $credentials = $request->validate([
             'username' => ['required', 'string', 'max:255'],
@@ -46,8 +45,6 @@ final class AdminAuthController extends Controller
 
         if (! $verifier->matches($user, UserRole::Admin, $credentials['password'])) {
             RateLimiter::hit($key, self::DECAY_SECONDS);
-            $audit->record($user?->role === UserRole::Admin ? $user : null, 'admin.login_failed', $user?->role === UserRole::Admin ? $user : null, ['username' => $username]);
-
             throw ValidationException::withMessages([
                 'credentials' => 'Nama pengguna atau kata sandi tidak sesuai.',
             ]);
@@ -55,7 +52,6 @@ final class AdminAuthController extends Controller
 
         RateLimiter::clear($key);
         Auth::login($user);
-        $audit->record($user, 'admin.login_succeeded', $user);
         $request->session()->regenerate();
         $request->session()->put([
             'authenticated_at' => now()->timestamp,

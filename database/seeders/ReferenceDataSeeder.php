@@ -2,12 +2,13 @@
 
 namespace Database\Seeders;
 
-use App\Domain\Applications\Enums\RequirementCondition;
+use App\Domain\Applications\Services\RequirementProvisioner;
+use App\Models\Echelon;
+use App\Models\EducationLevel;
 use App\Models\ExamCategory;
 use App\Models\Institution;
-use App\Models\PeriodRequirement;
+use App\Models\RankGrade;
 use App\Models\RegistrationPeriod;
-use App\Models\Requirement;
 use App\Models\UpkpLevel;
 use App\Models\WorkUnit;
 use Illuminate\Database\Seeder;
@@ -23,18 +24,19 @@ class ReferenceDataSeeder extends Seeder
             UpkpLevel::updateOrCreate(['code' => $code], ['name' => $name, 'sort_order' => array_search($code, array_keys(UpkpLevel::DEFINITIONS), true) + 1, 'is_active' => true]);
         }
         $institution = Institution::updateOrCreate(['name' => 'Pemerintah Kabupaten Sorong'], ['is_active' => true]);
-        foreach (['BKDD Kabupaten Sorong', 'Sekretariat Daerah Kabupaten Sorong', 'Dinas Pendidikan dan Kebudayaan'] as $name) {
-            WorkUnit::updateOrCreate(['institution_id' => $institution->id, 'name' => $name], ['is_active' => true]);
+        foreach (require database_path('seeders/data/opds.php') as $name) {
+            WorkUnit::updateOrCreate(['institution_id' => $institution->id, 'name' => $name], ['is_active' => true, 'deactivated_at' => null, 'deactivated_by' => null]);
+        }
+        foreach (require database_path('seeders/data/rank_grades.php') as $index => $row) {
+            RankGrade::updateOrCreate(['code' => $row['code']], [...$row, 'sort_order' => $index + 1, 'is_active' => true, 'deactivated_at' => null, 'deactivated_by' => null]);
+        }
+        foreach (require database_path('seeders/data/echelons.php') as $index => $row) {
+            Echelon::updateOrCreate(['code' => $row['code']], [...$row, 'sort_order' => $index + 1, 'is_active' => true, 'deactivated_at' => null, 'deactivated_by' => null]);
+        }
+        foreach (require database_path('seeders/data/education_levels.php') as $index => $row) {
+            EducationLevel::updateOrCreate(['code' => $row['code']], [...$row, 'sort_order' => $index + 1, 'is_active' => true, 'deactivated_at' => null, 'deactivated_by' => null]);
         }
         $period = RegistrationPeriod::updateOrCreate(['name' => 'Periode Demo Skripsi'], ['opens_at' => now()->subDay(), 'closes_at' => now()->addMonths(3), 'is_active' => true]);
-        $requirements = [
-            'pas-foto' => ['Pas foto terbaru 3:4', ['jpg', 'jpeg', 'png'], ['image/jpeg', 'image/png']],
-            'sk-pangkat' => ['SK pangkat terakhir', ['pdf'], ['application/pdf']],
-            'ijazah' => ['Ijazah terakhir', ['pdf'], ['application/pdf']],
-        ];
-        foreach ($requirements as $code => [$name, $extensions, $mimes]) {
-            $requirement = Requirement::updateOrCreate(['code' => $code, 'version' => 1], ['name' => $name, 'instructions' => 'Gunakan berkas yang jelas dan sah.', 'accepted_extensions' => $extensions, 'accepted_mime_types' => $mimes, 'max_size_kb' => 2048, 'is_active' => true]);
-            PeriodRequirement::updateOrCreate(['period_id' => $period->id, 'category_id' => null, 'upkp_level_id' => null, 'requirement_id' => $requirement->id], ['condition' => RequirementCondition::Always, 'is_required' => true, 'sort_order' => array_search($code, array_keys($requirements), true) + 1, 'is_active' => true]);
-        }
+        app(RequirementProvisioner::class)->provision($period);
     }
 }

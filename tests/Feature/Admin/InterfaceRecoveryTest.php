@@ -39,6 +39,6 @@ class InterfaceRecoveryTest extends TestCase
         $this->withoutMiddleware(ExpireIdleSession::class);
         $admin = User::factory()->admin()->create();
         User::factory()->participant()->count(26)->create(['name' => 'Peserta contoh']);
-        $this->actingAs($admin)->get(route('admin.participants.index', ['q' => 'contoh']))->assertOk()->assertSee('page-link')->assertDontSee('<svg', false)->assertSee('q=contoh', false)->assertSee('Navigasi administrator')->assertSee('aria-current="page"', false);
+        $this->actingAs($admin)->get(route('admin.participants.index', ['q' => 'contoh']))->assertOk()->assertSee('page-link')->assertSee('q=contoh', false)->assertSee('Navigasi administrator')->assertSee('aria-current="page"', false);
     }
 }

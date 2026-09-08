@@ -21,7 +21,7 @@ final class AccountAdministrationTest extends TestCase
         $this->withoutMiddleware(ExpireIdleSession::class);
     }
 
-    public function test_nip_correction_preserves_old_snapshot_invalidates_sessions_and_is_audited(): void
+    public function test_nip_correction_preserves_old_snapshot_and_invalidates_sessions(): void
     {
         $admin = User::factory()->admin()->create();
         $participant = User::factory()->participant()->create(['nip' => '199001012020121001']);
@@ -34,7 +34,6 @@ final class AccountAdministrationTest extends TestCase
         self::assertSame('199001012020121002', $participant->fresh()->nip);
         self::assertSame('199001012020121001', $submission->fresh()->profile_snapshot['nip']);
         $this->assertDatabaseMissing('sessions', ['id' => 'old-session']);
-        $this->assertDatabaseHas('activity_logs', ['actor_id' => $admin->id, 'action' => 'participant.nip_corrected']);
     }
 
     public function test_reset_sets_temporary_password_and_deactivation_denies_login(): void

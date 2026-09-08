@@ -10,17 +10,17 @@
 </head>
 <body class="participant-app">
     <a class="skip-link btn btn-primary" href="#main-content">Lewati ke konten utama</a>
-    <header class="participant-nav">
+    <header class="site-header participant-nav">
         <nav class="navbar navbar-expand-lg navbar-light" aria-label="Navigasi peserta">
             <div class="container">
-                <a class="navbar-brand d-flex align-items-center gap-3" href="{{ route('participant.dashboard') }}">
+                <a class="site-brand navbar-brand d-flex align-items-center gap-3" href="{{ route('participant.dashboard') }}">
                     <img class="institutional-logo" src="{{ asset('images/logo-kabupaten-sorong.png') }}" width="688" height="720" alt="Lambang Kabupaten Sorong">
-                    <span><strong class="d-block">Registrasi UD-UPKP</strong><span class="brand-caption">BKDD Kabupaten Sorong</span></span>
+                    <span><strong class="d-block">Registrasi UD-UPKP</strong><span class="site-brand__caption brand-caption">BKDD Kabupaten Sorong</span></span>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#participantNavigation" aria-controls="participantNavigation" aria-expanded="false" aria-label="Buka navigasi peserta"><span class="navbar-toggler-icon"></span></button>
                 <div class="collapse navbar-collapse" id="participantNavigation">
                     <ul class="navbar-nav ms-auto gap-lg-3">
-                        @foreach (['participant.dashboard' => ['Dasbor', 'participant.dashboard'], 'participant.profile.edit' => ['Profil', 'participant.profile.*'], 'participant.registrations.create' => ['Registrasi', 'participant.registrations.*,participant.revisions.*']] as $route => [$label, $pattern])
+                        @foreach (['participant.dashboard' => ['Dasbor', 'participant.dashboard'], 'participant.registrations.create' => ['Registrasi', 'participant.registrations.*,participant.revisions.*,participant.profile.*']] as $route => [$label, $pattern])
                             @php $active = request()->routeIs(...explode(',', $pattern)); @endphp
                             <li class="nav-item"><a @class(['nav-link', 'active' => $active]) @if($active) aria-current="page" @endif href="{{ route($route) }}">{{ $label }}</a></li>
                         @endforeach

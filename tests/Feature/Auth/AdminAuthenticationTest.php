@@ -14,6 +14,14 @@ final class AdminAuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_admin_routes_use_only_the_admin_prefix(): void
+    {
+        $this->assertSame('/admin/masuk', route('admin.login', absolute: false));
+        $this->assertSame('/admin', route('admin.dashboard', absolute: false));
+        $this->get('/administrator')->assertNotFound();
+        $this->get('/administrator/masuk')->assertNotFound();
+    }
+
     public function test_admin_logs_in_on_the_separate_admin_route(): void
     {
         User::factory()->admin()->create([
@@ -27,6 +35,21 @@ final class AdminAuthenticationTest extends TestCase
         ])->assertRedirect(route('admin.dashboard'));
 
         $this->assertAuthenticated();
+    }
+
+    public function test_authenticated_admin_is_redirected_away_from_guest_pages(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        foreach ([
+            route('participant.login'),
+            route('participant.register'),
+            route('admin.login'),
+            route('password.forgot'),
+        ] as $guestPage) {
+            $this->actingAs($admin)->get($guestPage)
+                ->assertRedirect(route('admin.dashboard'));
+        }
     }
 
     public function test_participant_credentials_cannot_be_used_on_admin_login(): void

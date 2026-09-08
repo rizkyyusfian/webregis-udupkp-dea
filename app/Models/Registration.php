@@ -17,7 +17,8 @@ class Registration extends Model
 
     protected $fillable = [
         'period_id', 'category_id', 'upkp_level_id', 'status', 'code', 'code_sequence',
-        'draft_data', 'outside_warning_confirmed', 'submitted_at',
+        'draft_data', 'outside_warning_confirmed', 'degree_matches_position', 'eligibility_result',
+        'eligibility_checked_at', 'eligibility_fingerprint', 'submitted_at',
     ];
 
     protected static function booted(): void
@@ -37,6 +38,9 @@ class Registration extends Model
             'code_sequence' => 'integer',
             'draft_data' => 'array',
             'outside_warning_confirmed' => 'boolean',
+            'degree_matches_position' => 'boolean',
+            'eligibility_result' => 'array',
+            'eligibility_checked_at' => 'datetime',
             'submitted_at' => 'datetime',
         ];
     }
@@ -74,5 +78,13 @@ class Registration extends Model
     public function statusHistories(): HasMany
     {
         return $this->hasMany(StatusHistory::class);
+    }
+
+    public function hasCurrentEligibility(string $fingerprint): bool
+    {
+        return $this->eligibility_checked_at !== null
+            && (bool) data_get($this->eligibility_result, 'eligible')
+            && is_string($this->eligibility_fingerprint)
+            && hash_equals($this->eligibility_fingerprint, $fingerprint);
     }
 }

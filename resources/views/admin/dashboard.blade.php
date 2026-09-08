@@ -1,22 +1,63 @@
 @extends('layouts.admin')
-@section('title', 'Dasbor Administrator | Registrasi UD-UPKP')
+
+@section('title', 'Dashboard | Administrator BKDD')
+
 @section('content')
-<section class="py-5"><div class="container">
-    <h1 class="display-6 fw-bold text-primary">Dasbor administrator</h1>
-    <p class="text-secondary mb-4">Periksa pengajuan peserta dan kelola layanan registrasi.</p>
-    <a class="btn btn-primary mb-5" href="{{ route('admin.applications.index') }}">Periksa pengajuan peserta</a>
-    <div class="row g-4">
-        <section class="col-lg-5" aria-labelledby="daily-tasks"><h2 class="h4" id="daily-tasks">Pelayanan peserta</h2><ul class="admin-task-list">
-            <li><a href="{{ route('admin.reports.index') }}"><strong>Laporan</strong><span>Filter pengajuan dan unduh laporan Excel atau PDF.</span></a></li>
-            <li><a href="{{ route('admin.participants.index') }}"><strong>Akun peserta</strong><span>Bantu koreksi NIP dan pemulihan akses.</span></a></li>
-            <li><a href="{{ route('admin.audit.index') }}"><strong>Log aktivitas</strong><span>Telusuri riwayat tindakan administrator.</span></a></li>
-        </ul></section>
-        <section class="col-lg-6 offset-lg-1" aria-labelledby="service-settings"><h2 class="h4" id="service-settings">Pengaturan layanan</h2><ul class="admin-task-list">
-            <li><a href="{{ route('admin.periods.index') }}"><strong>Periode registrasi</strong><span>Atur jadwal pembukaan dan penutupan.</span></a></li>
-            <li><a href="{{ route('admin.requirements.index') }}"><strong>Persyaratan</strong><span>Atur dokumen dan ketentuan setiap periode.</span></a></li>
-            <li><a href="{{ route('admin.references.index') }}"><strong>Data referensi</strong><span>Kelola kategori, jenjang, instansi, dan unit kerja.</span></a></li>
-            <li><a href="{{ route('admin.content.index') }}"><strong>Konten publik</strong><span>Perbarui pengumuman, kontak, dan informasi layanan.</span></a></li>
-        </ul></section>
+<section class="admin-page" aria-labelledby="dashboard-title">
+    <div class="admin-page-heading">
+        <div><p class="eyebrow mb-2">Ringkasan operasional</p><h1 id="dashboard-title">Dashboard</h1><p>Pantau pendaftaran dan pekerjaan pemeriksaan dari satu halaman.</p></div>
+        @if($summary['period'])
+            <div class="period-chip"><span>Periode aktif</span><strong>{{ $summary['period']->name }}</strong><small>{{ $summary['period']->opens_at->timezone('Asia/Jayapura')->format('d M Y') }}–{{ $summary['period']->closes_at->timezone('Asia/Jayapura')->format('d M Y') }}</small></div>
+        @endif
     </div>
-</div></section>
+
+    <div class="metric-grid" aria-label="Ringkasan jumlah pendaftaran">
+        @foreach([
+            ['Semua pendaftaran', $summary['totals']['all'], 'users'],
+            ['Menunggu pemeriksaan', $summary['totals']['submitted'], 'inbox'],
+            ['Sedang diperiksa', $summary['totals']['under_review'], 'search'],
+            ['Perlu perbaikan', $summary['totals']['revision_required'], 'pencil'],
+            ['Terverifikasi', $summary['totals']['verified'], 'check'],
+            ['Tidak memenuhi syarat', $summary['totals']['ineligible'], 'x'],
+        ] as [$label, $count, $icon])
+            <article class="metric-card"><span class="metric-icon" aria-hidden="true">@include('components.icon', ['name' => $icon])</span><span>{{ $label }}</span><strong>{{ number_format($count) }}</strong></article>
+        @endforeach
+    </div>
+
+    <div class="dashboard-grid">
+        <article class="card admin-section-card dashboard-queue">
+            <div class="card-body">
+                <div class="section-heading"><div><h2>Perlu ditindaklanjuti</h2><p>Pengajuan terbaru yang menunggu atau sedang diperiksa.</p></div><a href="{{ route('admin.applications.index') }}">Lihat semua</a></div>
+                <div class="dashboard-queue-list">
+                    @forelse($summary['queue'] as $registration)
+                        <a href="{{ route('admin.applications.review', $registration) }}" class="queue-item">
+                            <span class="queue-person"><strong>{{ $registration->participant->participantProfile?->display_name ?? $registration->participant->name }}</strong><small>{{ $registration->code ?? 'Belum berkode' }} · {{ $registration->category->name }}</small></span>
+                            <span class="status-pill status-{{ $registration->status->value }}">{{ $registration->status->label() }}</span>
+                        </a>
+                    @empty
+                        <div class="empty-state compact"><strong>Tidak ada antrean aktif</strong><p>Semua pengajuan sudah ditangani.</p></div>
+                    @endforelse
+                </div>
+            </div>
+        </article>
+
+        <article class="card admin-section-card">
+            <div class="card-body">
+                <div class="section-heading"><div><h2>Status pendaftaran</h2><p>Distribusi seluruh pengajuan.</p></div></div>
+                <ul class="summary-list">@foreach($summary['statuses'] as $label => $count)<li><span>{{ $label }}</span><strong>{{ $count }}</strong></li>@endforeach</ul>
+            </div>
+        </article>
+
+        @foreach(['categories' => ['Kategori ujian', 'Komposisi jenis ujian.'], 'levels' => ['Jenjang UPKP', 'Komposisi jenjang peserta.'], 'institutions' => ['OPD / instansi', 'Delapan asal peserta terbanyak.']] as $key => [$title, $description])
+            <article class="card admin-section-card">
+                <div class="card-body">
+                    <div class="section-heading"><div><h2>{{ $title }}</h2><p>{{ $description }}</p></div></div>
+                    <ul class="summary-list">
+                        @forelse($summary[$key] as $label => $count)<li><span>{{ $label }}</span><strong>{{ $count }}</strong></li>@empty<li class="text-secondary">Belum ada data.</li>@endforelse
+                    </ul>
+                </div>
+            </article>
+        @endforeach
+    </div>
+</section>
 @endsection

@@ -7,6 +7,7 @@ use App\Models\Institution;
 use App\Models\ParticipantProfile;
 use App\Models\User;
 use App\Models\WorkUnit;
+use Database\Seeders\ReferenceDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -25,29 +26,19 @@ final class ProfileTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware(ExpireIdleSession::class);
+        $this->seed(ReferenceDataSeeder::class);
         $this->participant = User::factory()->participant()->create([
             'nip' => '199001012020121001',
         ]);
-        $this->institution = Institution::factory()->create([
-            'name' => 'Pemerintah Kabupaten Sorong',
-        ]);
-        $this->workUnit = WorkUnit::factory()->for($this->institution)->create([
-            'name' => 'Badan Kepegawaian dan Pengembangan SDM',
-        ]);
+        $this->institution = Institution::where('name', 'Pemerintah Kabupaten Sorong')->firstOrFail();
+        $this->workUnit = WorkUnit::whereBelongsTo($this->institution)->firstOrFail();
     }
 
     public function test_participant_can_open_profile_with_locked_nip_and_no_office_phone(): void
     {
         $response = $this->actingAs($this->participant)->get(route('participant.profile.edit'));
 
-        $response->assertOk()
-            ->assertSee('199001012020121001')
-            ->assertSee('Nama lengkap')
-            ->assertSee('Gelar')
-            ->assertDontSee('name="nip"', false)
-            ->assertDontSee('telepon kantor', false)
-            ->assertSee('value="'.$this->institution->id.'"', false)
-            ->assertSee('value="'.$this->workUnit->id.'"', false);
+        $response->assertRedirect(route('participant.registrations.create').'#data-peserta');
     }
 
     public function test_participant_can_save_separate_name_and_title_and_snapshot_uses_account_nip(): void
@@ -101,16 +92,17 @@ final class ProfileTest extends TestCase
         ]);
 
         $snapshot = $profile->snapshot();
+        $originalWorkUnitName = $this->workUnit->name;
 
         self::assertSame(['nip', ...ParticipantProfile::SNAPSHOT_FIELDS], array_keys($snapshot));
         self::assertSame('Pemerintah Kabupaten Sorong', $snapshot['institution_name']);
-        self::assertSame('Badan Kepegawaian dan Pengembangan SDM', $snapshot['work_unit_name']);
+        self::assertSame($originalWorkUnitName, $snapshot['work_unit_name']);
 
         $this->institution->update(['name' => 'Nama Instansi Baru']);
         $this->workUnit->update(['name' => 'Nama Unit Baru']);
 
         self::assertSame('Pemerintah Kabupaten Sorong', $snapshot['institution_name']);
-        self::assertSame('Badan Kepegawaian dan Pengembangan SDM', $snapshot['work_unit_name']);
+        self::assertSame($originalWorkUnitName, $snapshot['work_unit_name']);
 
         $outside = ParticipantProfile::factory()->outside()->create();
         self::assertSame('Pemerintah Kabupaten Fakfak', $outside->snapshot()['institution_name']);
@@ -120,18 +112,18 @@ final class ProfileTest extends TestCase
     public function test_whatsapp_is_required_and_errors_are_accessibly_connected_while_input_is_preserved(): void
     {
         $response = $this->actingAs($this->participant)
-            ->from(route('participant.profile.edit'))
+            ->from(route('participant.registrations.create'))
             ->put(route('participant.profile.update'), $this->validPayload([
                 'full_name' => 'Nama Yang Dipertahankan',
                 'whatsapp' => '',
             ]));
 
-        $response->assertRedirect(route('participant.profile.edit'))
+        $response->assertRedirect(route('participant.registrations.create'))
             ->assertSessionHasErrors('whatsapp');
 
         $this->followingRedirects()
             ->actingAs($this->participant)
-            ->from(route('participant.profile.edit'))
+            ->from(route('participant.registrations.create'))
             ->put(route('participant.profile.update'), $this->validPayload([
                 'full_name' => 'Nama Yang Dipertahankan',
                 'whatsapp' => '',
@@ -174,7 +166,7 @@ final class ProfileTest extends TestCase
 
         $this->followingRedirects()
             ->actingAs($this->participant)
-            ->from(route('participant.profile.edit'))
+            ->from(route('participant.registrations.create'))
             ->put(route('participant.profile.update'), $payload)
             ->assertOk()
             ->assertSee('aria-describedby="holds-position-error"', false)
@@ -194,7 +186,7 @@ final class ProfileTest extends TestCase
                 'position_tmt' => '',
                 'echelon' => '',
             ]))
-            ->assertSessionHasErrors(['position_tmt', 'echelon']);
+            ->assertSessionHasErrors(['position_tmt', 'echelon_id']);
 
         $this->actingAs($this->participant)
             ->put(route('participant.profile.update'), $this->validPayload([
@@ -257,8 +249,12 @@ final class ProfileTest extends TestCase
         $this->actingAs($this->participant)
             ->get(route('participant.dashboard'))
             ->assertOk()
+            ->assertSee('participant-dashboard', false)
+            ->assertSee('dashboard-primary-action', false)
+            ->assertSee('dashboard-readiness', false)
+            ->assertSee('dashboard-history', false)
             ->assertSee('Profil belum lengkap')
-            ->assertSee(route('participant.profile.edit'));
+            ->assertSee(route('participant.registrations.create'));
 
         ParticipantProfile::factory()->for($this->participant, 'user')->create([
             'institution_id' => $this->institution->id,
@@ -314,7 +310,7 @@ final class ProfileTest extends TestCase
             'title' => 'S.E.',
             'birth_place' => 'Sorong',
             'birth_date' => '1990-01-01',
-            'last_education' => 'S-1',
+            'last_education' => 'Sarjana (S-1)',
             'rank' => 'Penata Muda',
             'grade' => 'III/a',
             'rank_decree_number' => 'SK-123/2020',
@@ -324,7 +320,7 @@ final class ProfileTest extends TestCase
             'position' => 'Analis Kepegawaian',
             'holds_position' => '1',
             'position_tmt' => '2022-01-01',
-            'echelon' => 'IV/a',
+            'echelon' => 'IV.a',
             'origin_type' => 'sorong',
             'institution_id' => $this->institution->id,
             'work_unit_id' => $this->workUnit->id,

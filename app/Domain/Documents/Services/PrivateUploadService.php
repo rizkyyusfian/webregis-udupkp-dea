@@ -155,13 +155,13 @@ final class PrivateUploadService
             $errors[] = 'Jenis isi berkas tidak sesuai dengan persyaratan.';
         }
 
-        $maximumKb = min(2048, $definition->max_size_kb);
+        $maximumKb = max(1, $definition->max_size_kb);
 
         if (($file->getSize() ?: 0) > $maximumKb * 1024) {
             $errors[] = "Ukuran berkas tidak boleh melebihi {$maximumKb} KB.";
         }
 
-        if ($definition->code === 'photo') {
+        if ($definition->code === 'pas-foto') {
             $errors = [...$errors, ...$this->photoValidator->validate($file)];
         }
 

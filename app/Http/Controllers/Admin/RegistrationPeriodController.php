@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Domain\Applications\Services\RequirementProvisioner;
 use App\Domain\References\Services\ReferenceUsageCounter;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreRegistrationPeriodRequest;
@@ -14,6 +15,8 @@ use Illuminate\View\View;
 
 class RegistrationPeriodController extends Controller
 {
+    public function __construct(private readonly RequirementProvisioner $requirementProvisioner) {}
+
     public function index(ReferenceUsageCounter $usageCounter): View
     {
         $periods = RegistrationPeriod::query()->latest('opens_at')->get();
@@ -79,6 +82,7 @@ class RegistrationPeriodController extends Controller
                 }
 
                 $period->fill($attributes)->save();
+                $this->requirementProvisioner->provision($period);
             });
         } catch (QueryException $exception) {
             if (! $this->isActiveSlotUniqueViolation($exception)) {

@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Middleware\AuditAdministrativeAction;
+use App\Domain\Accounts\Enums\UserRole;
 use App\Http\Middleware\EnsureUserRole;
 use App\Http\Middleware\ExpireIdleSession;
 use App\Http\Middleware\NoStoreSensitiveResponse;
@@ -22,12 +22,14 @@ return Application::configure(basePath: dirname(__DIR__))
             'idle' => ExpireIdleSession::class,
             'sensitive.no-store' => NoStoreSensitiveResponse::class,
             'password.changed' => RequirePasswordChange::class,
-            'audit.admin' => AuditAdministrativeAction::class,
         ]);
 
         $middleware->redirectGuestsTo(fn (Request $request) => $request->routeIs('admin.*')
             ? route('admin.login')
             : route('participant.login'));
+        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->role === UserRole::Admin
+            ? route('admin.dashboard')
+            : route('participant.dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontFlash(['temporary_password', 'temporary_password_confirmation']);

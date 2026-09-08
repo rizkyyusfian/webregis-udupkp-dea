@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 
 class StoreRegistrationPeriodRequest extends FormRequest
 {
@@ -21,7 +22,21 @@ class StoreRegistrationPeriodRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->errorBag = $this->getErrorBag();
-        $this->merge(['is_active' => $this->boolean('is_active')]);
+        $dates = [];
+        foreach (['opens_at' => 'startOfDay', 'closes_at' => 'endOfDay'] as $field => $boundary) {
+            $value = (string) $this->input($field);
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
+                try {
+                    $date = Carbon::createFromFormat('!Y-m-d', $value, 'Asia/Jayapura');
+                    if ($date && $date->format('Y-m-d') === $value) {
+                        $dates[$field] = $date->{$boundary}();
+                    }
+                } catch (\Throwable) {
+                    // Keep the original value so the date validation rule reports it.
+                }
+            }
+        }
+        $this->merge([...$dates, 'is_active' => $this->boolean('is_active')]);
     }
 
     public function rules(): array

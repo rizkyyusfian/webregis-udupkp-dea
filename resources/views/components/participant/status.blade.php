@@ -7,5 +7,6 @@
         'submitted', 'under_review', 'resubmitted' => 'info',
         default => 'secondary',
     };
+    $label = $status->value === 'draft' ? 'Belum dikirim' : $status->label();
 @endphp
-<span class="badge text-bg-{{ $tone }} px-3 py-2">{{ $status->label() }}</span>
+<span class="participant-status participant-status--{{ $tone }}"><span aria-hidden="true"></span>{{ $label }}</span>

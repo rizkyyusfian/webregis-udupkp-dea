@@ -5,237 +5,166 @@ namespace App\Http\Controllers\Admin;
 use App\Domain\References\Services\ReferenceUsageCounter;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreReferenceDataRequest;
-use App\Models\ExamCategory;
+use App\Models\Echelon;
+use App\Models\EducationLevel;
 use App\Models\Institution;
-use App\Models\UpkpLevel;
+use App\Models\RankGrade;
 use App\Models\WorkUnit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ReferenceDataController extends Controller
 {
     public function index(ReferenceUsageCounter $usageCounter): View
     {
-        $categories = ExamCategory::query()->orderBy('sort_order')->get();
-        $levels = UpkpLevel::query()->orderBy('sort_order')->get();
-        $institutions = Institution::query()->orderBy('name')->get();
-        $workUnits = WorkUnit::query()->with('institution')->orderBy('name')->get();
+        $opds = WorkUnit::query()->whereBelongsTo($this->sorongInstitution())->orderBy('name')->get();
+        $rankGrades = RankGrade::query()->orderBy('sort_order')->get();
+        $echelons = Echelon::query()->orderBy('sort_order')->get();
+        $educationLevels = EducationLevel::query()->orderBy('sort_order')->get();
 
-        collect([$categories, $levels, $institutions, $workUnits])
+        collect([$opds, $rankGrades, $echelons, $educationLevels])
             ->each(fn ($references) => $usageCounter->attachCounts($references));
 
-        return view('admin.references.index', [
-            'categories' => $categories,
-            'levels' => $levels,
-            'institutions' => $institutions,
-            'activeInstitutions' => Institution::active()->orderBy('name')->get(),
-            'workUnits' => $workUnits,
-        ]);
+        return view('admin.references.index', compact('opds', 'rankGrades', 'echelons', 'educationLevels'));
     }
 
-    public function storeCategory(StoreReferenceDataRequest $request): RedirectResponse
+    public function storeOpd(StoreReferenceDataRequest $request): RedirectResponse
     {
-        $code = $request->validateWithBag($request->getErrorBag(), [
-            'code' => ['required', Rule::in(array_keys(ExamCategory::DEFINITIONS)), Rule::unique('exam_categories')],
-        ])['code'];
-
-        ExamCategory::create([
-            'code' => $code,
-            'name' => ExamCategory::DEFINITIONS[$code],
-            'sort_order' => array_search($code, array_keys(ExamCategory::DEFINITIONS), true) + 1,
-        ]);
-
-        return $this->stored('Kategori ujian');
-    }
-
-    public function storeLevel(StoreReferenceDataRequest $request): RedirectResponse
-    {
-        $code = $request->validateWithBag($request->getErrorBag(), [
-            'code' => ['required', Rule::in(array_keys(UpkpLevel::DEFINITIONS)), Rule::unique('upkp_levels')],
-        ])['code'];
-
-        UpkpLevel::create([
-            'code' => $code,
-            'name' => UpkpLevel::DEFINITIONS[$code],
-            'sort_order' => array_search($code, array_keys(UpkpLevel::DEFINITIONS), true) + 1,
-        ]);
-
-        return $this->stored('Jenjang UPKP');
-    }
-
-    public function storeInstitution(StoreReferenceDataRequest $request): RedirectResponse
-    {
-        $validated = $request->validateWithBag($request->getErrorBag(), ['name' => ['required', 'string', 'max:255', Rule::unique('institutions')]]);
-        Institution::create($validated);
-
-        return $this->stored('Instansi');
-    }
-
-    public function updateInstitution(StoreReferenceDataRequest $request, Institution $institution): RedirectResponse
-    {
+        $institution = $this->sorongInstitution();
         $validated = $request->validateWithBag($request->getErrorBag(), [
-            'name' => ['required', 'string', 'max:255', Rule::unique('institutions')->ignore($institution)],
+            'name' => ['required', 'string', 'max:255', Rule::unique('work_units')->where('institution_id', $institution->id)],
         ]);
-        $institution->update($validated);
+        $institution->workUnits()->create($validated);
 
-        return redirect()->route('admin.references.index')->with('status', 'Instansi berhasil diperbarui.');
+        return $this->stored('OPD');
     }
 
-    public function storeWorkUnit(StoreReferenceDataRequest $request): RedirectResponse
+    public function updateOpd(StoreReferenceDataRequest $request, WorkUnit $workUnit): RedirectResponse
     {
+        $this->ensureSorongOpd($workUnit);
         $validated = $request->validateWithBag($request->getErrorBag(), [
-            'institution_id' => [
-                'required',
-                Rule::exists('institutions', 'id')->where('is_active', true),
-            ],
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('work_units')->where(fn ($query) => $query->where('institution_id', $request->integer('institution_id'))),
-            ],
+            'name' => ['required', 'string', 'max:255', Rule::unique('work_units')->where('institution_id', $workUnit->institution_id)->ignore($workUnit)],
         ]);
+        $workUnit->update($validated);
 
-        DB::transaction(function () use ($validated, $request): void {
-            $institution = Institution::query()
-                ->lockForUpdate()
-                ->findOrFail($validated['institution_id']);
-
-            if (! $institution->is_active) {
-                throw ValidationException::withMessages([
-                    'institution_id' => 'Instansi yang dipilih harus aktif.',
-                ])->errorBag($request->getErrorBag());
-            }
-
-            WorkUnit::create($validated);
-        });
-
-        return $this->stored('Unit kerja');
+        return $this->updated('OPD');
     }
 
-    public function updateWorkUnit(StoreReferenceDataRequest $request, WorkUnit $workUnit): RedirectResponse
+    public function storeRankGrade(StoreReferenceDataRequest $request): RedirectResponse
     {
-        $validated = $request->validateWithBag($request->getErrorBag(), [
-            'institution_id' => [
-                'required',
-                Rule::exists('institutions', 'id'),
-                function (string $attribute, mixed $value, \Closure $fail) use ($workUnit): void {
-                    if ((int) $value === $workUnit->institution_id) {
-                        return;
-                    }
+        RankGrade::create($this->rankGradeData($request));
 
-                    if (! Institution::active()->whereKey($value)->exists()) {
-                        $fail('Instansi tujuan harus aktif.');
-                    }
-                },
-            ],
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('work_units')->where(fn ($query) => $query->where('institution_id', $request->integer('institution_id')))->ignore($workUnit),
-            ],
+        return $this->stored('Pangkat dan golongan');
+    }
+
+    public function updateRankGrade(StoreReferenceDataRequest $request, RankGrade $rankGrade): RedirectResponse
+    {
+        $rankGrade->update($this->rankGradeData($request, $rankGrade));
+
+        return $this->updated('Pangkat dan golongan');
+    }
+
+    public function storeEchelon(StoreReferenceDataRequest $request): RedirectResponse
+    {
+        Echelon::create($this->echelonData($request));
+
+        return $this->stored('Eselon');
+    }
+
+    public function updateEchelon(StoreReferenceDataRequest $request, Echelon $echelon): RedirectResponse
+    {
+        $echelon->update($this->echelonData($request, $echelon));
+
+        return $this->updated('Eselon');
+    }
+
+    public function storeEducation(StoreReferenceDataRequest $request): RedirectResponse
+    {
+        EducationLevel::create($this->educationData($request));
+
+        return $this->stored('Pendidikan');
+    }
+
+    public function updateEducation(StoreReferenceDataRequest $request, EducationLevel $educationLevel): RedirectResponse
+    {
+        $educationLevel->update($this->educationData($request, $educationLevel));
+
+        return $this->updated('Pendidikan');
+    }
+
+    public function activateOpd(WorkUnit $workUnit): RedirectResponse
+    {
+        $this->ensureSorongOpd($workUnit);
+
+        return $this->activate($workUnit, 'OPD');
+    }
+
+    public function deactivateOpd(WorkUnit $workUnit): RedirectResponse
+    {
+        $this->ensureSorongOpd($workUnit);
+
+        return $this->deactivate($workUnit, 'OPD');
+    }
+
+    public function activateRankGrade(RankGrade $rankGrade): RedirectResponse
+    {
+        return $this->activate($rankGrade, 'Pangkat dan golongan');
+    }
+
+    public function deactivateRankGrade(RankGrade $rankGrade): RedirectResponse
+    {
+        return $this->deactivate($rankGrade, 'Pangkat dan golongan');
+    }
+
+    public function activateEchelon(Echelon $echelon): RedirectResponse
+    {
+        return $this->activate($echelon, 'Eselon');
+    }
+
+    public function deactivateEchelon(Echelon $echelon): RedirectResponse
+    {
+        return $this->deactivate($echelon, 'Eselon');
+    }
+
+    public function activateEducation(EducationLevel $educationLevel): RedirectResponse
+    {
+        return $this->activate($educationLevel, 'Pendidikan');
+    }
+
+    public function deactivateEducation(EducationLevel $educationLevel): RedirectResponse
+    {
+        return $this->deactivate($educationLevel, 'Pendidikan');
+    }
+
+    private function rankGradeData(StoreReferenceDataRequest $request, ?RankGrade $rankGrade = null): array
+    {
+        return $request->validateWithBag($request->getErrorBag(), [
+            'code' => ['required', 'string', 'max:30', Rule::unique('rank_grades')->ignore($rankGrade)],
+            'name' => ['required', 'string', 'max:255', Rule::unique('rank_grades')->ignore($rankGrade)],
+            'grade' => ['required', 'string', 'max:30', Rule::unique('rank_grades')->ignore($rankGrade)],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
         ]);
-        DB::transaction(function () use ($validated, $request, $workUnit): void {
-            $targetInstitution = Institution::query()
-                ->lockForUpdate()
-                ->findOrFail($validated['institution_id']);
-            $lockedWorkUnit = WorkUnit::query()->lockForUpdate()->findOrFail($workUnit->getKey());
-
-            if ($targetInstitution->getKey() !== $lockedWorkUnit->institution_id && ! $targetInstitution->is_active) {
-                throw ValidationException::withMessages([
-                    'institution_id' => 'Instansi tujuan harus aktif.',
-                ])->errorBag($request->getErrorBag());
-            }
-
-            $lockedWorkUnit->update($validated);
-        });
-
-        return redirect()->route('admin.references.index')->with('status', 'Unit kerja berhasil diperbarui.');
     }
 
-    public function deactivateCategory(ExamCategory $examCategory): RedirectResponse
+    private function echelonData(StoreReferenceDataRequest $request, ?Echelon $echelon = null): array
     {
-        return $this->deactivate($examCategory, 'Kategori ujian');
-    }
-
-    public function activateCategory(ExamCategory $examCategory): RedirectResponse
-    {
-        return $this->activate($examCategory, 'Kategori ujian');
-    }
-
-    public function deactivateLevel(UpkpLevel $upkpLevel): RedirectResponse
-    {
-        return $this->deactivate($upkpLevel, 'Jenjang UPKP');
-    }
-
-    public function activateLevel(UpkpLevel $upkpLevel): RedirectResponse
-    {
-        return $this->activate($upkpLevel, 'Jenjang UPKP');
-    }
-
-    public function deactivateInstitution(Institution $institution): RedirectResponse
-    {
-        DB::transaction(function () use ($institution): void {
-            $lockedInstitution = Institution::query()->lockForUpdate()->findOrFail($institution->getKey());
-            $metadata = [
-                'is_active' => false,
-                'deactivated_at' => now(),
-                'deactivated_by' => request()->user()->id,
-            ];
-
-            $lockedInstitution->workUnits()->where('is_active', true)->update($metadata);
-            $lockedInstitution->update($metadata);
-        });
-
-        return redirect()->route('admin.references.index')
-            ->with('status', 'Instansi dan unit kerja aktif di bawahnya dinonaktifkan tanpa menghapus riwayat.');
-    }
-
-    public function activateInstitution(Institution $institution): RedirectResponse
-    {
-        return $this->activate($institution, 'Instansi');
-    }
-
-    public function deactivateWorkUnit(WorkUnit $workUnit): RedirectResponse
-    {
-        return $this->deactivate($workUnit, 'Unit kerja');
-    }
-
-    public function activateWorkUnit(WorkUnit $workUnit): RedirectResponse
-    {
-        DB::transaction(function () use ($workUnit): void {
-            $institution = Institution::query()
-                ->lockForUpdate()
-                ->findOrFail($workUnit->institution_id);
-
-            if (! $institution->is_active) {
-                throw ValidationException::withMessages([
-                    'work_unit' => 'Unit kerja tidak dapat diaktifkan karena instansinya tidak aktif.',
-                ])->errorBag('work-unit-'.$workUnit->getKey());
-            }
-
-            $lockedWorkUnit = WorkUnit::query()->lockForUpdate()->findOrFail($workUnit->getKey());
-            $lockedWorkUnit->update(['is_active' => true, 'deactivated_at' => null, 'deactivated_by' => null]);
-        });
-
-        return redirect()->route('admin.references.index')->with('status', 'Unit kerja diaktifkan.');
-    }
-
-    private function deactivate(Model $model, string $label): RedirectResponse
-    {
-        $model->update([
-            'is_active' => false,
-            'deactivated_at' => now(),
-            'deactivated_by' => request()->user()->id,
+        return $request->validateWithBag($request->getErrorBag(), [
+            'code' => ['required', 'string', 'max:30', Rule::unique('echelons')->ignore($echelon)],
+            'minimum_grade' => ['required', 'string', 'max:30'],
+            'maximum_grade' => ['required', 'string', 'max:30'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
         ]);
+    }
 
-        return redirect()->route('admin.references.index')
-            ->with('status', $label.' dinonaktifkan tanpa menghapus riwayat.');
+    private function educationData(StoreReferenceDataRequest $request, ?EducationLevel $educationLevel = null): array
+    {
+        return $request->validateWithBag($request->getErrorBag(), [
+            'code' => ['required', 'string', 'max:30', Rule::unique('education_levels')->ignore($educationLevel)],
+            'name' => ['required', 'string', 'max:255', Rule::unique('education_levels')->ignore($educationLevel)],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+        ]);
     }
 
     private function activate(Model $model, string $label): RedirectResponse
@@ -245,8 +174,30 @@ class ReferenceDataController extends Controller
         return redirect()->route('admin.references.index')->with('status', $label.' diaktifkan.');
     }
 
+    private function deactivate(Model $model, string $label): RedirectResponse
+    {
+        $model->update(['is_active' => false, 'deactivated_at' => now(), 'deactivated_by' => request()->user()->id]);
+
+        return redirect()->route('admin.references.index')->with('status', $label.' dinonaktifkan tanpa menghapus riwayat.');
+    }
+
+    private function sorongInstitution(): Institution
+    {
+        return Institution::query()->where('name', 'Pemerintah Kabupaten Sorong')->firstOrFail();
+    }
+
+    private function ensureSorongOpd(WorkUnit $workUnit): void
+    {
+        abort_unless($workUnit->institution_id === $this->sorongInstitution()->id, 404);
+    }
+
     private function stored(string $label): RedirectResponse
     {
         return redirect()->route('admin.references.index')->with('status', $label.' berhasil ditambahkan.');
+    }
+
+    private function updated(string $label): RedirectResponse
+    {
+        return redirect()->route('admin.references.index')->with('status', $label.' berhasil diperbarui.');
     }
 }

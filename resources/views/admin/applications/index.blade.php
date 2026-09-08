@@ -1,10 +1,10 @@
 @extends('layouts.admin')
 
-@section('title', 'Pengajuan Peserta | Administrator BKDD')
+@section('title', 'Data Pendaftaran Peserta | Administrator BKDD')
 
 @section('content')
     <section class="py-5" aria-labelledby="applications-title"><div class="container">
-        <div class="d-flex flex-wrap justify-content-between gap-3 align-items-center mb-4"><div><p class="section-kicker mb-2">Administrator BKDD</p><h1 class="h2 text-primary mb-0" id="applications-title">Pengajuan peserta</h1></div><a class="btn btn-outline-primary" href="{{ route('admin.dashboard') }}">Kembali ke dasbor</a></div>
+        <div class="d-flex flex-wrap justify-content-between gap-3 align-items-center mb-4"><div><h1 class="h2 text-primary mb-1" id="applications-title">Data Pendaftaran Peserta</h1><p class="text-secondary mb-0">Temukan pendaftaran dan lanjutkan pemeriksaan administrasi.</p></div></div>
 
         <form class="card info-card mb-4" method="get"><div class="card-body p-4"><h2 class="h5">Filter pengajuan</h2><div class="row g-3">
             <div class="col-md-4 col-xl-3"><label class="form-label" for="filter-period">Periode</label><select class="form-select" id="filter-period" name="period_id"><option value="">Semua periode</option>@foreach ($periods as $period)<option value="{{ $period->id }}" @selected((int) request('period_id') === $period->id)>{{ $period->name }}</option>@endforeach</select></div>
@@ -19,7 +19,7 @@
 
         <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Kode/Nama</th><th>Periode</th><th>Kategori</th><th>Instansi</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
             @forelse ($applications as $application)
-                <tr><td><strong>{{ $application->code ?? 'Belum berkode' }}</strong><br><small>{{ $application->participant->participantProfile?->display_name ?? $application->participant->name }}</small></td><td>{{ $application->period->name }}</td><td>{{ $application->category->name }}<br><small>{{ $application->upkpLevel?->name }}</small></td><td>{{ $application->participant->participantProfile?->institution?->name ?? $application->participant->participantProfile?->outside_institution_name ?? '—' }}</td><td>{{ $application->status->label() }}</td><td>@if ($application->submissions_count)<a class="btn btn-sm btn-outline-primary" href="{{ route('admin.applications.review', $application) }}">Buka pemeriksaan</a>@else<span class="text-secondary small">Belum pernah dikirim</span>@endif</td></tr>
+                <tr><td><strong>{{ $application->code ?? 'Belum berkode' }}</strong><br><small>{{ $application->participant->participantProfile?->display_name ?? $application->participant->name }}</small></td><td>{{ $application->period->name }}</td><td>{{ $application->category->name }}<br><small>{{ $application->upkpLevel?->name }}</small></td><td>{{ $application->participant->participantProfile?->workUnit?->name ?? $application->participant->participantProfile?->outside_institution_name ?? '—' }}</td><td><span class="status-pill status-{{ $application->status->value }}">{{ $application->status->label() }}</span></td><td>@if ($application->submissions_count)<div class="table-actions"><a class="btn btn-sm btn-primary" href="{{ route('admin.applications.review', $application) }}">Buka pemeriksaan</a><a class="btn btn-sm btn-outline-primary" href="{{ route('admin.applications.review', $application) }}#riwayat">Lihat riwayat</a></div>@else<span class="text-secondary small">Belum pernah dikirim</span>@endif</td></tr>
             @empty<tr><td class="text-center text-secondary" colspan="6">Belum ada pengajuan sesuai filter.</td></tr>@endforelse
         </tbody></table></div>
         {{ $applications->links() }}

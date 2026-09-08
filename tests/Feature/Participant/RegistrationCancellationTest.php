@@ -38,11 +38,10 @@ final class RegistrationCancellationTest extends TestCase
         self::assertNull($registration->fresh()->active_slot);
         self::assertSame(1, $registration->statusHistories()->count());
 
-        $this->actingAs($participant)->postJson(route('participant.registrations.draft'), [
-            'step' => 1,
+        Registration::factory()->for($participant, 'participant')->create([
             'period_id' => $period->id,
             'category_id' => $category->id,
-        ])->assertOk();
+        ]);
         self::assertSame(2, Registration::count());
     }
 

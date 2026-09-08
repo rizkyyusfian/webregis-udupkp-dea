@@ -2,8 +2,11 @@
 
 namespace App\Domain\References\Services;
 
+use App\Models\Echelon;
+use App\Models\EducationLevel;
 use App\Models\ExamCategory;
 use App\Models\Institution;
+use App\Models\RankGrade;
 use App\Models\RegistrationPeriod;
 use App\Models\UpkpLevel;
 use App\Models\WorkUnit;
@@ -91,6 +94,15 @@ final class ReferenceUsageCounter
             ],
             $reference instanceof WorkUnit => [
                 ['participant_profiles', 'work_unit_id'],
+            ],
+            $reference instanceof RankGrade => [
+                ['participant_profiles', 'rank_grade_id'],
+            ],
+            $reference instanceof Echelon => [
+                ['participant_profiles', 'echelon_id'],
+            ],
+            $reference instanceof EducationLevel => [
+                ['participant_profiles', 'education_level_id'],
             ],
             default => throw new InvalidArgumentException('Jenis referensi tidak didukung.'),
         };
