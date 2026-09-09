@@ -16,9 +16,9 @@ final class ApplicationReportRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'period_id' => ['nullable', 'integer', 'exists:registration_periods,id'],
-            'category_id' => ['nullable', 'integer', 'exists:exam_categories,id'],
-            'upkp_level_id' => ['nullable', 'integer', 'exists:upkp_levels,id'],
+            'periode_id' => ['nullable', 'integer', 'exists:periode_pendaftaran,id'],
+            'kategori_id' => ['nullable', 'integer', 'exists:kategori_ujian,id'],
+            'jenjang_upkp_id' => ['nullable', 'integer', 'exists:jenjang_upkp,id'],
             'status' => ['nullable', Rule::enum(ApplicationStatus::class)],
             'institution' => ['nullable', 'string', 'max:255'],
             'submitted_from' => ['nullable', 'date'],

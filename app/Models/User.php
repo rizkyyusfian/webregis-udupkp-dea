@@ -25,10 +25,10 @@ class User extends Authenticatable
         'nip',
         'username',
         'password',
-        'role',
-        'is_active',
-        'must_change_password',
-        'password_changed_at',
+        'peran',
+        'aktif',
+        'wajib_ganti_password',
+        'password_diubah_pada',
     ];
 
     /**
@@ -50,30 +50,30 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
-            'role' => UserRole::class,
-            'is_active' => 'boolean',
-            'must_change_password' => 'boolean',
-            'password_changed_at' => 'datetime',
+            'peran' => UserRole::class,
+            'aktif' => 'boolean',
+            'wajib_ganti_password' => 'boolean',
+            'password_diubah_pada' => 'datetime',
         ];
     }
 
     public function participantProfile(): HasOne
     {
-        return $this->hasOne(ParticipantProfile::class);
+        return $this->hasOne(ParticipantProfile::class, 'pengguna_id');
     }
 
     public function documentUploads(): HasMany
     {
-        return $this->hasMany(DocumentUpload::class, 'owner_id');
+        return $this->hasMany(DocumentUpload::class, 'pemilik_id');
     }
 
-    public function registrations(): HasMany
+    public function pendaftaran(): HasMany
     {
-        return $this->hasMany(Registration::class, 'participant_id');
+        return $this->hasMany(Registration::class, 'peserta_id');
     }
 
     public function inAppNotifications(): HasMany
     {
-        return $this->hasMany(InAppNotification::class);
+        return $this->hasMany(InAppNotification::class, 'pengguna_id');
     }
 }

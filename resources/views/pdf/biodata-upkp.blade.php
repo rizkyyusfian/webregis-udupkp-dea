@@ -10,7 +10,7 @@
         <tbody>
             <tr><th>Jenjang UPKP</th><td>{{ $level ?: '—' }}</td></tr>
             @foreach ($upkp_documents as $document)
-                <tr><th>{{ $document['name'] }}</th><td>{{ ($document['document_upload_id'] ?? null) ? 'Tersimpan - versi '.($document['document_version'] ?? '—') : 'Dihasilkan sistem / tidak ada unggahan' }}</td></tr>
+                <tr><th>{{ $document['nama'] }}</th><td>{{ ($document['unggahan_dokumen_id'] ?? null) ? 'Tersimpan - versi '.($document['document_version'] ?? '—') : 'Dihasilkan sistem / tidak ada unggahan' }}</td></tr>
             @endforeach
             @if ($upkp_documents->contains('code', 'paper'))<tr><th>Judul makalah</th><td>{{ $paper_title ?: '—' }}</td></tr>@endif
         </tbody>

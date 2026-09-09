@@ -18,10 +18,10 @@ return new class extends Migration
             $table->string('nip', 18)->nullable()->unique();
             $table->string('username')->nullable()->unique();
             $table->string('password');
-            $table->string('role', 20)->default('participant')->index();
-            $table->boolean('is_active')->default(true);
-            $table->boolean('must_change_password')->default(false);
-            $table->timestamp('password_changed_at')->nullable();
+            $table->string('peran', 20)->default('participant')->index();
+            $table->boolean('aktif')->default(true);
+            $table->boolean('wajib_ganti_password')->default(false);
+            $table->timestamp('password_diubah_pada')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

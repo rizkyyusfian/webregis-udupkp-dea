@@ -23,7 +23,7 @@ class StoreRegistrationPeriodRequest extends FormRequest
     {
         $this->errorBag = $this->getErrorBag();
         $dates = [];
-        foreach (['opens_at' => 'startOfDay', 'closes_at' => 'endOfDay'] as $field => $boundary) {
+        foreach (['dibuka_pada' => 'startOfDay', 'ditutup_pada' => 'endOfDay'] as $field => $boundary) {
             $value = (string) $this->input($field);
             if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
                 try {
@@ -36,28 +36,28 @@ class StoreRegistrationPeriodRequest extends FormRequest
                 }
             }
         }
-        $this->merge([...$dates, 'is_active' => $this->boolean('is_active')]);
+        $this->merge([...$dates, 'aktif' => $this->boolean('aktif')]);
     }
 
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'opens_at' => ['required', 'date'],
-            'closes_at' => ['required', 'date', 'after:opens_at'],
-            'is_active' => ['required', 'boolean'],
+            'nama' => ['required', 'string', 'max:255'],
+            'dibuka_pada' => ['required', 'date'],
+            'ditutup_pada' => ['required', 'date', 'after:dibuka_pada'],
+            'aktif' => ['required', 'boolean'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'name.required' => 'Nama periode wajib diisi.',
-            'opens_at.required' => 'Tanggal pembukaan wajib diisi.',
-            'opens_at.date' => 'Tanggal pembukaan tidak valid.',
-            'closes_at.required' => 'Tanggal penutupan wajib diisi.',
-            'closes_at.date' => 'Tanggal penutupan tidak valid.',
-            'closes_at.after' => 'Tanggal penutupan harus setelah tanggal pembukaan.',
+            'nama.required' => 'Nama periode wajib diisi.',
+            'dibuka_pada.required' => 'Tanggal pembukaan wajib diisi.',
+            'dibuka_pada.date' => 'Tanggal pembukaan tidak valid.',
+            'ditutup_pada.required' => 'Tanggal penutupan wajib diisi.',
+            'ditutup_pada.date' => 'Tanggal penutupan tidak valid.',
+            'ditutup_pada.after' => 'Tanggal penutupan harus setelah tanggal pembukaan.',
         ];
     }
 }

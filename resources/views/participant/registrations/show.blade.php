@@ -4,8 +4,8 @@
 
 @section('content')
     <section class="participant-header py-5" aria-labelledby="application-title"><div class="container">
-        <h1 class="display-6 fw-bold text-primary" id="application-title">{{ $registration->code ?? 'Registrasi belum dikirim' }}</h1>
-        <p class="lead text-secondary mb-0">{{ $registration->category->name }}{{ $registration->upkpLevel ? ' · '.$registration->upkpLevel->name : '' }}</p>
+        <h1 class="display-6 fw-bold text-primary" id="application-title">{{ $registration->kode ?? 'Registrasi belum dikirim' }}</h1>
+        <p class="lead text-secondary mb-0">{{ $registration->category->nama }}{{ $registration->upkpLevel ? ' · '.$registration->upkpLevel->nama : '' }}</p>
     </div></section>
     <section class="pb-5"><div class="container"><div class="row g-4">
         <div class="col-lg-8"><article class="card info-card"><div class="card-body p-4 p-lg-5">
@@ -19,15 +19,15 @@
                 'cancelled' => 'Pengajuan telah dibatalkan dan tetap disimpan dalam riwayat.',
                 default => 'Pengajuan sudah diterima. Pantau halaman ini untuk hasil pemeriksaan administrasi.',
             } }}</p>
-            @if ($registration->status->value === 'draft' && $registration->period->isOpenAt(now()))<a class="btn btn-primary mb-4" href="{{ route('participant.registrations.create') }}">Lanjutkan registrasi</a>@endif
+            @if ($registration->status->value === 'draft' && $registration->period->isOpenAt(now()))<a class="btn btn-primary mb-4" href="{{ route('participant.pendaftaran.create') }}">Lanjutkan registrasi</a>@endif
             <dl class="row mb-0">
-                <dt class="col-sm-4">Periode</dt><dd class="col-sm-8">{{ $registration->period->name }}</dd>
-                <dt class="col-sm-4">Waktu pengiriman</dt><dd class="col-sm-8">{{ $registration->submitted_at ? $registration->submitted_at->timezone('Asia/Jayapura')->format('d-m-Y H.i').' WIT' : 'Belum dikirim' }}</dd>
+                <dt class="col-sm-4">Periode</dt><dd class="col-sm-8">{{ $registration->period->nama }}</dd>
+                <dt class="col-sm-4">Waktu pengiriman</dt><dd class="col-sm-8">{{ $registration->dikirim_pada ? $registration->dikirim_pada->timezone('Asia/Jayapura')->format('d-m-Y H.i').' WIT' : 'Belum dikirim' }}</dd>
                 <dt class="col-sm-4">Jumlah pengiriman</dt><dd class="col-sm-8">{{ $registration->submissions->count() }}</dd>
             </dl>
             @if ($registration->statusHistories->isNotEmpty())
                 <h3 class="h5 text-primary mt-4">Riwayat status</h3>
-                <ol class="mb-0">@foreach ($registration->statusHistories->sortBy('changed_at') as $history)<li>{{ $history->from_status->label() }} → {{ $history->to_status->label() }} · {{ $history->changed_at->timezone('Asia/Jayapura')->format('d-m-Y H.i') }} WIT</li>@endforeach</ol>
+                <ol class="mb-0">@foreach ($registration->statusHistories->sortBy('diubah_pada') as $history)<li>{{ $history->status_asal->label() }} → {{ $history->status_tujuan->label() }} · {{ $history->diubah_pada->timezone('Asia/Jayapura')->format('d-m-Y H.i') }} WIT</li>@endforeach</ol>
             @endif
             @if ($registration->status === \App\Domain\Applications\Enums\ApplicationStatus::RevisionRequired)
                 <a class="btn btn-warning mt-4" href="{{ route('participant.revisions.edit', $registration) }}">Perbaiki pengajuan</a>
@@ -36,10 +36,10 @@
         <div class="col-lg-4">
             <a class="btn btn-outline-primary w-100" href="{{ route('participant.dashboard') }}">Kembali ke dasbor</a>
             @if ($registration->submissions->isNotEmpty())
-                <a class="btn btn-outline-primary w-100 mt-3" target="_blank" rel="noopener" href="{{ route('participant.registrations.biodata', $registration) }}">Lihat Biodata</a>
+                <a class="btn btn-outline-primary w-100 mt-3" target="_blank" rel="noopener" href="{{ route('participant.pendaftaran.biodata', $registration) }}">Lihat Biodata</a>
             @endif
             @if ($registration->status === \App\Domain\Applications\Enums\ApplicationStatus::Verified)
-                <a class="btn btn-primary w-100 mt-3" target="_blank" rel="noopener" href="{{ route('participant.registrations.proof', $registration) }}">Unduh Bukti Registrasi</a>
+                <a class="btn btn-primary w-100 mt-3" target="_blank" rel="noopener" href="{{ route('participant.pendaftaran.proof', $registration) }}">Unduh Bukti Registrasi</a>
             @endif
             @if (in_array($registration->status, [\App\Domain\Applications\Enums\ApplicationStatus::Draft, \App\Domain\Applications\Enums\ApplicationStatus::Submitted], true) && $registration->period->isOpenAt(now()))
                 <button class="btn btn-outline-danger w-100 mt-3" type="button" data-bs-toggle="modal" data-bs-target="#cancelRegistrationModal">Batalkan pengajuan</button>
@@ -47,7 +47,7 @@
                     <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
                         <div class="modal-header"><h2 class="modal-title fs-5" id="cancelRegistrationTitle">Konfirmasi pembatalan</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
                         <div class="modal-body">Pengajuan akan dibatalkan dan tetap tersimpan sebagai riwayat. Tindakan ini tidak memiliki fitur pemulihan.</div>
-                        <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Kembali</button><form method="post" action="{{ route('participant.registrations.cancel', $registration) }}">@csrf @method('PATCH')<button class="btn btn-danger" type="submit">Ya, batalkan</button></form></div>
+                        <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Kembali</button><form method="post" action="{{ route('participant.pendaftaran.cancel', $registration) }}">@csrf @method('PATCH')<button class="btn btn-danger" type="submit">Ya, batalkan</button></form></div>
                     </div></div>
                 </div>
             @endif

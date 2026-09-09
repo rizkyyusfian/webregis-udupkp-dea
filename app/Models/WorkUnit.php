@@ -13,22 +13,24 @@ class WorkUnit extends Model
     /** @use HasFactory<WorkUnitFactory> */
     use HasFactory;
 
-    protected $fillable = ['institution_id', 'name', 'is_active', 'deactivated_at', 'deactivated_by'];
+    protected $table = 'unit_kerja';
+
+    protected $fillable = ['instansi_id', 'nama', 'aktif', 'dinonaktifkan_pada', 'dinonaktifkan_oleh'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'deactivated_at' => 'datetime'];
+        return ['aktif' => 'boolean', 'dinonaktifkan_pada' => 'datetime'];
     }
 
     public function scopeActive(Builder $query): Builder
     {
         return $query
-            ->where($this->qualifyColumn('is_active'), true)
-            ->whereHas('institution', fn (Builder $institution) => $institution->where('is_active', true));
+            ->where($this->qualifyColumn('aktif'), true)
+            ->whereHas('institution', fn (Builder $institution) => $institution->where('aktif', true));
     }
 
     public function institution(): BelongsTo
     {
-        return $this->belongsTo(Institution::class);
+        return $this->belongsTo(Institution::class, 'instansi_id');
     }
 }

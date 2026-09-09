@@ -8,26 +8,28 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DocumentUpload extends Model
 {
+    protected $table = 'unggahan_dokumen';
+
     protected $fillable = [
-        'period_requirement_id',
-        'version',
-        'is_latest',
-        'disk',
-        'path',
-        'original_name',
-        'extension',
-        'mime_type',
-        'size_bytes',
-        'width',
-        'height',
-        'checksum_sha256',
+        'persyaratan_periode_id',
+        'versi',
+        'terbaru',
+        'media_penyimpanan',
+        'jalur',
+        'nama_asli',
+        'ekstensi',
+        'tipe_mime',
+        'ukuran_bita',
+        'lebar',
+        'tinggi',
+        'hash_sha256',
     ];
 
     protected static function booted(): void
     {
         static::saving(function (self $document): void {
-            $document->latest_slot = $document->is_latest
-                ? $document->owner_id.':'.$document->period_requirement_id
+            $document->slot_terbaru = $document->terbaru
+                ? $document->pemilik_id.':'.$document->persyaratan_periode_id
                 : null;
         });
     }
@@ -35,26 +37,26 @@ class DocumentUpload extends Model
     protected function casts(): array
     {
         return [
-            'version' => 'integer',
-            'is_latest' => 'boolean',
-            'size_bytes' => 'integer',
-            'width' => 'integer',
-            'height' => 'integer',
+            'versi' => 'integer',
+            'terbaru' => 'boolean',
+            'ukuran_bita' => 'integer',
+            'lebar' => 'integer',
+            'tinggi' => 'integer',
         ];
     }
 
     public function scopeLatest(Builder $query): Builder
     {
-        return $query->where('is_latest', true);
+        return $query->where('terbaru', true);
     }
 
     public function owner(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'owner_id');
+        return $this->belongsTo(User::class, 'pemilik_id');
     }
 
     public function periodRequirement(): BelongsTo
     {
-        return $this->belongsTo(PeriodRequirement::class);
+        return $this->belongsTo(PeriodRequirement::class, 'persyaratan_periode_id');
     }
 }

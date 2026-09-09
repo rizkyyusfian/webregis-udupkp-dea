@@ -19,13 +19,13 @@ class ChangePasswordController extends Controller
     {
         $user = $request->user();
         DB::transaction(function () use ($request, $user): void {
-            $user->update(['password' => $request->validated('password'), 'must_change_password' => false, 'password_changed_at' => now()]);
+            $user->update(['password' => $request->validated('password'), 'wajib_ganti_password' => false, 'password_diubah_pada' => now()]);
             if (config('session.driver') === 'database') {
                 DB::table('sessions')->where('user_id', $user->id)->where('id', '!=', $request->session()->getId())->delete();
             }
         });
         $request->session()->regenerate();
 
-        return redirect()->route($user->role->value === 'admin' ? 'admin.dashboard' : 'participant.dashboard')->with('status', 'Kata sandi berhasil diperbarui.');
+        return redirect()->route($user->peran->value === 'admin' ? 'admin.dashboard' : 'participant.dashboard')->with('status', 'Kata sandi berhasil diperbarui.');
     }
 }

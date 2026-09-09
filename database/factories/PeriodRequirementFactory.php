@@ -14,14 +14,14 @@ class PeriodRequirementFactory extends Factory
     public function definition(): array
     {
         return [
-            'period_id' => RegistrationPeriod::factory(),
-            'category_id' => null,
-            'upkp_level_id' => null,
-            'requirement_id' => Requirement::factory(),
-            'condition' => RequirementCondition::Always,
-            'is_required' => true,
-            'sort_order' => fake()->numberBetween(1, 100),
-            'is_active' => true,
+            'periode_id' => RegistrationPeriod::factory(),
+            'kategori_id' => null,
+            'jenjang_upkp_id' => null,
+            'persyaratan_id' => Requirement::factory(),
+            'kondisi' => RequirementCondition::Always,
+            'wajib' => true,
+            'urutan' => fake()->numberBetween(1, 100),
+            'aktif' => true,
         ];
     }
 }

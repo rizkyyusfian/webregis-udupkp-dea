@@ -20,7 +20,7 @@
             $failed = $errors->any() && (string) session('account_error_context._account_id') === (string) $participant->id;
         @endphp
         <tr><td><strong>{{ $participant->name ?: 'Profil belum lengkap' }}</strong><br><span class="text-secondary">NIP {{ $participant->nip }}</span></td>
-        <td>{{ $participant->is_active ? 'Aktif' : 'Nonaktif' }}@if($participant->must_change_password)<br><span class="badge text-bg-warning">Wajib ganti kata sandi</span>@endif</td>
+        <td>{{ $participant->aktif ? 'Aktif' : 'Nonaktif' }}@if($participant->wajib_ganti_password)<br><span class="badge text-bg-warning">Wajib ganti kata sandi</span>@endif</td>
         <td><div class="account-actions">
             @foreach(['nip' => 'Koreksi NIP', 'password' => 'Reset kata sandi'] as $action => $label)
                 @php $reopen = $failed && session('account_error_context._account_action') === $action; @endphp
@@ -48,7 +48,7 @@
                     </form>
                 </details>
             @endforeach
-            <form method="post" action="{{ $participant->is_active ? route('admin.participants.deactivate', $participant) : route('admin.participants.activate', $participant) }}" onsubmit="return confirm('Yakin melanjutkan perubahan status akun ini?')">@csrf @method('PATCH')<button class="btn btn-sm btn-outline-secondary">{{ $participant->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button></form>
+            <form method="post" action="{{ $participant->aktif ? route('admin.participants.deactivate', $participant) : route('admin.participants.activate', $participant) }}" onsubmit="return confirm('Yakin melanjutkan perubahan status akun ini?')">@csrf @method('PATCH')<button class="btn btn-sm btn-outline-secondary">{{ $participant->aktif ? 'Nonaktifkan' : 'Aktifkan' }}</button></form>
         </div></td></tr>
     @empty<tr><td colspan="3">Tidak ada peserta yang cocok. Coba nama atau NIP lain.</td></tr>@endforelse
     </tbody></table></div>

@@ -7,15 +7,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class RankGrade extends Model
 {
-    protected $fillable = ['code', 'name', 'grade', 'sort_order', 'is_active', 'deactivated_at', 'deactivated_by'];
+    protected $table = 'pangkat_golongan';
+
+    protected $fillable = ['kode', 'nama', 'golongan', 'urutan', 'aktif', 'dinonaktifkan_pada', 'dinonaktifkan_oleh'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'deactivated_at' => 'datetime'];
+        return ['aktif' => 'boolean', 'dinonaktifkan_pada' => 'datetime'];
     }
 
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where('is_active', true);
+        return $query->where('aktif', true);
     }
 }

@@ -16,34 +16,34 @@ final class RequirementProvisionerTest extends TestCase
     {
         $this->seed(ReferenceDataSeeder::class);
 
-        $photo = Requirement::where('code', 'pas-foto')->firstOrFail();
-        self::assertSame(['jpg', 'jpeg', 'png'], $photo->accepted_extensions);
-        self::assertSame(2048, $photo->max_size_kb);
+        $photo = Requirement::where('kode', 'pas-foto')->firstOrFail();
+        self::assertSame(['jpg', 'jpeg', 'png'], $photo->ekstensi_diizinkan);
+        self::assertSame(2048, $photo->ukuran_maksimal_kb);
 
-        $pddikti = Requirement::where('code', 'pddikti')->firstOrFail();
-        self::assertSame(['jpg', 'jpeg', 'png'], $pddikti->accepted_extensions);
-        self::assertSame(2048, $pddikti->max_size_kb);
+        $pddikti = Requirement::where('kode', 'pddikti')->firstOrFail();
+        self::assertSame(['jpg', 'jpeg', 'png'], $pddikti->ekstensi_diizinkan);
+        self::assertSame(2048, $pddikti->ukuran_maksimal_kb);
 
         $pddiktiLevels = PeriodRequirement::query()
-            ->where('requirement_id', $pddikti->id)
+            ->where('persyaratan_id', $pddikti->id)
             ->with('upkpLevel')
             ->get()
-            ->pluck('upkpLevel.code')
+            ->pluck('upkpLevel.kode')
             ->sort()
             ->values()
             ->all();
         self::assertSame(['d-iii', 'd-iv', 's-1', 's-2', 's-3'], $pddiktiLevels);
 
         $papers = PeriodRequirement::query()
-            ->whereBelongsTo(Requirement::where('code', 'makalah')->firstOrFail())
+            ->whereBelongsTo(Requirement::where('kode', 'makalah')->firstOrFail())
             ->with(['category', 'upkpLevel'])
             ->get();
-        self::assertTrue($papers->contains(fn (PeriodRequirement $row): bool => $row->category?->code === 'ud-ii' && $row->upkp_level_id === null));
+        self::assertTrue($papers->contains(fn (PeriodRequirement $row): bool => $row->category?->kode === 'ud-ii' && $row->jenjang_upkp_id === null));
         self::assertSame(
             ['d-iv', 's-1', 's-2', 's-3'],
-            $papers->where('category.code', 'upkp')->pluck('upkpLevel.code')->sort()->values()->all(),
+            $papers->where('category.kode', 'upkp')->pluck('upkpLevel.kode')->sort()->values()->all(),
         );
 
-        self::assertFalse(Requirement::query()->whereIn('code', ['pembayaran', 'uraian-tugas'])->exists());
+        self::assertFalse(Requirement::query()->whereIn('kode', ['pembayaran', 'uraian-tugas'])->exists());
     }
 }

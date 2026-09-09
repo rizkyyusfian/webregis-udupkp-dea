@@ -3,67 +3,65 @@
 @section('title', 'Periode Registrasi | Administrator BKDD')
 
 @section('content')
-    @php
-        $createBag = $errors->getBag('period-create');
-        $hasPeriodErrors = collect($errors->getBags())->contains(fn ($bag) => $bag->any());
-        $dateInput = fn (mixed $value) => $value ? substr((string) $value, 0, 10) : '';
-    @endphp
-    <section class="py-5" aria-labelledby="period-title">
-        <div class="container">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-                <div><h1 class="h2 text-primary mb-1" id="period-title">Data Periode</h1><p class="text-secondary mb-0">Atur tanggal pendaftaran yang tampil kepada peserta dan pada beranda.</p></div>
-            </div>
+@php
+    $createBag = $errors->getBag('period-create');
+    $hasPeriodErrors = collect($errors->getBags())->contains(fn ($bag) => $bag->any());
+    $dateInput = fn (mixed $value) => $value ? substr((string) $value, 0, 10) : '';
+@endphp
+<section class="admin-page" aria-labelledby="period-title">
+    <div class="admin-page-heading"><div><h1 id="period-title">Data Periode</h1><p>Atur tanggal pendaftaran yang tampil kepada peserta dan pada beranda.</p></div></div>
 
-            @if ($hasPeriodErrors)
-                <div class="alert alert-danger" role="alert" id="period-error-summary" tabindex="-1"><strong>Periksa kembali formulir yang ditandai.</strong></div>
-            @endif
+    @if ($hasPeriodErrors)
+        <div class="alert alert-danger" role="alert"><strong>Periksa kembali formulir yang ditandai.</strong></div>
+    @endif
 
-            <div class="card info-card mb-4"><div class="card-body p-4">
-                <h2 class="h5">Tambah periode</h2>
-                <form class="row g-3" method="post" action="{{ route('admin.periods.store') }}">@csrf
-                    <div class="col-lg-4">
-                        <label class="form-label" for="period-create-name">Nama periode</label>
-                        <input @class(['form-control', 'is-invalid' => $createBag->has('name')]) id="period-create-name" name="name" value="{{ $createBag->any() ? old('name') : '' }}" required @if ($createBag->has('name')) aria-invalid="true" aria-describedby="period-create-name-error" @endif>
-                        @if ($createBag->has('name'))<div class="invalid-feedback" id="period-create-name-error">{{ $createBag->first('name') }}</div>@endif
-                    </div>
-                    <div class="col-md-4 col-lg-3">
-                        <label class="form-label" for="period-create-opens-at">Dibuka</label>
-                        <input @class(['form-control', 'is-invalid' => $createBag->has('opens_at')]) id="period-create-opens-at" type="date" name="opens_at" value="{{ $createBag->any() ? $dateInput(old('opens_at')) : '' }}" required @if ($createBag->has('opens_at')) aria-invalid="true" aria-describedby="period-create-opens-at-error" @endif>
-                        @if ($createBag->has('opens_at'))<div class="invalid-feedback" id="period-create-opens-at-error">{{ $createBag->first('opens_at') }}</div>@endif
-                    </div>
-                    <div class="col-md-4 col-lg-3">
-                        <label class="form-label" for="period-create-closes-at">Ditutup</label>
-                        <input @class(['form-control', 'is-invalid' => $createBag->has('closes_at')]) id="period-create-closes-at" type="date" name="closes_at" value="{{ $createBag->any() ? $dateInput(old('closes_at')) : '' }}" required @if ($createBag->has('closes_at')) aria-invalid="true" aria-describedby="period-create-closes-at-error" @endif>
-                        @if ($createBag->has('closes_at'))<div class="invalid-feedback" id="period-create-closes-at-error">{{ $createBag->first('closes_at') }}</div>@endif
-                    </div>
-                    <div class="col-md-4 col-lg-2 d-flex align-items-end"><div class="form-check mb-2">
-                        <input @class(['form-check-input', 'is-invalid' => $createBag->has('is_active')]) id="period-create-is-active" type="checkbox" name="is_active" value="1" @checked($createBag->any() && old('is_active')) @if ($createBag->has('is_active')) aria-invalid="true" aria-describedby="period-create-is-active-error" @endif>
-                        <label class="form-check-label" for="period-create-is-active">Aktifkan</label>
-                        @if ($createBag->has('is_active'))<div class="invalid-feedback" id="period-create-is-active-error">{{ $createBag->first('is_active') }}</div>@endif
-                    </div></div>
-                    <div class="col-12"><button class="btn btn-primary" type="submit">Simpan periode</button></div>
-                </form>
-            </div></div>
+    <div class="card admin-section-card mb-4"><div class="card-body">
+        <div class="section-heading"><div><h2>Tambah periode</h2><p>Jam buka otomatis 00.00 dan jam tutup 23.59 WIT.</p></div></div>
+        <form class="row g-3" method="post" action="{{ route('admin.periods.store') }}">@csrf
+            <div class="col-lg-4"><label class="form-label" for="period-create-name">Nama periode</label><input @class(['form-control', 'is-invalid' => $createBag->has('nama')]) id="period-create-name" name="nama" value="{{ $createBag->any() ? old('nama') : '' }}" placeholder="Contoh: Registrasi UD-UPKP 2027" required>@if ($createBag->has('nama'))<div class="invalid-feedback">{{ $createBag->first('nama') }}</div>@endif</div>
+            <div class="col-md-4 col-lg-3"><label class="form-label" for="period-create-opens-at">Dibuka</label><input @class(['form-control', 'is-invalid' => $createBag->has('dibuka_pada')]) id="period-create-opens-at" type="date" name="dibuka_pada" value="{{ $createBag->any() ? $dateInput(old('dibuka_pada')) : '' }}" required>@if ($createBag->has('dibuka_pada'))<div class="invalid-feedback">{{ $createBag->first('dibuka_pada') }}</div>@endif</div>
+            <div class="col-md-4 col-lg-3"><label class="form-label" for="period-create-closes-at">Ditutup</label><input @class(['form-control', 'is-invalid' => $createBag->has('ditutup_pada')]) id="period-create-closes-at" type="date" name="ditutup_pada" value="{{ $createBag->any() ? $dateInput(old('ditutup_pada')) : '' }}" required>@if ($createBag->has('ditutup_pada'))<div class="invalid-feedback">{{ $createBag->first('ditutup_pada') }}</div>@endif</div>
+            <div class="col-md-4 col-lg-2 d-flex align-items-end"><div class="form-check mb-2"><input class="form-check-input" id="period-create-is-active" type="checkbox" name="aktif" value="1" @checked($createBag->any() && old('aktif'))><label class="form-check-label" for="period-create-is-active">Aktifkan</label></div></div>
+            <div class="col-12"><button class="btn btn-primary" type="submit">Simpan periode</button></div>
+        </form>
+    </div></div>
 
-            <div class="vstack gap-3">
-                @forelse ($periods as $period)
-                    @php
-                        $editBag = $errors->getBag('period-'.$period->id);
-                    @endphp
-                    <article class="card"><div class="card-body p-4">
-                        <div class="d-flex justify-content-between gap-3"><div><h2 class="h5 mb-1">{{ $period->name }}</h2><p class="text-secondary mb-1">{{ $period->opens_at->timezone('Asia/Jayapura')->format('d/m/Y') }}–{{ $period->closes_at->timezone('Asia/Jayapura')->format('d/m/Y') }}</p><small class="text-secondary">{{ $period->usage_count }} penggunaan terkait</small></div><span class="badge {{ $period->is_active ? 'text-bg-success' : 'text-bg-secondary' }} align-self-start">{{ $period->is_active ? 'Aktif' : 'Nonaktif' }}</span></div>
-                        <form class="row g-2 mt-2" method="post" action="{{ route('admin.periods.update', $period) }}">@csrf @method('PUT')
-                            <div class="col-lg-4"><label class="visually-hidden" for="period-{{ $period->id }}-name">Nama</label><input @class(['form-control', 'is-invalid' => $editBag->has('name')]) id="period-{{ $period->id }}-name" name="name" value="{{ $editBag->any() ? old('name') : $period->name }}" required @if ($editBag->has('name')) aria-invalid="true" aria-describedby="period-{{ $period->id }}-name-error" @endif>@if ($editBag->has('name'))<div class="invalid-feedback" id="period-{{ $period->id }}-name-error">{{ $editBag->first('name') }}</div>@endif</div>
-                            <div class="col-md-4 col-lg-3"><label class="visually-hidden" for="period-{{ $period->id }}-opens-at">Dibuka</label><input @class(['form-control', 'is-invalid' => $editBag->has('opens_at')]) id="period-{{ $period->id }}-opens-at" type="date" name="opens_at" value="{{ $editBag->any() ? $dateInput(old('opens_at')) : $period->opens_at->timezone('Asia/Jayapura')->format('Y-m-d') }}" required @if ($editBag->has('opens_at')) aria-invalid="true" aria-describedby="period-{{ $period->id }}-opens-at-error" @endif>@if ($editBag->has('opens_at'))<div class="invalid-feedback" id="period-{{ $period->id }}-opens-at-error">{{ $editBag->first('opens_at') }}</div>@endif</div>
-                            <div class="col-md-4 col-lg-3"><label class="visually-hidden" for="period-{{ $period->id }}-closes-at">Ditutup</label><input @class(['form-control', 'is-invalid' => $editBag->has('closes_at')]) id="period-{{ $period->id }}-closes-at" type="date" name="closes_at" value="{{ $editBag->any() ? $dateInput(old('closes_at')) : $period->closes_at->timezone('Asia/Jayapura')->format('Y-m-d') }}" required @if ($editBag->has('closes_at')) aria-invalid="true" aria-describedby="period-{{ $period->id }}-closes-at-error" @endif>@if ($editBag->has('closes_at'))<div class="invalid-feedback" id="period-{{ $period->id }}-closes-at-error">{{ $editBag->first('closes_at') }}</div>@endif</div>
-                            <div class="col-12 d-flex justify-content-between align-items-start gap-3"><div class="form-check"><input @class(['form-check-input', 'is-invalid' => $editBag->has('is_active')]) id="period-{{ $period->id }}-is-active" type="checkbox" name="is_active" value="1" @checked($editBag->any() ? old('is_active') : $period->is_active) @if ($editBag->has('is_active')) aria-invalid="true" aria-describedby="period-{{ $period->id }}-is-active-error" @endif><label class="form-check-label" for="period-{{ $period->id }}-is-active">Periode aktif</label>@if ($editBag->has('is_active'))<div class="invalid-feedback" id="period-{{ $period->id }}-is-active-error">{{ $editBag->first('is_active') }}</div>@endif</div><button class="btn btn-outline-primary" type="submit">Simpan perubahan</button></div>
-                        </form>
-                        @if ($period->is_active)<form class="mt-3" method="post" action="{{ route('admin.periods.deactivate', $period) }}" onsubmit="return confirm('Nonaktifkan periode ini? Data dan riwayat tetap disimpan.')">@csrf @method('PATCH')<button class="btn btn-outline-danger btn-sm" type="submit">Nonaktifkan</button></form>@endif
-                    </div></article>
-                @empty
-                    <div class="alert alert-info">Belum ada periode registrasi.</div>
-                @endforelse
-            </div>
-        </div>
-    </section>
+    <div class="card admin-section-card"><div class="card-body">
+        <div class="section-heading"><div><h2>Daftar periode</h2><p>{{ $periods->count() }} periode tersimpan.</p></div></div>
+        <div class="table-responsive"><table class="table admin-table align-middle mb-0">
+            <thead><tr><th>Nama</th><th>Dibuka</th><th>Ditutup</th><th>Penggunaan</th><th>Status</th><th>Tindakan</th></tr></thead>
+            <tbody>
+            @forelse($periods as $period)
+                <tr>
+                    <td><strong>{{ $period->nama }}</strong></td>
+                    <td>{{ $period->dibuka_pada->timezone('Asia/Jayapura')->format('d M Y') }}</td>
+                    <td>{{ $period->ditutup_pada->timezone('Asia/Jayapura')->format('d M Y') }}</td>
+                    <td>{{ $period->usage_count }}</td>
+                    <td><span class="status-pill {{ $period->aktif ? 'status-verified' : 'status-cancelled' }}">{{ $period->aktif ? 'Aktif' : 'Nonaktif' }}</span></td>
+                    <td><div class="table-actions"><button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#editPeriod{{ $period->id }}">Edit</button>@if($period->aktif)<form method="post" action="{{ route('admin.periods.deactivate', $period) }}" onsubmit="return confirm('Nonaktifkan periode ini? Data dan riwayat tetap disimpan.')">@csrf @method('PATCH')<button class="btn btn-sm btn-outline-danger" type="submit">Nonaktifkan</button></form>@endif</div></td>
+                </tr>
+            @empty
+                <tr><td colspan="6"><div class="empty-state compact"><strong>Belum ada periode</strong><p>Tambahkan periode melalui formulir di atas.</p></div></td></tr>
+            @endforelse
+            </tbody>
+        </table></div>
+    </div></div>
+</section>
+
+@foreach($periods as $period)
+    @php $editBag = $errors->getBag('period-'.$period->id); @endphp
+    <div class="modal fade" id="editPeriod{{ $period->id }}" tabindex="-1" aria-labelledby="editPeriod{{ $period->id }}Title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+            <div class="modal-header"><h2 class="modal-title fs-5" id="editPeriod{{ $period->id }}Title">Edit periode</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+            <form method="post" action="{{ route('admin.periods.update', $period) }}">@csrf @method('PUT')
+                <div class="modal-body vstack gap-3">
+                    <div><label class="form-label" for="period-{{ $period->id }}-name">Nama periode</label><input @class(['form-control', 'is-invalid' => $editBag->has('nama')]) id="period-{{ $period->id }}-name" name="nama" value="{{ $editBag->any() ? old('nama') : $period->nama }}" required>@if($editBag->has('nama'))<div class="invalid-feedback">{{ $editBag->first('nama') }}</div>@endif</div>
+                    <div class="row g-3"><div class="col-sm-6"><label class="form-label" for="period-{{ $period->id }}-opens-at">Dibuka</label><input @class(['form-control', 'is-invalid' => $editBag->has('dibuka_pada')]) id="period-{{ $period->id }}-opens-at" type="date" name="dibuka_pada" value="{{ $editBag->any() ? $dateInput(old('dibuka_pada')) : $period->dibuka_pada->timezone('Asia/Jayapura')->format('Y-m-d') }}" required></div><div class="col-sm-6"><label class="form-label" for="period-{{ $period->id }}-closes-at">Ditutup</label><input @class(['form-control', 'is-invalid' => $editBag->has('ditutup_pada')]) id="period-{{ $period->id }}-closes-at" type="date" name="ditutup_pada" value="{{ $editBag->any() ? $dateInput(old('ditutup_pada')) : $period->ditutup_pada->timezone('Asia/Jayapura')->format('Y-m-d') }}" required></div></div>
+                    <div class="form-check"><input class="form-check-input" id="period-{{ $period->id }}-is-active" type="checkbox" name="aktif" value="1" @checked($editBag->any() ? old('aktif') : $period->aktif)><label class="form-check-label" for="period-{{ $period->id }}-is-active">Periode aktif</label></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button><button class="btn btn-primary" type="submit">Simpan perubahan</button></div>
+            </form>
+        </div></div>
+    </div>
+@endforeach
 @endsection

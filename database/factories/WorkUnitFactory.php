@@ -12,14 +12,14 @@ class WorkUnitFactory extends Factory
     public function definition(): array
     {
         return [
-            'institution_id' => Institution::factory(),
-            'name' => fake()->unique()->bothify('Unit Kerja ????-####'),
-            'is_active' => true,
+            'instansi_id' => Institution::factory(),
+            'nama' => fake()->unique()->bothify('Unit Kerja ????-####'),
+            'aktif' => true,
         ];
     }
 
     public function inactive(): static
     {
-        return $this->state(fn () => ['is_active' => false, 'deactivated_at' => now()]);
+        return $this->state(fn () => ['aktif' => false, 'dinonaktifkan_pada' => now()]);
     }
 }

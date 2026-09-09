@@ -8,7 +8,9 @@ use LogicException;
 
 class Consent extends Model
 {
-    protected $fillable = ['user_id', 'registration_id', 'type', 'text_version', 'accepted_at'];
+    protected $table = 'persetujuan';
+
+    protected $fillable = ['pengguna_id', 'pendaftaran_id', 'jenis', 'versi_teks', 'disetujui_pada'];
 
     protected static function booted(): void
     {
@@ -18,16 +20,16 @@ class Consent extends Model
 
     protected function casts(): array
     {
-        return ['accepted_at' => 'datetime'];
+        return ['disetujui_pada' => 'datetime'];
     }
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'pengguna_id');
     }
 
     public function registration(): BelongsTo
     {
-        return $this->belongsTo(Registration::class);
+        return $this->belongsTo(Registration::class, 'pendaftaran_id');
     }
 }

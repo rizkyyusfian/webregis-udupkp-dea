@@ -30,7 +30,7 @@ final class PrivateUploadService
         return DB::transaction(function () use ($owner, $registration, $snapshotKey, $file): DocumentUpload {
             $locked = Registration::query()->lockForUpdate()->findOrFail($registration->id);
 
-            if ($locked->participant_id !== $owner->id) {
+            if ($locked->peserta_id !== $owner->id) {
                 abort(403);
             }
 
@@ -41,10 +41,10 @@ final class PrivateUploadService
             $entry = app(RevisionScope::class)->for($locked)['documents']->get($snapshotKey);
 
             if (! is_array($entry)) {
-                throw ValidationException::withMessages(['document' => 'Dokumen ini tidak ditandai untuk diperbaiki.']);
+                throw ValidationException::withMessages(['document' => 'Dokumen ini tidak tersedia pada pengajuan yang diperbaiki.']);
             }
 
-            $periodRequirement = PeriodRequirement::query()->findOrFail($entry['snapshot']['period_requirement_id']);
+            $periodRequirement = PeriodRequirement::query()->findOrFail($entry['snapshot']['persyaratan_periode_id']);
 
             return $this->storeFile($owner, $periodRequirement, $file, true);
         }, 3);
@@ -88,38 +88,38 @@ final class PrivateUploadService
                     ->lockForUpdate()
                     ->findOrFail($requirement->id);
 
-                if (! $allowInactive && (! $lockedRequirement->is_active || ! $lockedRequirement->requirement->is_active)) {
+                if (! $allowInactive && (! $lockedRequirement->aktif || ! $lockedRequirement->requirement->aktif)) {
                     throw ValidationException::withMessages([
                         'document' => 'Persyaratan ini sudah tidak aktif.',
                     ]);
                 }
 
                 $existing = DocumentUpload::query()
-                    ->where('owner_id', $lockedOwner->id)
-                    ->where('period_requirement_id', $lockedRequirement->id)
+                    ->where('pemilik_id', $lockedOwner->id)
+                    ->where('persyaratan_periode_id', $lockedRequirement->id)
                     ->lockForUpdate()
                     ->get();
-                $nextVersion = ((int) $existing->max('version')) + 1;
+                $nextVersion = ((int) $existing->max('versi')) + 1;
 
                 DocumentUpload::query()
                     ->whereKey($existing->pluck('id'))
-                    ->where('is_latest', true)
-                    ->update(['is_latest' => false, 'latest_slot' => null]);
+                    ->where('terbaru', true)
+                    ->update(['terbaru' => false, 'slot_terbaru' => null]);
 
                 $dimensions = str_starts_with($mimeType, 'image/') ? @getimagesize($file->getRealPath()) : false;
                 $document = $lockedOwner->documentUploads()->create([
-                    'period_requirement_id' => $lockedRequirement->id,
-                    'version' => $nextVersion,
-                    'is_latest' => true,
-                    'disk' => 'private',
-                    'path' => $finalPath,
-                    'original_name' => mb_substr(basename($file->getClientOriginalName()), 0, 255),
-                    'extension' => $extension,
-                    'mime_type' => $mimeType,
-                    'size_bytes' => (int) $file->getSize(),
-                    'width' => $dimensions === false ? null : $dimensions[0],
-                    'height' => $dimensions === false ? null : $dimensions[1],
-                    'checksum_sha256' => hash_file('sha256', $file->getRealPath()),
+                    'persyaratan_periode_id' => $lockedRequirement->id,
+                    'versi' => $nextVersion,
+                    'terbaru' => true,
+                    'media_penyimpanan' => 'private',
+                    'jalur' => $finalPath,
+                    'nama_asli' => mb_substr(basename($file->getClientOriginalName()), 0, 255),
+                    'ekstensi' => $extension,
+                    'tipe_mime' => $mimeType,
+                    'ukuran_bita' => (int) $file->getSize(),
+                    'lebar' => $dimensions === false ? null : $dimensions[0],
+                    'tinggi' => $dimensions === false ? null : $dimensions[1],
+                    'hash_sha256' => hash_file('sha256', $file->getRealPath()),
                 ]);
 
                 if (! $disk->move($temporaryPath, $finalPath)) {
@@ -147,21 +147,21 @@ final class PrivateUploadService
         $mimeType = strtolower((string) $file->getMimeType());
         $errors = [];
 
-        if (! in_array($extension, $definition->accepted_extensions, true)) {
+        if (! in_array($extension, $definition->ekstensi_diizinkan, true)) {
             $errors[] = 'Ekstensi berkas tidak sesuai dengan persyaratan.';
         }
 
-        if (! in_array($mimeType, $definition->accepted_mime_types, true)) {
+        if (! in_array($mimeType, $definition->tipe_mime_diizinkan, true)) {
             $errors[] = 'Jenis isi berkas tidak sesuai dengan persyaratan.';
         }
 
-        $maximumKb = max(1, $definition->max_size_kb);
+        $maximumKb = max(1, $definition->ukuran_maksimal_kb);
 
         if (($file->getSize() ?: 0) > $maximumKb * 1024) {
             $errors[] = "Ukuran berkas tidak boleh melebihi {$maximumKb} KB.";
         }
 
-        if ($definition->code === 'pas-foto') {
+        if ($definition->kode === 'pas-foto') {
             $errors = [...$errors, ...$this->photoValidator->validate($file)];
         }
 

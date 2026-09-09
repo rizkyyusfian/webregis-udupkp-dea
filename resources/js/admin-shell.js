@@ -11,7 +11,11 @@ export function initializeAdminShell() {
     const setCollapsed = (collapsed) => {
         shell.dataset.sidebarState = collapsed ? 'collapsed' : 'expanded';
         collapseToggle?.setAttribute('aria-expanded', String(!collapsed));
-        if (collapseToggle) collapseToggle.querySelector('.admin-nav-label').textContent = collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar';
+        if (collapseToggle) {
+            const label = collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar';
+            collapseToggle.setAttribute('aria-label', label);
+            collapseToggle.setAttribute('title', label);
+        }
         try { localStorage.setItem(storageKey, String(collapsed)); } catch (_) {}
     };
 

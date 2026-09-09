@@ -12,10 +12,10 @@ class AdminSimplificationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_removed_admin_features_are_unavailable_while_fixed_requirements_remain(): void
+    public function test_removed_admin_features_are_unavailable_while_fixed_persyaratan_remain(): void
     {
         $this->seed(ReferenceDataSeeder::class);
-        $admin = User::factory()->admin()->create(['must_change_password' => false]);
+        $admin = User::factory()->admin()->create(['wajib_ganti_password' => false]);
 
         $this->actingAs($admin)->get('/admin/persyaratan')->assertNotFound();
         $this->actingAs($admin)->get('/admin/log-aktivitas')->assertNotFound();
@@ -25,6 +25,6 @@ class AdminSimplificationTest extends TestCase
         self::assertSame([
             'abk', 'anjab', 'biodata', 'ijazah', 'izin-belajar', 'makalah', 'pas-foto',
             'pddikti', 'rpjmd', 'sk-jabatan', 'sk-mutasi', 'sk-pangkat', 'transkrip',
-        ], Requirement::query()->where('is_active', true)->orderBy('code')->pluck('code')->all());
+        ], Requirement::query()->where('aktif', true)->orderBy('kode')->pluck('kode')->all());
     }
 }

@@ -17,10 +17,9 @@ final class ApplicationStateMachine
     /** @var array<string, list<ApplicationStatus>> */
     private const ALLOWED = [
         'draft' => [ApplicationStatus::Submitted, ApplicationStatus::Cancelled],
-        'submitted' => [ApplicationStatus::UnderReview, ApplicationStatus::Cancelled],
-        'under_review' => [ApplicationStatus::RevisionRequired, ApplicationStatus::Verified, ApplicationStatus::Ineligible, ApplicationStatus::Cancelled],
+        'submitted' => [ApplicationStatus::RevisionRequired, ApplicationStatus::Verified, ApplicationStatus::Ineligible, ApplicationStatus::Cancelled],
         'revision_required' => [ApplicationStatus::Resubmitted],
-        'resubmitted' => [ApplicationStatus::UnderReview],
+        'resubmitted' => [ApplicationStatus::RevisionRequired, ApplicationStatus::Verified, ApplicationStatus::Ineligible, ApplicationStatus::Cancelled],
     ];
 
     public function transition(
@@ -44,7 +43,7 @@ final class ApplicationStateMachine
             $reason = filled($reason) ? trim($reason) : null;
             $requiresReason = $target === ApplicationStatus::RevisionRequired
                 || $target === ApplicationStatus::Ineligible
-                || ($target === ApplicationStatus::Cancelled && $actor->role === UserRole::Admin);
+                || ($target === ApplicationStatus::Cancelled && $actor->peran === UserRole::Admin);
 
             if ($requiresReason && $reason === null) {
                 throw ValidationException::withMessages(['reason' => 'Alasan wajib diisi untuk perubahan status ini.']);
@@ -57,11 +56,11 @@ final class ApplicationStateMachine
             $locked->update(['status' => $target]);
 
             $history = $locked->statusHistories()->create([
-                'from_status' => $from,
-                'to_status' => $target,
-                'actor_id' => $actor->id,
-                'reason' => $reason,
-                'changed_at' => now(),
+                'status_asal' => $from,
+                'status_tujuan' => $target,
+                'pelaku_id' => $actor->id,
+                'alasan' => $reason,
+                'diubah_pada' => now(),
             ]);
 
             $this->notifications->statusChanged($locked, $target);
@@ -76,12 +75,12 @@ final class ApplicationStateMachine
         ApplicationStatus $target,
         User $actor,
     ): bool {
-        if ($actor->role === UserRole::Admin) {
+        if ($actor->peran === UserRole::Admin) {
             return ! ($from === ApplicationStatus::Draft && $target === ApplicationStatus::Submitted)
                 && ! ($from === ApplicationStatus::RevisionRequired && $target === ApplicationStatus::Resubmitted);
         }
 
-        if ($actor->role !== UserRole::Participant || $registration->participant_id !== $actor->id) {
+        if ($actor->peran !== UserRole::Participant || $registration->peserta_id !== $actor->id) {
             return false;
         }
 

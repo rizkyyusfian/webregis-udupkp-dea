@@ -218,7 +218,6 @@ body {
 #informasi,
 #persyaratan,
 #unduh-dokumen,
-#periode,
 #dasar-hukum,
 #kontak {
     scroll-margin-top: 5.5rem;
@@ -275,8 +274,7 @@ body {
 }
 
 .intro-grid,
-.requirement-layout,
-.period-layout {
+.requirement-layout {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(1.5rem, 4vw, 3rem);
@@ -304,19 +302,6 @@ body {
     column-gap: 3rem;
 }
 
-.document-copy-badge,
-.legal-pending {
-    display: inline-flex;
-    align-items: center;
-    border-radius: 999px;
-    padding: 0.32rem 0.65rem;
-    color: var(--institutional-navy);
-    background: var(--gold-light);
-    font-size: 0.76rem;
-    font-weight: 750;
-    white-space: nowrap;
-}
-
 .public-table-wrap {
     overflow-x: auto;
     border: 1px solid var(--border-subtle);
@@ -342,43 +327,6 @@ body {
 
 .public-table tbody th {
     color: var(--institutional-navy);
-}
-
-.registration-period-section {
-    border-block: 1px solid var(--border-subtle);
-    background: var(--surface);
-}
-
-.period-layout {
-    align-items: center;
-}
-
-.period-status {
-    display: grid;
-    gap: 0.6rem;
-    border-radius: var(--radius-panel);
-    padding: clamp(1.25rem, 3vw, 2rem);
-    color: var(--surface);
-    background: var(--institutional-navy);
-}
-
-.period-status__label {
-    width: fit-content;
-    border-radius: 999px;
-    padding: 0.3rem 0.65rem;
-    color: var(--institutional-navy);
-    background: var(--institutional-gold);
-    font-size: 0.78rem;
-    font-weight: 800;
-}
-
-.period-status strong {
-    font-size: clamp(1.25rem, 3vw, 1.75rem);
-}
-
-.period-status p {
-    margin-bottom: 0;
-    color: rgba(255, 255, 255, 0.82);
 }
 
 .legal-table {
@@ -788,7 +736,6 @@ body {
 
     .intro-grid,
     .requirement-layout,
-    .period-layout,
     .footer-grid {
         grid-template-columns: 1fr;
     }
@@ -847,8 +794,7 @@ body {
         min-width: 34rem;
     }
 
-    .public-table .btn,
-    .legal-pending {
+    .public-table .btn {
         white-space: nowrap;
     }
 }

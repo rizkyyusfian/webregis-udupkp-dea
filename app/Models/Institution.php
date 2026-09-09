@@ -13,20 +13,22 @@ class Institution extends Model
     /** @use HasFactory<InstitutionFactory> */
     use HasFactory;
 
-    protected $fillable = ['name', 'is_active', 'deactivated_at', 'deactivated_by'];
+    protected $table = 'instansi';
+
+    protected $fillable = ['nama', 'aktif', 'dinonaktifkan_pada', 'dinonaktifkan_oleh'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'deactivated_at' => 'datetime'];
+        return ['aktif' => 'boolean', 'dinonaktifkan_pada' => 'datetime'];
     }
 
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where('is_active', true);
+        return $query->where('aktif', true);
     }
 
     public function workUnits(): HasMany
     {
-        return $this->hasMany(WorkUnit::class);
+        return $this->hasMany(WorkUnit::class, 'instansi_id');
     }
 }

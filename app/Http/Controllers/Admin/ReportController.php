@@ -26,9 +26,9 @@ final class ReportController extends Controller
 
         return view('admin.reports.index', [
             'applications' => $query->paginate(25)->withQueryString(),
-            'periods' => RegistrationPeriod::query()->latest('opens_at')->get(),
-            'categories' => ExamCategory::query()->orderBy('sort_order')->get(),
-            'levels' => UpkpLevel::query()->orderBy('sort_order')->get(),
+            'periods' => RegistrationPeriod::query()->latest('dibuka_pada')->get(),
+            'categories' => ExamCategory::query()->orderBy('urutan')->get(),
+            'levels' => UpkpLevel::query()->orderBy('urutan')->get(),
             'statuses' => ApplicationStatus::cases(),
         ]);
     }
@@ -36,9 +36,9 @@ final class ReportController extends Controller
     public function excel(ApplicationReportRequest $request, ApplicationReportQuery $reports, ApplicationReportExport $export): StreamedResponse
     {
         $filters = $request->validated();
-        $registrations = $reports->fromFilters($filters)->get();
-        $rows = $reports->rows($registrations);
-        $workbook = $export->build($rows, $reports->summarize($registrations));
+        $pendaftaran = $reports->fromFilters($filters)->get();
+        $rows = $reports->rows($pendaftaran);
+        $workbook = $export->build($rows, $reports->summarize($pendaftaran));
         $this->recordExport($request, 'xlsx', $filters, $rows->count());
 
         return response()->streamDownload(function () use ($workbook): void {
@@ -53,13 +53,13 @@ final class ReportController extends Controller
     public function pdf(ApplicationReportRequest $request, ApplicationReportQuery $reports): Response
     {
         $filters = $request->validated();
-        $registrations = $reports->fromFilters($filters)->get();
-        $rows = $reports->rows($registrations);
+        $pendaftaran = $reports->fromFilters($filters)->get();
+        $rows = $reports->rows($pendaftaran);
         $this->recordExport($request, 'pdf', $filters, $rows->count());
 
         $response = Pdf::loadView('pdf.application-list', [
             'rows' => $rows,
-            'summary' => $reports->summarize($registrations),
+            'summary' => $reports->summarize($pendaftaran),
             'generatedAt' => now()->timezone('Asia/Jayapura')->format('d-m-Y H.i').' WIT',
         ])->setPaper('a4', 'landscape')->stream('laporan-registrasi-ud-upkp.pdf');
         $response->headers->set('X-Report-Row-Count', (string) $rows->count());
@@ -71,7 +71,7 @@ final class ReportController extends Controller
     private function recordExport(ApplicationReportRequest $request, string $format, array $filters, int $rowCount): void
     {
         Log::info('Laporan registrasi diekspor.', [
-            'actor_id' => $request->user()->id,
+            'pelaku_id' => $request->user()->id,
             'format' => $format,
             'filters' => $filters,
             'row_count' => $rowCount,

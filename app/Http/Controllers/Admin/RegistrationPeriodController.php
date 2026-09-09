@@ -19,7 +19,7 @@ class RegistrationPeriodController extends Controller
 
     public function index(ReferenceUsageCounter $usageCounter): View
     {
-        $periods = RegistrationPeriod::query()->latest('opens_at')->get();
+        $periods = RegistrationPeriod::query()->latest('dibuka_pada')->get();
         $usageCounter->attachCounts($periods);
 
         return view('admin.periods.index', [
@@ -44,9 +44,9 @@ class RegistrationPeriodController extends Controller
     public function deactivate(RegistrationPeriod $registrationPeriod): RedirectResponse
     {
         $registrationPeriod->update([
-            'is_active' => false,
-            'deactivated_at' => now(),
-            'deactivated_by' => request()->user()->id,
+            'aktif' => false,
+            'dinonaktifkan_pada' => now(),
+            'dinonaktifkan_oleh' => request()->user()->id,
         ]);
 
         return redirect()->route('admin.periods.index')->with('status', 'Periode registrasi dinonaktifkan tanpa menghapus riwayat.');
@@ -58,9 +58,9 @@ class RegistrationPeriodController extends Controller
 
         try {
             DB::transaction(function () use ($period, $attributes, $request): void {
-                if ($attributes['is_active']) {
+                if ($attributes['aktif']) {
                     $activePeriodQuery = RegistrationPeriod::query()
-                        ->where('active_slot', 'registration');
+                        ->where('slot_aktif', 'registration');
 
                     if ($period->exists) {
                         $activePeriodQuery->whereKeyNot($period->getKey());
@@ -70,15 +70,15 @@ class RegistrationPeriodController extends Controller
 
                     if ($anotherIsActive) {
                         throw ValidationException::withMessages([
-                            'is_active' => 'Hanya satu periode registrasi yang dapat aktif dalam satu waktu.',
+                            'aktif' => 'Hanya satu periode registrasi yang dapat aktif dalam satu waktu.',
                         ])->errorBag($request->getErrorBag());
                     }
 
-                    $attributes['deactivated_at'] = null;
-                    $attributes['deactivated_by'] = null;
-                } elseif ($period->exists && $period->is_active) {
-                    $attributes['deactivated_at'] = now();
-                    $attributes['deactivated_by'] = $request->user()->id;
+                    $attributes['dinonaktifkan_pada'] = null;
+                    $attributes['dinonaktifkan_oleh'] = null;
+                } elseif ($period->exists && $period->aktif) {
+                    $attributes['dinonaktifkan_pada'] = now();
+                    $attributes['dinonaktifkan_oleh'] = $request->user()->id;
                 }
 
                 $period->fill($attributes)->save();
@@ -90,7 +90,7 @@ class RegistrationPeriodController extends Controller
             }
 
             throw ValidationException::withMessages([
-                'is_active' => 'Hanya satu periode registrasi yang dapat aktif dalam satu waktu.',
+                'aktif' => 'Hanya satu periode registrasi yang dapat aktif dalam satu waktu.',
             ])->errorBag($request->getErrorBag());
         }
     }
@@ -99,7 +99,7 @@ class RegistrationPeriodController extends Controller
     {
         $message = strtolower($exception->getMessage());
 
-        return str_contains($message, 'registration_periods_active_slot_unique')
-            || str_contains($message, 'registration_periods.active_slot');
+        return str_contains($message, 'periode_pendaftaran_slot_aktif_unique')
+            || str_contains($message, 'periode_pendaftaran.slot_aktif');
     }
 }

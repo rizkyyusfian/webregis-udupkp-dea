@@ -13,22 +13,22 @@ class RequirementFactory extends Factory
         $code = fake()->unique()->bothify('requirement-####-????');
 
         return [
-            'code' => $code,
-            'version' => 1,
-            'name' => fake()->sentence(3),
-            'instructions' => fake()->sentence(),
-            'accepted_extensions' => ['pdf'],
-            'accepted_mime_types' => ['application/pdf'],
-            'max_size_kb' => 2048,
-            'is_active' => true,
+            'kode' => $code,
+            'versi' => 1,
+            'nama' => fake()->sentence(3),
+            'petunjuk' => fake()->sentence(),
+            'ekstensi_diizinkan' => ['pdf'],
+            'tipe_mime_diizinkan' => ['application/pdf'],
+            'ukuran_maksimal_kb' => 2048,
+            'aktif' => true,
         ];
     }
 
     public function inactive(): static
     {
         return $this->state(fn (): array => [
-            'is_active' => false,
-            'deactivated_at' => now(),
+            'aktif' => false,
+            'dinonaktifkan_pada' => now(),
         ]);
     }
 }

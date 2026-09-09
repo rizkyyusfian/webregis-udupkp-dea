@@ -19,35 +19,34 @@ final class AdminDashboardSummary
             ->mapWithKeys(fn (ApplicationStatus $status) => [$status->label() => (int) ($rawStatuses[$status->value] ?? 0)])
             ->all();
 
-        $categories = (clone $base)->join('exam_categories', 'exam_categories.id', '=', 'registrations.category_id')
-            ->select('exam_categories.name', DB::raw('COUNT(*) as aggregate'))->groupBy('exam_categories.id', 'exam_categories.name')
-            ->orderByDesc('aggregate')->pluck('aggregate', 'exam_categories.name')->map(fn ($count) => (int) $count)->all();
+        $categories = (clone $base)->join('kategori_ujian', 'kategori_ujian.id', '=', 'pendaftaran.kategori_id')
+            ->select('kategori_ujian.nama', DB::raw('COUNT(*) as aggregate'))->groupBy('kategori_ujian.id', 'kategori_ujian.nama')
+            ->orderByDesc('aggregate')->pluck('aggregate', 'kategori_ujian.nama')->map(fn ($count) => (int) $count)->all();
 
-        $levels = (clone $base)->leftJoin('upkp_levels', 'upkp_levels.id', '=', 'registrations.upkp_level_id')
-            ->selectRaw("COALESCE(upkp_levels.name, 'Tidak menggunakan jenjang') as label, COUNT(*) as aggregate")
-            ->groupByRaw("COALESCE(upkp_levels.name, 'Tidak menggunakan jenjang')")
+        $levels = (clone $base)->leftJoin('jenjang_upkp', 'jenjang_upkp.id', '=', 'pendaftaran.jenjang_upkp_id')
+            ->selectRaw("COALESCE(jenjang_upkp.nama, 'Tidak menggunakan jenjang') as label, COUNT(*) as aggregate")
+            ->groupByRaw("COALESCE(jenjang_upkp.nama, 'Tidak menggunakan jenjang')")
             ->orderByDesc('aggregate')->pluck('aggregate', 'label')->map(fn ($count) => (int) $count)->all();
 
-        $institutions = (clone $base)
-            ->join('users', 'users.id', '=', 'registrations.participant_id')
-            ->leftJoin('participant_profiles', 'participant_profiles.user_id', '=', 'users.id')
-            ->leftJoin('work_units', 'work_units.id', '=', 'participant_profiles.work_unit_id')
-            ->selectRaw("COALESCE(work_units.name, participant_profiles.outside_institution_name, 'Belum diisi') as label, COUNT(*) as aggregate")
-            ->groupByRaw("COALESCE(work_units.name, participant_profiles.outside_institution_name, 'Belum diisi')")
+        $instansi = (clone $base)
+            ->join('users', 'users.id', '=', 'pendaftaran.peserta_id')
+            ->leftJoin('profil_peserta', 'profil_peserta.pengguna_id', '=', 'users.id')
+            ->leftJoin('unit_kerja', 'unit_kerja.id', '=', 'profil_peserta.unit_kerja_id')
+            ->selectRaw("COALESCE(unit_kerja.nama, profil_peserta.nama_instansi_luar, 'Belum diisi') as label, COUNT(*) as aggregate")
+            ->groupByRaw("COALESCE(unit_kerja.nama, profil_peserta.nama_instansi_luar, 'Belum diisi')")
             ->orderByDesc('aggregate')->limit(8)
             ->pluck('aggregate', 'label')->map(fn ($count) => (int) $count)->all();
 
-        $queueStatuses = [ApplicationStatus::Submitted, ApplicationStatus::Resubmitted, ApplicationStatus::UnderReview];
+        $queueStatuses = [ApplicationStatus::Submitted, ApplicationStatus::Resubmitted];
         $queue = Registration::query()
             ->with(['participant.participantProfile', 'period', 'category', 'upkpLevel'])
             ->whereIn('status', array_map(fn (ApplicationStatus $status) => $status->value, $queueStatuses))
-            ->latest('submitted_at')->limit(8)->get();
+            ->latest('dikirim_pada')->limit(8)->get();
 
         return [
             'totals' => [
                 'all' => (int) $rawStatuses->sum(),
                 'submitted' => (int) (($rawStatuses[ApplicationStatus::Submitted->value] ?? 0) + ($rawStatuses[ApplicationStatus::Resubmitted->value] ?? 0)),
-                'under_review' => (int) ($rawStatuses[ApplicationStatus::UnderReview->value] ?? 0),
                 'revision_required' => (int) ($rawStatuses[ApplicationStatus::RevisionRequired->value] ?? 0),
                 'verified' => (int) ($rawStatuses[ApplicationStatus::Verified->value] ?? 0),
                 'ineligible' => (int) ($rawStatuses[ApplicationStatus::Ineligible->value] ?? 0),
@@ -58,8 +57,8 @@ final class AdminDashboardSummary
             'statuses' => $statusCounts,
             'categories' => $categories,
             'levels' => $levels,
-            'institutions' => $institutions,
-            'period' => RegistrationPeriod::query()->where('is_active', true)->latest('opens_at')->first(),
+            'instansi' => $instansi,
+            'period' => RegistrationPeriod::query()->where('aktif', true)->latest('dibuka_pada')->first(),
             'queue' => $queue,
         ];
     }

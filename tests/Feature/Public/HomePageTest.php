@@ -33,9 +33,13 @@ final class HomePageTest extends TestCase
     {
         $response = $this->get(route('home'));
 
-        foreach (['informasi', 'persyaratan', 'unduh-dokumen', 'periode', 'dasar-hukum', 'kontak'] as $fragment) {
+        foreach (['informasi', 'persyaratan', 'unduh-dokumen', 'dasar-hukum'] as $fragment) {
             $response->assertSee('href="'.route('home').'#'.$fragment.'"', false);
         }
+
+        $response
+            ->assertDontSee('href="'.route('home').'#periode"', false)
+            ->assertDontSee('href="'.route('home').'#kontak"', false);
     }
 
     public function test_header_shows_guest_actions_or_the_correct_authenticated_dashboard(): void

@@ -32,9 +32,8 @@
                     </a>
                 @endforeach
             </nav>
-            <button class="admin-sidebar-collapse" type="button" data-sidebar-toggle aria-controls="adminSidebar" aria-expanded="true">
+            <button class="admin-sidebar-collapse" type="button" data-sidebar-toggle aria-controls="adminSidebar" aria-expanded="true" aria-label="Ciutkan sidebar" title="Ciutkan sidebar">
                 <span class="admin-nav-icon" aria-hidden="true">@include('components.icon', ['name' => 'chevron-left'])</span>
-                <span class="admin-nav-label">Ciutkan sidebar</span>
             </button>
         </aside>
         <button class="admin-sidebar-backdrop" type="button" data-sidebar-backdrop aria-label="Tutup navigasi" hidden></button>

@@ -10,8 +10,8 @@ final class CheckRegistrationEligibilityRequest extends UpdateProfileRequest
     {
         parent::prepareForValidation();
 
-        if ($this->has('degree_matches_position')) {
-            $this->merge(['degree_matches_position' => $this->boolean('degree_matches_position')]);
+        if ($this->has('pendidikan_sesuai_jabatan')) {
+            $this->merge(['pendidikan_sesuai_jabatan' => $this->boolean('pendidikan_sesuai_jabatan')]);
         }
     }
 
@@ -19,11 +19,11 @@ final class CheckRegistrationEligibilityRequest extends UpdateProfileRequest
     {
         return [
             ...parent::rules(),
-            'period_id' => ['required', 'integer', Rule::exists('registration_periods', 'id')->where('is_active', true)],
-            'category_id' => ['required', 'integer', Rule::exists('exam_categories', 'id')->where('is_active', true)],
+            'periode_id' => ['required', 'integer', Rule::exists('periode_pendaftaran', 'id')->where('aktif', true)],
+            'kategori_id' => ['required', 'integer', Rule::exists('kategori_ujian', 'id')->where('aktif', true)],
             'category_data' => ['nullable', 'array', 'max:10'],
             'category_data.paper_title' => ['nullable', 'string', 'max:2000'],
-            'degree_matches_position' => ['nullable', 'boolean'],
+            'pendidikan_sesuai_jabatan' => ['nullable', 'boolean'],
         ];
     }
 
@@ -32,10 +32,10 @@ final class CheckRegistrationEligibilityRequest extends UpdateProfileRequest
     {
         return [
             ...parent::attributes(),
-            'period_id' => 'Periode registrasi',
-            'category_id' => 'Jenis ujian',
+            'periode_id' => 'Periode registrasi',
+            'kategori_id' => 'Jenis ujian',
             'category_data.paper_title' => 'Judul makalah',
-            'degree_matches_position' => 'Kesesuaian ijazah dengan jabatan',
+            'pendidikan_sesuai_jabatan' => 'Kesesuaian ijazah dengan jabatan',
         ];
     }
 }

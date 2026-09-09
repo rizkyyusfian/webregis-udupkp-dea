@@ -30,10 +30,10 @@ class UserFactory extends Factory
             'nip' => fake()->unique()->numerify('##################'),
             'username' => null,
             'password' => static::$password ??= Hash::make('password'),
-            'role' => UserRole::Participant,
-            'is_active' => true,
-            'must_change_password' => false,
-            'password_changed_at' => now(),
+            'peran' => UserRole::Participant,
+            'aktif' => true,
+            'wajib_ganti_password' => false,
+            'password_diubah_pada' => now(),
             'remember_token' => Str::random(10),
         ];
     }
@@ -41,7 +41,7 @@ class UserFactory extends Factory
     public function participant(): static
     {
         return $this->state(fn (array $attributes) => [
-            'role' => UserRole::Participant,
+            'peran' => UserRole::Participant,
             'username' => null,
         ]);
     }
@@ -51,7 +51,7 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'nip' => null,
             'username' => fake()->unique()->userName(),
-            'role' => UserRole::Admin,
+            'peran' => UserRole::Admin,
         ]);
     }
 }

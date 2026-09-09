@@ -13,15 +13,15 @@ class UpkpLevelFactory extends Factory
         $code = fake()->unique()->randomElement(array_keys(UpkpLevel::DEFINITIONS));
 
         return [
-            'code' => $code,
-            'name' => UpkpLevel::DEFINITIONS[$code],
-            'sort_order' => array_search($code, array_keys(UpkpLevel::DEFINITIONS), true) + 1,
-            'is_active' => true,
+            'kode' => $code,
+            'nama' => UpkpLevel::DEFINITIONS[$code],
+            'urutan' => array_search($code, array_keys(UpkpLevel::DEFINITIONS), true) + 1,
+            'aktif' => true,
         ];
     }
 
     public function inactive(): static
     {
-        return $this->state(fn () => ['is_active' => false, 'deactivated_at' => now()]);
+        return $this->state(fn () => ['aktif' => false, 'dinonaktifkan_pada' => now()]);
     }
 }

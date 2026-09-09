@@ -11,8 +11,8 @@ final class RegistrationPolicy
 {
     public function cancel(User $user, Registration $registration): bool
     {
-        return $user->role === UserRole::Participant
-            && $registration->participant_id === $user->id
+        return $user->peran === UserRole::Participant
+            && $registration->peserta_id === $user->id
             && in_array($registration->status, [ApplicationStatus::Draft, ApplicationStatus::Submitted], true);
     }
 }

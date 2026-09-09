@@ -17,7 +17,7 @@ final class SubmitRevisionRequest extends FormRequest
     {
         $registration = $this->route('registration');
 
-        return $registration?->participant_id === $this->user()?->id
+        return $registration?->peserta_id === $this->user()?->id
             && $registration?->status === ApplicationStatus::RevisionRequired;
     }
 
@@ -31,10 +31,10 @@ final class SubmitRevisionRequest extends FormRequest
             }
         }
 
-        if (array_key_exists('whatsapp', $values)) {
-            $whatsapp = preg_replace('/^\+/', '', $values['whatsapp']) ?? '';
-            $whatsapp = preg_replace('/[\s().-]+/u', '', $whatsapp) ?? '';
-            $values['whatsapp'] = preg_match('/^0[1-9]/', $whatsapp) === 1 ? '62'.substr($whatsapp, 1) : $whatsapp;
+        if (array_key_exists('nomor_whatsapp', $values)) {
+            $nomor_whatsapp = preg_replace('/^\+/', '', $values['nomor_whatsapp']) ?? '';
+            $nomor_whatsapp = preg_replace('/[\s().-]+/u', '', $nomor_whatsapp) ?? '';
+            $values['nomor_whatsapp'] = preg_match('/^0[1-9]/', $nomor_whatsapp) === 1 ? '62'.substr($nomor_whatsapp, 1) : $nomor_whatsapp;
         }
 
         $this->merge($values);
@@ -59,10 +59,10 @@ final class SubmitRevisionRequest extends FormRequest
             $allowed = $this->allowedProfileFields();
             $submitted = collect(array_keys($this->except(['_token', '_method'])));
 
-            $submitted->diff($allowed)->each(fn (string $field) => $validator->errors()->add($field, 'Bagian ini tidak ditandai untuk diperbaiki.'));
+            $submitted->diff($allowed)->each(fn (string $field) => $validator->errors()->add($field, 'Bagian ini tidak dapat diperbarui melalui formulir perbaikan.'));
 
             if ($submitted->intersect($allowed)->isEmpty()) {
-                $validator->errors()->add('revision', 'Minimal satu bagian yang ditandai harus diperbarui.');
+                $validator->errors()->add('revision', 'Minimal satu data profil harus diperbarui.');
             }
         }];
     }
@@ -72,26 +72,26 @@ final class SubmitRevisionRequest extends FormRequest
     {
         $data = collect($this->validated())->only($this->allowedProfileFields())->all();
 
-        if (array_key_exists('last_education', $data)) {
-            $education = EducationLevel::active()->where('name', $data['last_education'])->firstOrFail();
-            $data['education_level_id'] = $education->id;
-            $data['last_education'] = $education->name;
+        if (array_key_exists('pendidikan_terakhir', $data)) {
+            $education = EducationLevel::active()->where('nama', $data['pendidikan_terakhir'])->firstOrFail();
+            $data['jenjang_pendidikan_id'] = $education->id;
+            $data['pendidikan_terakhir'] = $education->nama;
         }
-        if (array_key_exists('rank', $data)) {
-            $rankGrade = RankGrade::active()->where('name', $data['rank'])->firstOrFail();
-            $data['rank_grade_id'] = $rankGrade->id;
-            $data['rank'] = $rankGrade->name;
-            $data['grade'] = $rankGrade->grade;
+        if (array_key_exists('pangkat', $data)) {
+            $rankGrade = RankGrade::active()->where('nama', $data['pangkat'])->firstOrFail();
+            $data['pangkat_golongan_id'] = $rankGrade->id;
+            $data['pangkat'] = $rankGrade->nama;
+            $data['golongan'] = $rankGrade->golongan;
         }
-        if (array_key_exists('echelon', $data) && filled($data['echelon'])) {
-            $echelon = Echelon::active()->where('code', $data['echelon'])->firstOrFail();
-            $data['echelon_id'] = $echelon->id;
-            $data['echelon'] = $echelon->code;
+        if (array_key_exists('eselon', $data) && filled($data['eselon'])) {
+            $echelon = Echelon::active()->where('kode', $data['eselon'])->firstOrFail();
+            $data['eselon_id'] = $echelon->id;
+            $data['eselon'] = $echelon->kode;
         }
-        if (array_key_exists('holds_position', $data) && ! $this->boolean('holds_position')) {
-            $data['position_tmt'] = null;
-            $data['echelon'] = null;
-            $data['echelon_id'] = null;
+        if (array_key_exists('menduduki_jabatan', $data) && ! $this->boolean('menduduki_jabatan')) {
+            $data['tmt_jabatan'] = null;
+            $data['eselon'] = null;
+            $data['eselon_id'] = null;
         }
 
         return $data;
@@ -109,20 +109,20 @@ final class SubmitRevisionRequest extends FormRequest
     private function fieldRules(string $field): array
     {
         return match ($field) {
-            'title', 'outside_institution_name', 'outside_work_unit_name' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'last_education' => ['sometimes', 'required', 'string', Rule::exists('education_levels', 'name')->where('is_active', true)],
-            'rank' => ['sometimes', 'required', 'string', Rule::exists('rank_grades', 'name')->where('is_active', true)],
-            'grade' => ['sometimes', 'required', 'string', Rule::exists('rank_grades', 'grade')->where('is_active', true)],
-            'echelon' => ['sometimes', 'nullable', 'string', Rule::exists('echelons', 'code')->where('is_active', true)],
-            'birth_date' => ['sometimes', 'required', 'date', 'before_or_equal:today'],
-            'rank_decree_date', 'rank_tmt' => ['sometimes', 'required', 'date'],
-            'position_tmt' => ['sometimes', 'nullable', 'date'],
-            'holds_position', 'is_newly_transferred' => ['sometimes', 'required', 'boolean'],
-            'institution_id' => ['sometimes', 'required', 'integer', Rule::exists('institutions', 'id')->where('is_active', true)],
-            'work_unit_id' => ['sometimes', 'required', 'integer', Rule::exists('work_units', 'id')->where('is_active', true)],
-            'origin_type' => ['sometimes', 'required', Rule::in(['sorong', 'outside'])],
-            'whatsapp' => ['sometimes', 'required', 'string', 'regex:/^[1-9][0-9]{7,14}$/'],
-            'full_name' => ['sometimes', 'required', 'string', 'max:255'],
+            'gelar', 'nama_instansi_luar', 'nama_unit_kerja_luar' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'pendidikan_terakhir' => ['sometimes', 'required', 'string', Rule::exists('jenjang_pendidikan', 'nama')->where('aktif', true)],
+            'pangkat' => ['sometimes', 'required', 'string', Rule::exists('pangkat_golongan', 'nama')->where('aktif', true)],
+            'golongan' => ['sometimes', 'required', 'string', Rule::exists('pangkat_golongan', 'golongan')->where('aktif', true)],
+            'eselon' => ['sometimes', 'nullable', 'string', Rule::exists('eselon', 'kode')->where('aktif', true)],
+            'tanggal_lahir' => ['sometimes', 'required', 'date', 'before_or_equal:today'],
+            'tanggal_sk_pangkat', 'tmt_pangkat' => ['sometimes', 'required', 'date'],
+            'tmt_jabatan' => ['sometimes', 'nullable', 'date'],
+            'menduduki_jabatan', 'pegawai_baru_mutasi' => ['sometimes', 'required', 'boolean'],
+            'instansi_id' => ['sometimes', 'required', 'integer', Rule::exists('instansi', 'id')->where('aktif', true)],
+            'unit_kerja_id' => ['sometimes', 'required', 'integer', Rule::exists('unit_kerja', 'id')->where('aktif', true)],
+            'jenis_asal' => ['sometimes', 'required', Rule::in(['sorong', 'outside'])],
+            'nomor_whatsapp' => ['sometimes', 'required', 'string', 'regex:/^[1-9][0-9]{7,14}$/'],
+            'nama_lengkap' => ['sometimes', 'required', 'string', 'max:255'],
             default => ['sometimes', 'required', 'string', 'max:255'],
         };
     }

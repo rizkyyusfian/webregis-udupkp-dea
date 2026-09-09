@@ -11,10 +11,10 @@ class RegistrationPeriodFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => 'Periode '.fake()->unique()->year(),
-            'opens_at' => now()->subDay(),
-            'closes_at' => now()->addMonth(),
-            'is_active' => false,
+            'nama' => 'Periode '.fake()->unique()->year(),
+            'dibuka_pada' => now()->subDay(),
+            'ditutup_pada' => now()->addMonth(),
+            'aktif' => false,
         ];
     }
 }

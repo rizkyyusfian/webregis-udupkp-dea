@@ -10,30 +10,30 @@
 
             return $value instanceof \DateTimeInterface ? $value->format('Y-m-d') : $value;
         };
-        $selectedCategory = (string) old('category_id', $registration?->category_id);
-        $origin = old('origin_type', $profile?->origin_type ?? 'sorong');
-        $holdsPosition = (string) old('holds_position', $profile?->holds_position ? '1' : '0');
-        $newlyTransferred = (string) old('is_newly_transferred', $profile?->is_newly_transferred ? '1' : '0');
-        $selectedWorkUnit = (string) old('work_unit_id', $profile?->work_unit_id);
-        $selectedEducation = (string) old('education_level_id', $profile?->education_level_id);
-        $selectedRankGrade = (string) old('rank_grade_id', $profile?->rank_grade_id);
-        $selectedEchelon = (string) old('echelon_id', $profile?->echelon_id);
+        $selectedCategory = (string) old('kategori_id', $registration?->kategori_id);
+        $origin = old('jenis_asal', $profile?->jenis_asal ?? 'sorong');
+        $holdsPosition = (string) old('menduduki_jabatan', $profile?->menduduki_jabatan ? '1' : '0');
+        $newlyTransferred = (string) old('pegawai_baru_mutasi', $profile?->pegawai_baru_mutasi ? '1' : '0');
+        $selectedWorkUnit = (string) old('unit_kerja_id', $profile?->unit_kerja_id);
+        $selectedEducation = (string) old('jenjang_pendidikan_id', $profile?->jenjang_pendidikan_id);
+        $selectedRankGrade = (string) old('pangkat_golongan_id', $profile?->pangkat_golongan_id);
+        $selectedEchelon = (string) old('eselon_id', $profile?->eselon_id);
         $identityFields = [
-            ['full_name', 'Nama lengkap', 'text', 'Nama sesuai dokumen kepegawaian', 8],
-            ['title', 'Gelar', 'text', 'Contoh: S.E.', 4],
-            ['birth_place', 'Tempat lahir', 'text', 'Contoh: Aimas', 7],
-            ['birth_date', 'Tanggal lahir', 'date', '', 5],
+            ['nama_lengkap', 'Nama lengkap', 'text', 'Nama sesuai dokumen kepegawaian', 8],
+            ['gelar', 'Gelar', 'text', 'Contoh: S.E.', 4],
+            ['tempat_lahir', 'Tempat lahir', 'text', 'Contoh: Aimas', 7],
+            ['tanggal_lahir', 'Tanggal lahir', 'date', '', 5],
         ];
         $rankFields = [
-            ['rank_decree_number', 'Nomor SK pangkat', 'text', 'Contoh: 821.2/123/BKDD', 6],
-            ['rank_decree_signatory', 'Pejabat penandatangan SK pangkat', 'text', 'Contoh: Bupati Sorong', 6],
-            ['rank_decree_date', 'Tanggal SK pangkat', 'date', '', 6],
-            ['rank_tmt', 'TMT pangkat', 'date', '', 6],
+            ['nomor_sk_pangkat', 'Nomor SK pangkat', 'text', 'Contoh: 821.2/123/BKDD', 6],
+            ['penandatangan_sk_pangkat', 'Pejabat penandatangan SK pangkat', 'text', 'Contoh: Bupati Sorong', 6],
+            ['tanggal_sk_pangkat', 'Tanggal SK pangkat', 'date', '', 6],
+            ['tmt_pangkat', 'TMT pangkat', 'date', '', 6],
         ];
-        $upkpLabels = $educationLevels->mapWithKeys(fn($education) => [$education->code => 'UPKP '.match($education->code) {
-            'sltp' => 'SMP/SLTP', 'slta' => 'SMA/SLTA', default => strtoupper($education->code),
+        $upkpLabels = $educationLevels->mapWithKeys(fn($education) => [$education->kode => 'UPKP '.match($education->kode) {
+            'sltp' => 'SMP/SLTP', 'slta' => 'SMA/SLTA', default => strtoupper($education->kode),
         }])->all();
-        $eligibility = $registration?->eligibility_result;
+        $eligibility = $registration?->hasil_kelayakan;
     @endphp
 
     <section class="participant-header" aria-labelledby="registration-title"><div class="container">
@@ -49,20 +49,20 @@
         @unless($period && $period->isOpenAt(now()))
             <div class="alert alert-warning">Belum ada periode registrasi yang sedang dibuka.</div>
         @else
-            <form method="post" action="{{ route('participant.registrations.check') }}" data-registration-check-form data-profile-form novalidate>
+            <form method="post" action="{{ route('participant.pendaftaran.check') }}" data-registration-check-form data-profile-form novalidate>
                 @csrf
-                <input type="hidden" name="period_id" value="{{ $period->id }}">
+                <input type="hidden" name="periode_id" value="{{ $period->id }}">
 
                 <section class="card registration-choice mb-4" aria-labelledby="exam-choice-title">
                     <div class="card-header"><h2 class="h4 mb-0" id="exam-choice-title">1. Pilih jenis ujian</h2></div>
                     <div class="card-body p-4 p-lg-5">
-                        <div class="registration-period mb-4"><span>Periode aktif</span><strong>{{ $period->name }}</strong></div>
+                        <div class="registration-period mb-4"><span>Periode aktif</span><strong>{{ $period->nama }}</strong></div>
                         <label class="form-label fw-semibold" for="registration-category">Jenis ujian <span aria-hidden="true">*</span></label>
-                        <select class="form-select @error('category_id') is-invalid @enderror" id="registration-category" name="category_id" required>
+                        <select class="form-select @error('kategori_id') is-invalid @enderror" id="registration-category" name="kategori_id" required>
                             <option value="">Pilih jenis ujian</option>
-                            @foreach($categories as $category)<option value="{{ $category->id }}" data-code="{{ $category->code }}" @selected($selectedCategory === (string) $category->id)>{{ $category->name }}</option>@endforeach
+                            @foreach($categories as $category)<option value="{{ $category->id }}" data-code="{{ $category->kode }}" @selected($selectedCategory === (string) $category->id)>{{ $category->nama }}</option>@endforeach
                         </select>
-                        @error('category_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        @error('kategori_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                 </section>
 
@@ -86,25 +86,25 @@
                 <section class="card registration-documents" id="registration-documents" aria-labelledby="registration-documents-title">
                     <div class="card-header"><h2 class="h4 mb-0" id="registration-documents-title">4. Unggah dokumen</h2></div>
                     <div class="card-body p-4 p-lg-5"><div class="vstack">
-                        @forelse($requirements as $item)
+                        @forelse($persyaratan as $item)
                             <div class="document-row">
-                                <div class="d-flex justify-content-between gap-3"><strong>{{ $item->requirement->name }}</strong><span class="document-requirement">{{ $item->is_required ? 'Wajib' : 'Opsional' }}</span></div>
-                                <p class="document-guidance">{{ strtoupper(implode(', ', $item->requirement->accepted_extensions)) }} · Maks. {{ $item->requirement->max_size_kb >= 1024 ? rtrim(rtrim(number_format($item->requirement->max_size_kb / 1024, 1), '0'), '.').' MB' : $item->requirement->max_size_kb.' KB' }}</p>
-                                @if($item->requirement->code === 'biodata')
+                                <div class="d-flex justify-content-between gap-3"><strong>{{ $item->requirement->nama }}</strong><span class="document-requirement">{{ $item->wajib ? 'Wajib' : 'Opsional' }}</span></div>
+                                <p class="document-guidance">{{ strtoupper(implode(', ', $item->requirement->ekstensi_diizinkan)) }} · Maks. {{ $item->requirement->ukuran_maksimal_kb >= 1024 ? rtrim(rtrim(number_format($item->requirement->ukuran_maksimal_kb / 1024, 1), '0'), '.').' MB' : $item->requirement->ukuran_maksimal_kb.' KB' }}</p>
+                                @if($item->requirement->kode === 'biodata')
                                     <p class="document-state mb-0">Dibuat otomatis ketika pengajuan dikirim.</p>
                                 @else
                                     @if($documents->has($item->id))<p class="document-state document-state--success">Berkas tersimpan.</p>@endif
-                                    <form class="document-upload" method="post" enctype="multipart/form-data" action="{{ route('participant.documents.store', $item) }}">@csrf<label class="visually-hidden" for="document-{{ $item->id }}">Pilih {{ $item->requirement->name }}</label><input class="form-control" id="document-{{ $item->id }}" type="file" name="document" accept="{{ collect($item->requirement->accepted_extensions)->map(fn($extension) => '.'.$extension)->implode(',') }}" required><button class="btn btn-outline-primary" type="submit">Unggah</button></form>
+                                    <form class="document-upload" method="post" enctype="multipart/form-data" action="{{ route('participant.documents.store', $item) }}">@csrf<label class="visually-hidden" for="document-{{ $item->id }}">Pilih {{ $item->requirement->nama }}</label><input class="form-control" id="document-{{ $item->id }}" type="file" name="document" accept="{{ collect($item->requirement->ekstensi_diizinkan)->map(fn($extension) => '.'.$extension)->implode(',') }}" required><button class="btn btn-outline-primary" type="submit">Unggah</button></form>
                                 @endif
                             </div>
                         @empty<p class="text-secondary mb-0">Tidak ada dokumen untuk pilihan ini.</p>@endforelse
                     </div></div>
                 </section>
 
-                <form class="registration-submit-panel" method="post" action="{{ route('participant.registrations.submit', $registration) }}" aria-labelledby="registration-review-title" data-final-submission>
+                <form class="registration-submit-panel" method="post" action="{{ route('participant.pendaftaran.submit', $registration) }}" aria-labelledby="registration-review-title" data-final-submission>
                     @csrf
                     <input type="hidden" name="request_token" value="{{ $requestToken }}">
-                    <input type="hidden" name="declaration_version" value="truth-v1">
+                    <input type="hidden" name="versi_pernyataan" value="truth-v1">
                     <div><h2 class="h4 text-primary" id="registration-review-title">5. Kirim pengajuan</h2><div class="form-check"><input class="form-check-input" type="checkbox" id="truth-declaration" name="declaration_accepted" value="1" required><label class="form-check-label" for="truth-declaration">Saya menyatakan seluruh data dan dokumen yang disampaikan benar.</label></div></div>
                     <button class="btn btn-primary" type="submit" data-submit-registration>Kirim pengajuan</button>
                 </form>

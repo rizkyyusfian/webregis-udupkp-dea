@@ -92,7 +92,7 @@ p { text-wrap: pretty; }
     .admin-nav-link.active { box-shadow: inset 3px 0 0 var(--institutional-gold); }
     .admin-nav-icon { display: inline-grid; width: 1.35rem; height: 1.35rem; flex: 0 0 1.35rem; place-items: center; }
     .admin-nav-icon svg, .admin-topbar svg { width: 1.2rem; height: 1.2rem; }
-    .admin-sidebar-collapse { width: calc(100% - 1.5rem); margin: .75rem; border-top: 1px solid rgba(255,255,255,.14); border-radius: 0; }
+    .admin-sidebar-collapse { justify-content: center; width: calc(100% - 1.5rem); margin: .75rem; border-top: 1px solid rgba(255,255,255,.14); border-radius: 0; }
     .admin-sidebar-backdrop { position: fixed; inset: 0; z-index: 1035; border: 0; background: rgba(4,16,33,.56); }
     .admin-shell[data-mobile-sidebar-open] .admin-sidebar { transform: translateX(0); }
     .admin-topbar { grid-row: 1; display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem clamp(1rem, 2.5vw, 2rem); border-bottom: 1px solid var(--border-subtle); background: var(--surface); }
@@ -107,9 +107,9 @@ p { text-wrap: pretty; }
     .admin-page { width: 100%; padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1rem, 2.6vw, 2.5rem) 3rem; }
     .admin-page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border-subtle); }
     .admin-page-heading h1 { margin: 0; }
-    .admin-page-heading p:last-child { margin: .35rem 0 0; color: var(--text-muted); }
+    .admin-page-heading > div > p { margin: .35rem 0 0; color: var(--text-muted); }
     .eyebrow { color: var(--gold-ink); font-size: .75rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
-    .period-chip { display: grid; min-width: 15rem; gap: .1rem; padding: .75rem 1rem; border-left: 3px solid var(--institutional-gold); background: var(--surface); }
+    .period-chip { display: grid; width: fit-content; min-width: 15rem; gap: .1rem; margin-top: .85rem; padding: .75rem 1rem; border-left: 3px solid var(--institutional-gold); background: var(--surface); }
     .period-chip span, .period-chip small { color: var(--text-muted); font-size: .75rem; }
     .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 1rem; margin-bottom: 1rem; }
     .metric-card { display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; min-height: 8rem; align-content: center; padding: 1rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-panel); background: var(--surface); }
@@ -164,16 +164,14 @@ p { text-wrap: pretty; }
     .review-content { display: grid; gap: 1rem; min-width: 0; }
     .review-field-list, .review-document-list { display: grid; gap: .75rem; }
     .review-field { display: grid; gap: .75rem; padding: 1rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
-    .review-field > div span, .review-field > div strong { display: block; }
-    .review-field > div span { color: var(--text-muted); font-size: .78rem; }
-    .review-field form { display: grid; grid-template-columns: minmax(8rem, .65fr) minmax(12rem, 1fr) auto; gap: .5rem; align-items: start; }
+    .review-field dt { color: var(--text-muted); font-size: .78rem; font-weight: 500; }
+    .review-field dd { margin: .2rem 0 0; font-weight: 700; }
     .review-result { display: grid; gap: .15rem; margin: 0; font-size: .85rem; }
     .review-result span { color: var(--text-muted); }
     .review-document { display: grid; gap: .9rem; padding: 1rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
     .review-document-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
     .review-document-heading h3 { margin: 0; font-size: 1rem; }
     .review-document-heading p { margin: .2rem 0 0; color: var(--text-muted); font-size: .8rem; }
-    .review-document > form { display: grid; grid-template-columns: minmax(10rem, .7fr) minmax(12rem, 1fr) auto; gap: .75rem; align-items: end; padding-top: .9rem; border-top: 1px solid var(--border-subtle); }
     .history-timeline { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
     .history-timeline li { position: relative; display: grid; grid-template-columns: 1rem 1fr; gap: .75rem; padding-bottom: 1.25rem; }
     .history-timeline li:not(:last-child)::before { position: absolute; top: .75rem; bottom: 0; left: .32rem; width: 2px; background: var(--border-subtle); content: ''; }
@@ -192,7 +190,7 @@ p { text-wrap: pretty; }
     .card-body > h2:first-child { margin-bottom: 1.25rem; }
 
     @media (min-width: 768px) { .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dashboard-queue { grid-column: 1 / -1; } }
-    @media (min-width: 1200px) { .dashboard-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .dashboard-queue { grid-column: span 2; grid-row: span 2; } .reference-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .review-layout { grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr); } .review-sidebar { position: sticky; top: 1rem; } }
+    @media (min-width: 1200px) { .dashboard-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .dashboard-queue { grid-column: 1 / -1; } .reference-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .review-layout { grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr); } .review-sidebar { position: sticky; top: 1rem; } }
     @media (min-width: 992px) {
         .admin-shell { grid-template-columns: 17rem minmax(0, 1fr); }
         .admin-sidebar { position: sticky; grid-column: 1; grid-row: 1 / 3; width: 17rem; height: 100vh; transform: none; box-shadow: none; }
@@ -223,7 +221,6 @@ p { text-wrap: pretty; }
     .admin-app .admin-page-heading, .admin-app .section-heading, .admin-app .reference-row { align-items: stretch; flex-direction: column; }
     .admin-app .reference-search { width: 100%; }
     .admin-app .reference-actions { flex-wrap: wrap; }
-    .admin-app .review-field form, .admin-app .review-document > form { grid-template-columns: minmax(0, 1fr); }
     .admin-app .account-actions { align-items: flex-start; flex-wrap: wrap; white-space: normal; }
     .admin-app .account-actions .account-edit-form { right: auto; left: 0; }
 }

@@ -13,23 +13,23 @@ final class PrivateDocumentController extends Controller
     public function __invoke(DocumentUpload $documentUpload): BinaryFileResponse
     {
         Gate::authorize('view', $documentUpload);
-        $disk = Storage::disk($documentUpload->disk);
+        $disk = Storage::disk($documentUpload->media_penyimpanan);
 
-        abort_unless($disk->exists($documentUpload->path), 404);
+        abort_unless($disk->exists($documentUpload->jalur), 404);
 
         return response()->download(
-            $disk->path($documentUpload->path),
+            $disk->path($documentUpload->jalur),
             $this->safeDownloadName($documentUpload),
-            ['Content-Type' => $documentUpload->mime_type],
+            ['Content-Type' => $documentUpload->tipe_mime],
         );
     }
 
     private function safeDownloadName(DocumentUpload $document): string
     {
-        $base = Str::ascii(pathinfo($document->original_name, PATHINFO_FILENAME));
+        $base = Str::ascii(pathinfo($document->nama_asli, PATHINFO_FILENAME));
         $base = trim((string) preg_replace('/[^A-Za-z0-9._-]+/', '-', $base), '.-_');
         $base = mb_substr($base !== '' ? $base : 'dokumen', 0, 120);
 
-        return $base.'.'.$document->extension;
+        return $base.'.'.$document->ekstensi;
     }
 }

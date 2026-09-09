@@ -1,0 +1,28 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('persetujuan', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('pengguna_id')->constrained('users')->restrictOnDelete();
+            $table->foreignId('pendaftaran_id')->nullable()->constrained('pendaftaran')->restrictOnDelete();
+            $table->string('jenis', 64);
+            $table->string('versi_teks', 64);
+            $table->dateTime('disetujui_pada');
+            $table->timestamps();
+
+            $table->index(['pengguna_id', 'jenis']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('persetujuan');
+    }
+};

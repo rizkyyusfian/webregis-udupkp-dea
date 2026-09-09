@@ -17,7 +17,7 @@ class ParticipantAccountController extends Controller
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('q'));
-        $participants = User::query()->where('role', UserRole::Participant)
+        $participants = User::query()->where('peran', UserRole::Participant)
             ->with('participantProfile')->when($search, fn ($q) => $q->where(fn ($inner) => $inner->where('nip', 'like', "%{$search}%")->orWhere('name', 'like', "%{$search}%")))
             ->latest()->paginate(25)->withQueryString();
 

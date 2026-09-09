@@ -30,9 +30,9 @@ final class ConsentAndNotificationTest extends TestCase
         ]);
         $response->assertRedirect(route('participant.dashboard'));
         $user = User::where('nip', '199001012020121001')->firstOrFail();
-        $consent = Consent::where('user_id', $user->id)->where('type', 'privacy')->firstOrFail();
-        self::assertSame('1.0', $consent->text_version);
-        self::assertNotNull($consent->accepted_at);
+        $consent = Consent::where('pengguna_id', $user->id)->where('jenis', 'privacy')->firstOrFail();
+        self::assertSame('1.0', $consent->versi_teks);
+        self::assertNotNull($consent->disetujui_pada);
     }
 
     public function test_status_notification_is_internal_status_specific_and_owned(): void
@@ -44,12 +44,12 @@ final class ConsentAndNotificationTest extends TestCase
         app(ApplicationNotificationService::class)->statusChanged($registration, ApplicationStatus::RevisionRequired);
         $notification = InAppNotification::firstOrFail();
 
-        self::assertSame('revision_required', $notification->type);
-        self::assertStringContainsString('item', $notification->message);
+        self::assertSame('revision_required', $notification->jenis);
+        self::assertStringContainsString('catatan Administrator BKDD', $notification->pesan);
         Mail::assertNothingSent();
         $this->actingAs($other)->patch(route('participant.notifications.read', $notification))->assertForbidden();
         $this->actingAs($owner)->patch(route('participant.notifications.read', $notification))->assertRedirect();
-        self::assertNotNull($notification->fresh()->read_at);
+        self::assertNotNull($notification->fresh()->dibaca_pada);
     }
 
     public function test_privacy_page_explains_local_storage_correction_and_no_third_party_sharing(): void

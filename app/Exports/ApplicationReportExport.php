@@ -26,7 +26,7 @@ final class ApplicationReportExport
             $excelRow = $index + 2;
             $values = [
                 $index + 1,
-                $row['code'],
+                $row['kode'],
                 $row['display_name'],
                 $row['nip'],
                 $row['institution'],
@@ -35,7 +35,7 @@ final class ApplicationReportExport
                 $row['category'],
                 $row['level'] ?? '—',
                 $row['status'],
-                $row['submitted_at'] ? Date::PHPToExcel($row['submitted_at']) : null,
+                $row['dikirim_pada'] ? Date::PHPToExcel($row['dikirim_pada']) : null,
                 $row['submission_sequence'],
             ];
 
@@ -74,7 +74,7 @@ final class ApplicationReportExport
         $summarySheet->getStyle('A3:B3')->applyFromArray($this->headerStyle());
         $rowCursor = 5;
 
-        foreach (['Kategori' => $summary['categories'], 'Jenjang UPKP' => $summary['levels'], 'Instansi' => $summary['institutions'], 'Status' => $summary['statuses']] as $title => $items) {
+        foreach (['Kategori' => $summary['categories'], 'Jenjang UPKP' => $summary['levels'], 'Instansi' => $summary['instansi'], 'Status' => $summary['statuses']] as $title => $items) {
             $summarySheet->setCellValue("A{$rowCursor}", $title);
             $summarySheet->setCellValue("B{$rowCursor}", 'Jumlah');
             $summarySheet->getStyle("A{$rowCursor}:B{$rowCursor}")->applyFromArray($this->headerStyle());

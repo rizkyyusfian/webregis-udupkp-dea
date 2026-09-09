@@ -17,8 +17,8 @@ class AdminUserSeeder extends Seeder
         }
         User::updateOrCreate(['username' => (string) env('ADMIN_INITIAL_USERNAME', 'admin_bkdd')], [
             'name' => (string) env('ADMIN_INITIAL_NAME', 'Administrator BKDD'), 'nip' => null,
-            'password' => $password !== '' ? $password : 'Testing!12345', 'role' => UserRole::Admin,
-            'is_active' => true, 'must_change_password' => true, 'password_changed_at' => null,
+            'password' => $password !== '' ? $password : 'Testing!12345', 'peran' => UserRole::Admin,
+            'aktif' => true, 'wajib_ganti_password' => true, 'password_diubah_pada' => null,
         ]);
     }
 }

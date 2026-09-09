@@ -13,9 +13,9 @@ final class EnsureUserRole
     {
         $expectedRole = UserRole::tryFrom($role);
         $user = $request->user();
-        $actualRole = $user?->role;
+        $actualRole = $user?->peran;
 
-        abort_unless($expectedRole && $user?->is_active && $actualRole === $expectedRole, Response::HTTP_FORBIDDEN);
+        abort_unless($expectedRole && $user?->aktif && $actualRole === $expectedRole, Response::HTTP_FORBIDDEN);
 
         return $next($request);
     }

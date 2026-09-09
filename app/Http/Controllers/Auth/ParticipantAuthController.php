@@ -37,11 +37,11 @@ final class ParticipantAuthController extends Controller
             $user = User::query()->create([
                 'nip' => $request->validated('nip'),
                 'password' => Hash::make($request->validated('password')),
-                'role' => UserRole::Participant,
-                'is_active' => true,
-                'password_changed_at' => now(),
+                'peran' => UserRole::Participant,
+                'aktif' => true,
+                'password_diubah_pada' => now(),
             ]);
-            Consent::create(['user_id' => $user->id, 'type' => 'privacy', 'text_version' => '1.0', 'accepted_at' => now()]);
+            Consent::create(['pengguna_id' => $user->id, 'jenis' => 'privacy', 'versi_teks' => '1.0', 'disetujui_pada' => now()]);
 
             return $user;
         });

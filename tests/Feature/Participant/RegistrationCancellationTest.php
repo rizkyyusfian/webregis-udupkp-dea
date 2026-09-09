@@ -24,38 +24,38 @@ final class RegistrationCancellationTest extends TestCase
     public function test_participant_cancels_before_review_and_can_create_new_draft(): void
     {
         $participant = User::factory()->participant()->create();
-        $period = RegistrationPeriod::factory()->create(['is_active' => true]);
-        $category = ExamCategory::factory()->create(['code' => 'ud-i']);
+        $period = RegistrationPeriod::factory()->create(['aktif' => true]);
+        $category = ExamCategory::factory()->create(['kode' => 'ud-i']);
         $registration = Registration::factory()->for($participant, 'participant')->create([
-            'period_id' => $period->id,
-            'category_id' => $category->id,
+            'periode_id' => $period->id,
+            'kategori_id' => $category->id,
             'status' => ApplicationStatus::Submitted,
         ]);
 
-        $this->actingAs($participant)->patch(route('participant.registrations.cancel', $registration))
-            ->assertRedirect(route('participant.registrations.show', $registration));
+        $this->actingAs($participant)->patch(route('participant.pendaftaran.cancel', $registration))
+            ->assertRedirect(route('participant.pendaftaran.show', $registration));
         self::assertSame(ApplicationStatus::Cancelled, $registration->fresh()->status);
-        self::assertNull($registration->fresh()->active_slot);
+        self::assertNull($registration->fresh()->slot_aktif);
         self::assertSame(1, $registration->statusHistories()->count());
 
         Registration::factory()->for($participant, 'participant')->create([
-            'period_id' => $period->id,
-            'category_id' => $category->id,
+            'periode_id' => $period->id,
+            'kategori_id' => $category->id,
         ]);
         self::assertSame(2, Registration::count());
     }
 
-    public function test_participant_cannot_cancel_after_review_starts_or_after_period_closes(): void
+    public function test_participant_cannot_cancel_after_admin_decision_or_after_period_closes(): void
     {
         $participant = User::factory()->participant()->create();
-        $underReview = Registration::factory()->for($participant, 'participant')->create(['status' => ApplicationStatus::UnderReview]);
-        $this->actingAs($participant)->patch(route('participant.registrations.cancel', $underReview))->assertForbidden();
+        $verified = Registration::factory()->for($participant, 'participant')->create(['status' => ApplicationStatus::Verified]);
+        $this->actingAs($participant)->patch(route('participant.pendaftaran.cancel', $verified))->assertForbidden();
 
-        $period = RegistrationPeriod::factory()->create(['opens_at' => now()->subDays(2), 'closes_at' => now()->subDay()]);
+        $period = RegistrationPeriod::factory()->create(['dibuka_pada' => now()->subDays(2), 'ditutup_pada' => now()->subDay()]);
         $submitted = Registration::factory()->for($participant, 'participant')->create([
-            'period_id' => $period->id,
+            'periode_id' => $period->id,
             'status' => ApplicationStatus::Submitted,
         ]);
-        $this->actingAs($participant)->patch(route('participant.registrations.cancel', $submitted))->assertSessionHasErrors('status');
+        $this->actingAs($participant)->patch(route('participant.pendaftaran.cancel', $submitted))->assertSessionHasErrors('status');
     }
 }

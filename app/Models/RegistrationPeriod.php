@@ -10,43 +10,45 @@ use Illuminate\Database\Eloquent\Model;
 
 class RegistrationPeriod extends Model
 {
+    protected $table = 'periode_pendaftaran';
+
     /** @use HasFactory<RegistrationPeriodFactory> */
     use HasFactory;
 
     protected $fillable = [
-        'name',
-        'opens_at',
-        'closes_at',
-        'is_active',
-        'deactivated_at',
-        'deactivated_by',
+        'nama',
+        'dibuka_pada',
+        'ditutup_pada',
+        'aktif',
+        'dinonaktifkan_pada',
+        'dinonaktifkan_oleh',
     ];
 
     protected static function booted(): void
     {
         static::saving(function (self $period): void {
-            $period->active_slot = $period->is_active ? 'registration' : null;
+            $period->slot_aktif = $period->aktif ? 'registration' : null;
         });
     }
 
     protected function casts(): array
     {
         return [
-            'opens_at' => 'datetime',
-            'closes_at' => 'datetime',
-            'is_active' => 'boolean',
-            'deactivated_at' => 'datetime',
+            'dibuka_pada' => 'datetime',
+            'ditutup_pada' => 'datetime',
+            'aktif' => 'boolean',
+            'dinonaktifkan_pada' => 'datetime',
         ];
     }
 
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where('is_active', true);
+        return $query->where('aktif', true);
     }
 
     public function isOpenAt(CarbonInterface $moment): bool
     {
-        return $this->is_active
-            && $moment->betweenIncluded($this->opens_at, $this->closes_at);
+        return $this->aktif
+            && $moment->betweenIncluded($this->dibuka_pada, $this->ditutup_pada);
     }
 }

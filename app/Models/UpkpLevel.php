@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class UpkpLevel extends Model
 {
+    protected $table = 'jenjang_upkp';
+
     /** @use HasFactory<UpkpLevelFactory> */
     use HasFactory;
 
@@ -24,15 +26,15 @@ class UpkpLevel extends Model
         's-3' => 'S-3',
     ];
 
-    protected $fillable = ['code', 'name', 'sort_order', 'is_active', 'deactivated_at', 'deactivated_by'];
+    protected $fillable = ['kode', 'nama', 'urutan', 'aktif', 'dinonaktifkan_pada', 'dinonaktifkan_oleh'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'deactivated_at' => 'datetime'];
+        return ['aktif' => 'boolean', 'dinonaktifkan_pada' => 'datetime'];
     }
 
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where('is_active', true);
+        return $query->where('aktif', true);
     }
 }

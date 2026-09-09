@@ -13,15 +13,15 @@ final class RegistrationProofPdfController extends Controller
 {
     public function __invoke(Registration $registration, SubmissionPdfData $dataService): Response
     {
-        abort_unless($registration->participant_id === request()->user()->id, 403);
+        abort_unless($registration->peserta_id === request()->user()->id, 403);
         abort_unless($registration->status === ApplicationStatus::Verified, 404);
 
         $registration->loadMissing(['period', 'category', 'upkpLevel']);
-        $submission = $registration->submissions()->latest('sequence')->firstOrFail();
+        $submission = $registration->submissions()->latest('urutan')->firstOrFail();
         $data = $dataService->proof($registration, $submission);
 
         return Pdf::loadView('pdf.registration-proof', $data)
             ->setPaper('a4')
-            ->stream('bukti-registrasi-'.$registration->code.'.pdf');
+            ->stream('bukti-registrasi-'.$registration->kode.'.pdf');
     }
 }

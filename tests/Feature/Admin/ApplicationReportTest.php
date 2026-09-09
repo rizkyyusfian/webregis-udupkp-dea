@@ -28,13 +28,13 @@ final class ApplicationReportTest extends TestCase
     public function test_screen_excel_and_pdf_share_the_same_filtered_result(): void
     {
         [$admin, $included, $excluded] = $this->scenario();
-        $filters = ['period_id' => $included->period_id, 'status' => ApplicationStatus::Verified->value];
+        $filters = ['periode_id' => $included->periode_id, 'status' => ApplicationStatus::Verified->value];
 
         $screen = $this->actingAs($admin)->get(route('admin.reports.index', $filters));
         $excel = $this->get(route('admin.reports.excel', $filters));
         $pdf = $this->get(route('admin.reports.pdf', $filters));
 
-        $screen->assertOk()->assertSee($included->code)->assertDontSee($excluded->code)->assertSee('1 pendaftaran');
+        $screen->assertOk()->assertSee($included->kode)->assertDontSee($excluded->kode)->assertSee('1 pendaftaran');
         $excel->assertOk()->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         $pdf->assertOk()->assertHeader('content-type', 'application/pdf');
         self::assertSame('1', $excel->headers->get('X-Report-Row-Count'));
@@ -42,10 +42,23 @@ final class ApplicationReportTest extends TestCase
         self::assertStringStartsWith('%PDF-', $pdf->getContent());
     }
 
+    public function test_pdf_template_is_a_clean_recap_without_filter_summary_labels(): void
+    {
+        $html = view('pdf.application-list', [
+            'rows' => collect(),
+            'summary' => ['total' => 0, 'categories' => [], 'statuses' => []],
+            'generatedAt' => '09-09-2026 10.00 WIT',
+        ])->render();
+
+        self::assertStringContainsString('Laporan Rekap Data Peserta UD-UPKP', $html);
+        self::assertStringNotContainsString('<strong>Kategori:</strong>', $html);
+        self::assertStringNotContainsString('<strong>Status:</strong>', $html);
+    }
+
     public function test_excel_has_combined_name_typed_dates_and_formula_safe_text_without_payment_fields(): void
     {
         [$admin, $registration] = $this->scenario(riskyName: true);
-        $response = $this->actingAs($admin)->get(route('admin.reports.excel', ['period_id' => $registration->period_id]));
+        $response = $this->actingAs($admin)->get(route('admin.reports.excel', ['periode_id' => $registration->periode_id]));
         $path = tempnam(sys_get_temp_dir(), 'report-xlsx-');
         file_put_contents($path, $response->streamedContent());
         $workbook = IOFactory::load($path);
@@ -55,7 +68,7 @@ final class ApplicationReportTest extends TestCase
 
         self::assertNotContains('Biaya', $headers);
         self::assertNotContains('Pembayaran', $headers);
-        self::assertSame($registration->code, $sheet->getCell('B2')->getValue());
+        self::assertSame($registration->kode, $sheet->getCell('B2')->getValue());
         self::assertSame(DataType::TYPE_STRING, $sheet->getCell('B2')->getDataType());
         self::assertStringStartsWith("'=HYPERLINK", $sheet->getCell('C2')->getValue());
         self::assertSame(DataType::TYPE_STRING, $sheet->getCell('D2')->getDataType());
@@ -68,7 +81,7 @@ final class ApplicationReportTest extends TestCase
     public function test_excel_neutralizes_every_formula_prefix(): void
     {
         $rows = collect(['=SUM(1,1)', '+CMD', '-2+3', '@HYPERLINK("x")'])->map(fn (string $name, int $index): array => [
-            'code' => 'REG-'.$index,
+            'kode' => 'REG-'.$index,
             'display_name' => $name,
             'nip' => str_repeat((string) ($index + 1), 18),
             'institution' => 'Instansi',
@@ -77,10 +90,10 @@ final class ApplicationReportTest extends TestCase
             'category' => 'Kategori',
             'level' => null,
             'status' => 'Diajukan',
-            'submitted_at' => now(),
+            'dikirim_pada' => now(),
             'submission_sequence' => 1,
         ]);
-        $summary = ['total' => 4, 'categories' => [], 'levels' => [], 'institutions' => [], 'statuses' => []];
+        $summary = ['total' => 4, 'categories' => [], 'levels' => [], 'instansi' => [], 'statuses' => []];
         $sheet = app(ApplicationReportExport::class)->build($rows, $summary)->getSheetByName('Data Peserta');
 
         foreach (range(2, 5) as $row) {
@@ -104,9 +117,9 @@ final class ApplicationReportTest extends TestCase
     private function scenario(bool $riskyName = false): array
     {
         $admin = User::factory()->admin()->create();
-        $period = RegistrationPeriod::factory()->create(['name' => 'Periode Laporan']);
-        $otherPeriod = RegistrationPeriod::factory()->create(['name' => 'Periode Lain']);
-        $category = ExamCategory::factory()->create(['code' => 'ud-i', 'name' => 'Ujian Dinas Tingkat I']);
+        $period = RegistrationPeriod::factory()->create(['nama' => 'Periode Laporan']);
+        $otherPeriod = RegistrationPeriod::factory()->create(['nama' => 'Periode Lain']);
+        $category = ExamCategory::factory()->create(['kode' => 'ud-i', 'nama' => 'Ujian Dinas Tingkat I']);
         $included = $this->registration($period, $category, ApplicationStatus::Verified, $riskyName ? '=HYPERLINK("https://invalid.test")' : 'Maria Kambu');
         $excluded = $this->registration($otherPeriod, $category, ApplicationStatus::Submitted, 'Yohanis Malak');
 
@@ -116,15 +129,15 @@ final class ApplicationReportTest extends TestCase
     private function registration(RegistrationPeriod $period, ExamCategory $category, ApplicationStatus $status, string $name): Registration
     {
         $participant = User::factory()->participant()->create(['nip' => fake()->unique()->numerify('1#################')]);
-        ParticipantProfile::factory()->for($participant, 'user')->create(['full_name' => $name, 'title' => 'S.E.']);
+        ParticipantProfile::factory()->for($participant, 'user')->create(['nama_lengkap' => $name, 'gelar' => 'S.E.']);
 
         return Registration::factory()->for($participant, 'participant')->create([
-            'period_id' => $period->id,
-            'category_id' => $category->id,
+            'periode_id' => $period->id,
+            'kategori_id' => $category->id,
             'status' => $status,
-            'code' => fake()->unique()->bothify('UD1-2026-####'),
-            'code_sequence' => fake()->unique()->numberBetween(1, 9999),
-            'submitted_at' => '2026-09-01 01:30:00',
+            'kode' => fake()->unique()->bothify('UD1-2026-####'),
+            'urutan_kode' => fake()->unique()->numberBetween(1, 9999),
+            'dikirim_pada' => '2026-09-01 01:30:00',
         ]);
     }
 }

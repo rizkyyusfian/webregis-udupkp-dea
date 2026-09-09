@@ -15,13 +15,13 @@ class RegistrationFactory extends Factory
     public function definition(): array
     {
         return [
-            'participant_id' => User::factory()->participant(),
-            'period_id' => RegistrationPeriod::factory(),
-            'category_id' => ExamCategory::factory(),
-            'upkp_level_id' => null,
+            'peserta_id' => User::factory()->participant(),
+            'periode_id' => RegistrationPeriod::factory(),
+            'kategori_id' => ExamCategory::factory(),
+            'jenjang_upkp_id' => null,
             'status' => ApplicationStatus::Draft,
-            'draft_data' => [],
-            'outside_warning_confirmed' => false,
+            'data_draf' => [],
+            'konfirmasi_peringatan_luar' => false,
         ];
     }
 }

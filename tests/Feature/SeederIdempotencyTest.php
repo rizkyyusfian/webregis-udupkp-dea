@@ -28,11 +28,11 @@ final class SeederIdempotencyTest extends TestCase
         $first = [User::count(), ExamCategory::count(), UpkpLevel::count(), Requirement::count(), Registration::count(), RegistrationSubmission::count(), StatusHistory::count()];
         $this->seed();
         self::assertSame($first, [User::count(), ExamCategory::count(), UpkpLevel::count(), Requirement::count(), Registration::count(), RegistrationSubmission::count(), StatusHistory::count()]);
-        self::assertSame(['SMP/SLTP', 'SMA/SLTA', 'D-I', 'D-II', 'D-III', 'D-IV', 'S-1', 'S-2', 'S-3'], UpkpLevel::orderBy('sort_order')->pluck('name')->all());
+        self::assertSame(['SMP/SLTP', 'SMA/SLTA', 'D-I', 'D-II', 'D-III', 'D-IV', 'S-1', 'S-2', 'S-3'], UpkpLevel::orderBy('urutan')->pluck('nama')->all());
         self::assertTrue(User::whereNotNull('nip')->get()->every(fn (User $user) => str_starts_with((string) $user->name, 'Peserta Fiktif') && str_starts_with($user->nip, '990000')));
         self::assertEqualsCanonicalizing(array_column(ApplicationStatus::cases(), 'value'), Registration::pluck('status')->map(fn ($status) => $status->value)->all());
-        self::assertTrue(User::whereNotNull('username')->firstOrFail()->must_change_password);
-        $institution = Institution::where('name', 'Pemerintah Kabupaten Sorong')->firstOrFail();
+        self::assertTrue(User::whereNotNull('username')->firstOrFail()->wajib_ganti_password);
+        $institution = Institution::where('nama', 'Pemerintah Kabupaten Sorong')->firstOrFail();
         self::assertSame(90, WorkUnit::whereBelongsTo($institution)->count());
         self::assertSame(17, RankGrade::count());
         self::assertSame(9, Echelon::count());

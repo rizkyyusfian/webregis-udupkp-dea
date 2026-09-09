@@ -12,7 +12,7 @@
 </head>
 <body>
     @php
-        $dashboardUrl = auth()->user()?->role === \App\Domain\Accounts\Enums\UserRole::Admin
+        $dashboardUrl = auth()->user()?->peran === \App\Domain\Accounts\Enums\UserRole::Admin
             ? route('admin.dashboard')
             : route('participant.dashboard');
     @endphp
@@ -39,9 +39,7 @@
                     <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#informasi">Informasi</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#persyaratan">Persyaratan</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#unduh-dokumen">Unduhan</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#periode">Periode</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#dasar-hukum">Dasar Hukum</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#kontak">Kontak</a></li>
                     @guest
                         <li class="nav-item ms-lg-2"><a class="btn btn-outline-primary" href="{{ route('participant.login') }}">Masuk</a></li>
                         <li class="nav-item"><a class="btn btn-warning fw-semibold" href="{{ route('participant.register') }}">Daftar</a></li>
@@ -87,7 +85,6 @@
                         <li><a class="footer-link" href="{{ route('home') }}#informasi">Informasi</a></li>
                         <li><a class="footer-link" href="{{ route('home') }}#persyaratan">Persyaratan</a></li>
                         <li><a class="footer-link" href="{{ route('home') }}#unduh-dokumen">Unduhan</a></li>
-                        <li><a class="footer-link" href="{{ route('home') }}#periode">Periode</a></li>
                         <li><a class="footer-link" href="{{ route('home') }}#dasar-hukum">Dasar Hukum</a></li>
                         <li><a class="footer-link" href="{{ route('privacy') }}">Informasi Privasi</a></li>
                     </ul>

@@ -14,7 +14,7 @@ final class AdminAccountService
     {
         DB::transaction(function () use ($participant, $temporaryPassword): void {
             $locked = $this->participant($participant);
-            $locked->update(['password' => Hash::make($temporaryPassword), 'must_change_password' => true, 'password_changed_at' => now()]);
+            $locked->update(['password' => Hash::make($temporaryPassword), 'wajib_ganti_password' => true, 'password_diubah_pada' => now()]);
             $this->invalidateSessions($locked);
         });
     }
@@ -39,7 +39,7 @@ final class AdminAccountService
     {
         DB::transaction(function () use ($participant, $active): void {
             $locked = $this->participant($participant);
-            $locked->update(['is_active' => $active]);
+            $locked->update(['aktif' => $active]);
             if (! $active) {
                 $this->invalidateSessions($locked);
             }
@@ -49,7 +49,7 @@ final class AdminAccountService
     private function participant(User $user): User
     {
         $locked = User::lockForUpdate()->findOrFail($user->id);
-        abort_unless($locked->role === UserRole::Participant, 422);
+        abort_unless($locked->peran === UserRole::Participant, 422);
 
         return $locked;
     }

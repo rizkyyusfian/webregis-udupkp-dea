@@ -27,7 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn (Request $request) => $request->routeIs('admin.*')
             ? route('admin.login')
             : route('participant.login'));
-        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->role === UserRole::Admin
+        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->peran === UserRole::Admin
             ? route('admin.dashboard')
             : route('participant.dashboard'));
     })

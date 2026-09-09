@@ -13,8 +13,8 @@ final class LoginCredentialVerifier
     public function matches(?User $user, UserRole $expectedRole, string $password): bool
     {
         $eligible = $user !== null
-            && $user->is_active
-            && $user->role === $expectedRole;
+            && $user->aktif
+            && $user->peran === $expectedRole;
         $hash = $eligible ? $user->password : self::DUMMY_PASSWORD_HASH;
         $passwordMatches = Hash::check($password, $hash);
 

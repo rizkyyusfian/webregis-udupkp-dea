@@ -64,7 +64,7 @@ final class ExpireIdleSession
 
     private function expire(Request $request, string $message): RedirectResponse
     {
-        $loginRoute = $request->user()?->role === UserRole::Admin
+        $loginRoute = $request->user()?->peran === UserRole::Admin
             ? 'admin.login'
             : 'participant.login';
 

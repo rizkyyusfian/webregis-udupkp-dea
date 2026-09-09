@@ -20,17 +20,16 @@ final class DocumentUploadController extends Controller
         PrivateUploadService $service,
         RequirementResolver $resolver,
         EligibilityFingerprint $fingerprint,
-    ): RedirectResponse
-    {
+    ): RedirectResponse {
         $validated = $request->validate([
             'document' => ['required', 'file'],
         ]);
 
         $registration = Registration::query()
-            ->where('participant_id', $request->user()->id)
-            ->where('period_id', $periodRequirement->period_id)
+            ->where('peserta_id', $request->user()->id)
+            ->where('periode_id', $periodRequirement->periode_id)
             ->where('status', ApplicationStatus::Draft->value)
-            ->whereNotNull('active_slot')
+            ->whereNotNull('slot_aktif')
             ->with(['participant.participantProfile', 'category', 'upkpLevel'])
             ->first();
         $profile = $registration?->participant?->participantProfile;

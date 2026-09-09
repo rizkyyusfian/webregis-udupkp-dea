@@ -36,10 +36,9 @@ Buka `http://127.0.0.1:8000`. Hentikan server Laravel dengan `Ctrl+C` pada termi
 ```bash
 vendor/bin/pint
 php artisan test
-php artisan dusk
 npm run build
 ```
 
-Dusk memakai database terpisah yang dikonfigurasi pada `.env.dusk.local`. Bukti pengujian dan batas demo tersedia di folder `docs/testing`.
+Bukti pengujian dan batas demo tersedia di folder `docs/testing`.
 
 Tidak ada instruksi deployment, pencadangan, biaya pendaftaran, atau pelaksanaan ujian karena seluruhnya berada di luar ruang lingkup demo saat ini.

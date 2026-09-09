@@ -30,7 +30,7 @@ final class ProfileTest extends TestCase
         $this->participant = User::factory()->participant()->create([
             'nip' => '199001012020121001',
         ]);
-        $this->institution = Institution::where('name', 'Pemerintah Kabupaten Sorong')->firstOrFail();
+        $this->institution = Institution::where('nama', 'Pemerintah Kabupaten Sorong')->firstOrFail();
         $this->workUnit = WorkUnit::whereBelongsTo($this->institution)->firstOrFail();
     }
 
@@ -38,15 +38,15 @@ final class ProfileTest extends TestCase
     {
         $response = $this->actingAs($this->participant)->get(route('participant.profile.edit'));
 
-        $response->assertRedirect(route('participant.registrations.create').'#data-peserta');
+        $response->assertRedirect(route('participant.pendaftaran.create').'#data-peserta');
     }
 
     public function test_participant_can_save_separate_name_and_title_and_snapshot_uses_account_nip(): void
     {
         $this->actingAs($this->participant)
             ->put(route('participant.profile.update'), $this->validPayload([
-                'full_name' => ' Rina Kambu ',
-                'title' => ' S.E. ',
+                'nama_lengkap' => ' Rina Kambu ',
+                'gelar' => ' S.E. ',
                 'nip' => '111111111111111111',
             ]))
             ->assertRedirect(route('participant.profile.edit'))
@@ -54,16 +54,16 @@ final class ProfileTest extends TestCase
 
         $profile = ParticipantProfile::firstOrFail();
 
-        self::assertSame('Rina Kambu', $profile->full_name);
-        self::assertSame('S.E.', $profile->title);
+        self::assertSame('Rina Kambu', $profile->nama_lengkap);
+        self::assertSame('S.E.', $profile->gelar);
         self::assertSame('Rina Kambu, S.E.', $profile->display_name);
         self::assertSame([
             'nip',
             ...ParticipantProfile::SNAPSHOT_FIELDS,
         ], array_keys($profile->snapshot()));
         self::assertSame('199001012020121001', $profile->snapshot()['nip']);
-        self::assertSame('1990-01-01', $profile->snapshot()['birth_date']);
-        self::assertSame('2022-01-01', $profile->snapshot()['position_tmt']);
+        self::assertSame('1990-01-01', $profile->snapshot()['tanggal_lahir']);
+        self::assertSame('2022-01-01', $profile->snapshot()['tmt_jabatan']);
         self::assertArrayNotHasKey('password', $profile->snapshot());
         self::assertSame('199001012020121001', $this->participant->fresh()->nip);
     }
@@ -75,8 +75,8 @@ final class ProfileTest extends TestCase
 
         $this->actingAs($this->participant)
             ->put(route('participant.profile.update'), $this->validPayload([
-                'full_name' => $fullName,
-                'title' => $title,
+                'nama_lengkap' => $fullName,
+                'gelar' => $title,
             ]))
             ->assertSessionHasNoErrors();
 
@@ -87,19 +87,19 @@ final class ProfileTest extends TestCase
     public function test_snapshot_resolves_reference_and_manual_labels_in_stable_order(): void
     {
         $profile = ParticipantProfile::factory()->for($this->participant, 'user')->create([
-            'institution_id' => $this->institution->id,
-            'work_unit_id' => $this->workUnit->id,
+            'instansi_id' => $this->institution->id,
+            'unit_kerja_id' => $this->workUnit->id,
         ]);
 
         $snapshot = $profile->snapshot();
-        $originalWorkUnitName = $this->workUnit->name;
+        $originalWorkUnitName = $this->workUnit->nama;
 
         self::assertSame(['nip', ...ParticipantProfile::SNAPSHOT_FIELDS], array_keys($snapshot));
         self::assertSame('Pemerintah Kabupaten Sorong', $snapshot['institution_name']);
         self::assertSame($originalWorkUnitName, $snapshot['work_unit_name']);
 
-        $this->institution->update(['name' => 'Nama Instansi Baru']);
-        $this->workUnit->update(['name' => 'Nama Unit Baru']);
+        $this->institution->update(['nama' => 'Nama Instansi Baru']);
+        $this->workUnit->update(['nama' => 'Nama Unit Baru']);
 
         self::assertSame('Pemerintah Kabupaten Sorong', $snapshot['institution_name']);
         self::assertSame($originalWorkUnitName, $snapshot['work_unit_name']);
@@ -109,32 +109,32 @@ final class ProfileTest extends TestCase
         self::assertSame('Badan Kepegawaian Daerah', $outside->snapshot()['work_unit_name']);
     }
 
-    public function test_whatsapp_is_required_and_errors_are_accessibly_connected_while_input_is_preserved(): void
+    public function test_nomor_whatsapp_wajib_and_errors_are_accessibly_connected_while_input_is_preserved(): void
     {
         $response = $this->actingAs($this->participant)
-            ->from(route('participant.registrations.create'))
+            ->from(route('participant.pendaftaran.create'))
             ->put(route('participant.profile.update'), $this->validPayload([
-                'full_name' => 'Nama Yang Dipertahankan',
-                'whatsapp' => '',
+                'nama_lengkap' => 'Nama Yang Dipertahankan',
+                'nomor_whatsapp' => '',
             ]));
 
-        $response->assertRedirect(route('participant.registrations.create'))
-            ->assertSessionHasErrors('whatsapp');
+        $response->assertRedirect(route('participant.pendaftaran.create'))
+            ->assertSessionHasErrors('nomor_whatsapp');
 
         $this->followingRedirects()
             ->actingAs($this->participant)
-            ->from(route('participant.registrations.create'))
+            ->from(route('participant.pendaftaran.create'))
             ->put(route('participant.profile.update'), $this->validPayload([
-                'full_name' => 'Nama Yang Dipertahankan',
-                'whatsapp' => '',
+                'nama_lengkap' => 'Nama Yang Dipertahankan',
+                'nomor_whatsapp' => '',
             ]))
             ->assertOk()
             ->assertSee('value="Nama Yang Dipertahankan"', false)
-            ->assertSee('aria-describedby="whatsapp-help whatsapp-error"', false)
-            ->assertSee('id="whatsapp-error"', false);
+            ->assertSee('aria-describedby="nomor_whatsapp-help nomor_whatsapp-error"', false)
+            ->assertSee('id="nomor_whatsapp-error"', false);
     }
 
-    public function test_whatsapp_is_normalized_to_digits_only_e164_style(): void
+    public function test_nomor_whatsapp_is_normalized_to_digits_only_e164_style(): void
     {
         foreach ([
             '+62 812-3456-7890' => '6281234567890',
@@ -143,30 +143,30 @@ final class ProfileTest extends TestCase
             '+123456789012345' => '123456789012345',
         ] as $input => $normalized) {
             $this->actingAs($this->participant)
-                ->put(route('participant.profile.update'), $this->validPayload(['whatsapp' => $input]))
+                ->put(route('participant.profile.update'), $this->validPayload(['nomor_whatsapp' => $input]))
                 ->assertSessionHasNoErrors();
 
-            self::assertSame($normalized, $this->participant->participantProfile()->firstOrFail()->whatsapp);
+            self::assertSame($normalized, $this->participant->participantProfile()->firstOrFail()->nomor_whatsapp);
         }
     }
 
-    public function test_whatsapp_rejects_invalid_short_long_leading_zero_and_non_digit_values(): void
+    public function test_nomor_whatsapp_rejects_invalid_short_long_leading_zero_and_non_digit_values(): void
     {
         foreach (['1234567', '1234567890123456', '0012345678', '62ABC12345'] as $invalid) {
             $this->actingAs($this->participant)
-                ->put(route('participant.profile.update'), $this->validPayload(['whatsapp' => $invalid]))
-                ->assertSessionHasErrors('whatsapp');
+                ->put(route('participant.profile.update'), $this->validPayload(['nomor_whatsapp' => $invalid]))
+                ->assertSessionHasErrors('nomor_whatsapp');
         }
     }
 
     public function test_radio_group_errors_are_connected_to_each_choice(): void
     {
         $payload = $this->validPayload();
-        unset($payload['holds_position'], $payload['origin_type'], $payload['is_newly_transferred']);
+        unset($payload['menduduki_jabatan'], $payload['jenis_asal'], $payload['pegawai_baru_mutasi']);
 
         $this->followingRedirects()
             ->actingAs($this->participant)
-            ->from(route('participant.registrations.create'))
+            ->from(route('participant.pendaftaran.create'))
             ->put(route('participant.profile.update'), $payload)
             ->assertOk()
             ->assertSee('aria-describedby="holds-position-error"', false)
@@ -178,21 +178,21 @@ final class ProfileTest extends TestCase
             ->assertSee('aria-invalid="true"', false);
     }
 
-    public function test_position_tmt_and_echelon_are_required_only_when_participant_holds_position(): void
+    public function test_tmt_jabatan_and_echelon_are_required_only_when_participant_menduduki_jabatan(): void
     {
         $this->actingAs($this->participant)
             ->put(route('participant.profile.update'), $this->validPayload([
-                'holds_position' => '1',
-                'position_tmt' => '',
-                'echelon' => '',
+                'menduduki_jabatan' => '1',
+                'tmt_jabatan' => '',
+                'eselon' => '',
             ]))
-            ->assertSessionHasErrors(['position_tmt', 'echelon_id']);
+            ->assertSessionHasErrors(['tmt_jabatan', 'eselon_id']);
 
         $this->actingAs($this->participant)
             ->put(route('participant.profile.update'), $this->validPayload([
-                'holds_position' => '0',
-                'position_tmt' => '',
-                'echelon' => '',
+                'menduduki_jabatan' => '0',
+                'tmt_jabatan' => '',
+                'eselon' => '',
             ]))
             ->assertSessionHasNoErrors();
     }
@@ -205,35 +205,35 @@ final class ProfileTest extends TestCase
 
         $this->actingAs($this->participant)
             ->put(route('participant.profile.update'), $this->validPayload([
-                'institution_id' => $inactiveInstitution->id,
-                'work_unit_id' => $otherUnit->id,
+                'instansi_id' => $inactiveInstitution->id,
+                'unit_kerja_id' => $otherUnit->id,
             ]))
-            ->assertSessionHasErrors(['institution_id', 'work_unit_id']);
+            ->assertSessionHasErrors(['instansi_id', 'unit_kerja_id']);
     }
 
     public function test_outside_origin_uses_manual_institution_and_work_unit_and_clears_references(): void
     {
         $this->actingAs($this->participant)
             ->put(route('participant.profile.update'), $this->validPayload([
-                'origin_type' => 'outside',
-                'outside_institution_name' => 'Pemerintah Kabupaten Fakfak',
-                'outside_work_unit_name' => 'Badan Kepegawaian Daerah',
+                'jenis_asal' => 'outside',
+                'nama_instansi_luar' => 'Pemerintah Kabupaten Fakfak',
+                'nama_unit_kerja_luar' => 'Badan Kepegawaian Daerah',
             ]))
             ->assertSessionHasNoErrors();
 
         $profile = ParticipantProfile::firstOrFail();
-        self::assertNull($profile->institution_id);
-        self::assertNull($profile->work_unit_id);
-        self::assertSame('Pemerintah Kabupaten Fakfak', $profile->outside_institution_name);
-        self::assertSame('Badan Kepegawaian Daerah', $profile->outside_work_unit_name);
+        self::assertNull($profile->instansi_id);
+        self::assertNull($profile->unit_kerja_id);
+        self::assertSame('Pemerintah Kabupaten Fakfak', $profile->nama_instansi_luar);
+        self::assertSame('Badan Kepegawaian Daerah', $profile->nama_unit_kerja_luar);
 
         $this->actingAs($this->participant)
             ->put(route('participant.profile.update'), $this->validPayload([
-                'origin_type' => 'outside',
-                'outside_institution_name' => '',
-                'outside_work_unit_name' => '',
+                'jenis_asal' => 'outside',
+                'nama_instansi_luar' => '',
+                'nama_unit_kerja_luar' => '',
             ]))
-            ->assertSessionHasErrors(['outside_institution_name', 'outside_work_unit_name']);
+            ->assertSessionHasErrors(['nama_instansi_luar', 'nama_unit_kerja_luar']);
     }
 
     public function test_admin_cannot_access_participant_profile_routes(): void
@@ -254,11 +254,11 @@ final class ProfileTest extends TestCase
             ->assertSee('dashboard-readiness', false)
             ->assertSee('dashboard-history', false)
             ->assertSee('Profil belum lengkap')
-            ->assertSee(route('participant.registrations.create'));
+            ->assertSee(route('participant.pendaftaran.create'));
 
         ParticipantProfile::factory()->for($this->participant, 'user')->create([
-            'institution_id' => $this->institution->id,
-            'work_unit_id' => $this->workUnit->id,
+            'instansi_id' => $this->institution->id,
+            'unit_kerja_id' => $this->workUnit->id,
         ]);
 
         $this->actingAs($this->participant->fresh())
@@ -270,64 +270,64 @@ final class ProfileTest extends TestCase
     public function test_sorong_profile_completeness_requires_active_matching_references(): void
     {
         $profile = ParticipantProfile::factory()->for($this->participant, 'user')->create([
-            'institution_id' => $this->institution->id,
-            'work_unit_id' => $this->workUnit->id,
+            'instansi_id' => $this->institution->id,
+            'unit_kerja_id' => $this->workUnit->id,
         ]);
         self::assertTrue($profile->isComplete());
 
-        $this->institution->update(['is_active' => false]);
+        $this->institution->update(['aktif' => false]);
         self::assertFalse($profile->isComplete());
 
-        $this->institution->update(['is_active' => true]);
-        $this->workUnit->update(['is_active' => false]);
+        $this->institution->update(['aktif' => true]);
+        $this->workUnit->update(['aktif' => false]);
         self::assertFalse($profile->isComplete());
 
         $otherInstitution = Institution::factory()->create();
         $this->workUnit->update([
-            'is_active' => true,
-            'institution_id' => $otherInstitution->id,
+            'aktif' => true,
+            'instansi_id' => $otherInstitution->id,
         ]);
         self::assertFalse($profile->isComplete());
     }
 
-    public function test_participant_profile_does_not_allow_user_id_mass_assignment(): void
+    public function test_participant_profile_does_not_allow_pengguna_id_mass_assignment(): void
     {
-        self::assertNotContains('user_id', (new ParticipantProfile)->getFillable());
+        self::assertNotContains('pengguna_id', (new ParticipantProfile)->getFillable());
 
         $profile = ParticipantProfile::factory()->for($this->participant, 'user')->create([
-            'institution_id' => $this->institution->id,
-            'work_unit_id' => $this->workUnit->id,
+            'instansi_id' => $this->institution->id,
+            'unit_kerja_id' => $this->workUnit->id,
         ]);
 
-        self::assertSame($this->participant->id, $profile->user_id);
+        self::assertSame($this->participant->id, $profile->pengguna_id);
     }
 
     /** @param array<string, mixed> $overrides */
     private function validPayload(array $overrides = []): array
     {
         return array_replace([
-            'full_name' => 'Rina Kambu',
-            'title' => 'S.E.',
-            'birth_place' => 'Sorong',
-            'birth_date' => '1990-01-01',
-            'last_education' => 'Sarjana (S-1)',
-            'rank' => 'Penata Muda',
-            'grade' => 'III/a',
-            'rank_decree_number' => 'SK-123/2020',
-            'rank_decree_date' => '2020-12-01',
-            'rank_tmt' => '2021-01-01',
-            'rank_decree_signatory' => 'Bupati Sorong',
-            'position' => 'Analis Kepegawaian',
-            'holds_position' => '1',
-            'position_tmt' => '2022-01-01',
-            'echelon' => 'IV.a',
-            'origin_type' => 'sorong',
-            'institution_id' => $this->institution->id,
-            'work_unit_id' => $this->workUnit->id,
-            'outside_institution_name' => '',
-            'outside_work_unit_name' => '',
-            'whatsapp' => '081234567890',
-            'is_newly_transferred' => '0',
+            'nama_lengkap' => 'Rina Kambu',
+            'gelar' => 'S.E.',
+            'tempat_lahir' => 'Sorong',
+            'tanggal_lahir' => '1990-01-01',
+            'pendidikan_terakhir' => 'Sarjana (S-1)',
+            'pangkat' => 'Penata Muda',
+            'golongan' => 'III/a',
+            'nomor_sk_pangkat' => 'SK-123/2020',
+            'tanggal_sk_pangkat' => '2020-12-01',
+            'tmt_pangkat' => '2021-01-01',
+            'penandatangan_sk_pangkat' => 'Bupati Sorong',
+            'jabatan' => 'Analis Kepegawaian',
+            'menduduki_jabatan' => '1',
+            'tmt_jabatan' => '2022-01-01',
+            'eselon' => 'IV.a',
+            'jenis_asal' => 'sorong',
+            'instansi_id' => $this->institution->id,
+            'unit_kerja_id' => $this->workUnit->id,
+            'nama_instansi_luar' => '',
+            'nama_unit_kerja_luar' => '',
+            'nomor_whatsapp' => '081234567890',
+            'pegawai_baru_mutasi' => '0',
         ], $overrides);
     }
 }

@@ -20,7 +20,7 @@
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#participantNavigation" aria-controls="participantNavigation" aria-expanded="false" aria-label="Buka navigasi peserta"><span class="navbar-toggler-icon"></span></button>
                 <div class="collapse navbar-collapse" id="participantNavigation">
                     <ul class="navbar-nav ms-auto gap-lg-3">
-                        @foreach (['participant.dashboard' => ['Dasbor', 'participant.dashboard'], 'participant.registrations.create' => ['Registrasi', 'participant.registrations.*,participant.revisions.*,participant.profile.*']] as $route => [$label, $pattern])
+                        @foreach (['participant.dashboard' => ['Dasbor', 'participant.dashboard'], 'participant.pendaftaran.create' => ['Registrasi', 'participant.pendaftaran.*,participant.revisions.*,participant.profile.*']] as $route => [$label, $pattern])
                             @php $active = request()->routeIs(...explode(',', $pattern)); @endphp
                             <li class="nav-item"><a @class(['nav-link', 'active' => $active]) @if($active) aria-current="page" @endif href="{{ route($route) }}">{{ $label }}</a></li>
                         @endforeach

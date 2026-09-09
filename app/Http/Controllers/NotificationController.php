@@ -10,8 +10,8 @@ class NotificationController extends Controller
 {
     public function read(Request $request, InAppNotification $notification): RedirectResponse
     {
-        abort_unless($notification->user_id === $request->user()->id, 403);
-        $notification->update(['read_at' => $notification->read_at ?? now()]);
+        abort_unless($notification->pengguna_id === $request->user()->id, 403);
+        $notification->update(['dibaca_pada' => $notification->dibaca_pada ?? now()]);
 
         return back();
     }

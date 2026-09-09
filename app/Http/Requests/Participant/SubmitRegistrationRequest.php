@@ -8,14 +8,14 @@ final class SubmitRegistrationRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->id === $this->route('registration')?->participant_id;
+        return $this->user()?->id === $this->route('registration')?->peserta_id;
     }
 
     public function rules(): array
     {
         return [
             'declaration_accepted' => ['accepted'],
-            'declaration_version' => ['required', 'string', 'in:truth-v1'],
+            'versi_pernyataan' => ['required', 'string', 'in:truth-v1'],
             'request_token' => ['required', 'string', 'min:16', 'max:128'],
         ];
     }

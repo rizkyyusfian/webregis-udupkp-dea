@@ -2,13 +2,14 @@
 
 namespace Tests\Feature\Participant;
 
-use App\Domain\Documents\Services\PrivateUploadService;
 use App\Domain\Applications\Services\EligibilityFingerprint;
+use App\Domain\Documents\Services\PrivateUploadService;
 use App\Http\Middleware\ExpireIdleSession;
 use App\Models\DocumentUpload;
+use App\Models\ExamCategory;
+use App\Models\ParticipantProfile;
 use App\Models\PeriodRequirement;
 use App\Models\Registration;
-use App\Models\ExamCategory;
 use App\Models\Requirement;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -39,13 +40,13 @@ final class PrivateUploadTest extends TestCase
             UploadedFile::fake()->create('SK Pangkat.pdf', 100, 'application/pdf'),
         );
 
-        Storage::disk('private')->assertExists($document->path);
-        self::assertStringNotContainsString($owner->nip, $document->path);
-        self::assertStringNotContainsString('Peserta', $document->path);
-        self::assertMatchesRegularExpression('/^documents\/[0-9a-f-]{36}\.pdf$/', $document->path);
-        self::assertSame('application/pdf', $document->mime_type);
-        self::assertSame(1, $document->version);
-        self::assertTrue($document->is_latest);
+        Storage::disk('private')->assertExists($document->jalur);
+        self::assertStringNotContainsString($owner->nip, $document->jalur);
+        self::assertStringNotContainsString('Peserta', $document->jalur);
+        self::assertMatchesRegularExpression('/^documents\/[0-9a-f-]{36}\.pdf$/', $document->jalur);
+        self::assertSame('application/pdf', $document->tipe_mime);
+        self::assertSame(1, $document->versi);
+        self::assertTrue($document->terbaru);
     }
 
     public function test_server_detected_mime_and_configured_size_are_enforced(): void
@@ -90,11 +91,11 @@ final class PrivateUploadTest extends TestCase
         $old = $service->store($owner, $applicability, UploadedFile::fake()->create('lama.pdf', 10, 'application/pdf'));
         $new = $service->store($owner, $applicability, UploadedFile::fake()->create('baru.pdf', 10, 'application/pdf'));
 
-        self::assertSame(2, $new->version);
-        self::assertFalse($old->fresh()->is_latest);
-        self::assertTrue($new->is_latest);
-        Storage::disk('private')->assertExists($old->path);
-        Storage::disk('private')->assertExists($new->path);
+        self::assertSame(2, $new->versi);
+        self::assertFalse($old->fresh()->terbaru);
+        self::assertTrue($new->terbaru);
+        Storage::disk('private')->assertExists($old->jalur);
+        Storage::disk('private')->assertExists($new->jalur);
     }
 
     public function test_failed_persistence_cleans_temporary_and_final_files(): void
@@ -136,15 +137,15 @@ final class PrivateUploadTest extends TestCase
         $participant = User::factory()->participant()->create();
         $admin = User::factory()->admin()->create();
         $applicability = $this->applicability();
-        $profile = \App\Models\ParticipantProfile::factory()->for($participant, 'user')->create();
+        $profile = ParticipantProfile::factory()->for($participant, 'user')->create();
         $registration = Registration::factory()->for($participant, 'participant')->create([
-            'period_id' => $applicability->period_id,
-            'category_id' => ExamCategory::factory()->create(['code' => 'ud-i'])->id,
-            'eligibility_result' => ['eligible' => true],
-            'eligibility_checked_at' => now(),
+            'periode_id' => $applicability->periode_id,
+            'kategori_id' => ExamCategory::factory()->create(['kode' => 'ud-i'])->id,
+            'hasil_kelayakan' => ['eligible' => true],
+            'kelayakan_diperiksa_pada' => now(),
         ]);
         $registration->update([
-            'eligibility_fingerprint' => app(EligibilityFingerprint::class)->for($profile, $registration),
+            'sidik_kelayakan' => app(EligibilityFingerprint::class)->for($profile, $registration),
         ]);
 
         $this->actingAs($participant)
@@ -155,8 +156,8 @@ final class PrivateUploadTest extends TestCase
             ->assertSessionHas('status');
 
         $document = DocumentUpload::firstOrFail();
-        self::assertSame($participant->id, $document->owner_id);
-        Storage::disk('private')->assertExists($document->path);
+        self::assertSame($participant->id, $document->pemilik_id);
+        Storage::disk('private')->assertExists($document->jalur);
 
         $this->actingAs($admin)
             ->post(route('participant.documents.store', $applicability), [
@@ -184,9 +185,9 @@ final class PrivateUploadTest extends TestCase
     private function applicability(int $maxSizeKb = 2048): PeriodRequirement
     {
         $requirement = Requirement::factory()->create([
-            'accepted_extensions' => ['pdf'],
-            'accepted_mime_types' => ['application/pdf'],
-            'max_size_kb' => $maxSizeKb,
+            'ekstensi_diizinkan' => ['pdf'],
+            'tipe_mime_diizinkan' => ['application/pdf'],
+            'ukuran_maksimal_kb' => $maxSizeKb,
         ]);
 
         return PeriodRequirement::factory()->for($requirement)->create();

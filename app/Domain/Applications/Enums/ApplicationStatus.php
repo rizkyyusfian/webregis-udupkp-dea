@@ -6,7 +6,6 @@ enum ApplicationStatus: string
 {
     case Draft = 'draft';
     case Submitted = 'submitted';
-    case UnderReview = 'under_review';
     case RevisionRequired = 'revision_required';
     case Resubmitted = 'resubmitted';
     case Verified = 'verified';
@@ -18,7 +17,6 @@ enum ApplicationStatus: string
         return match ($this) {
             self::Draft => 'Draf',
             self::Submitted => 'Diajukan',
-            self::UnderReview => 'Sedang Diverifikasi',
             self::RevisionRequired => 'Perlu Perbaikan',
             self::Resubmitted => 'Diajukan Kembali',
             self::Verified => 'Terverifikasi',

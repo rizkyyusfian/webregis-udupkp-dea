@@ -10,6 +10,6 @@ final class DocumentUploadPolicy
 {
     public function view(User $user, DocumentUpload $document): bool
     {
-        return $user->role === UserRole::Admin || $user->id === $document->owner_id;
+        return $user->peran === UserRole::Admin || $user->id === $document->pemilik_id;
     }
 }

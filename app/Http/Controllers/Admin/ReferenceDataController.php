@@ -19,22 +19,22 @@ class ReferenceDataController extends Controller
 {
     public function index(ReferenceUsageCounter $usageCounter): View
     {
-        $opds = WorkUnit::query()->whereBelongsTo($this->sorongInstitution())->orderBy('name')->get();
-        $rankGrades = RankGrade::query()->orderBy('sort_order')->get();
-        $echelons = Echelon::query()->orderBy('sort_order')->get();
-        $educationLevels = EducationLevel::query()->orderBy('sort_order')->get();
+        $opds = WorkUnit::query()->whereBelongsTo($this->sorongInstitution())->orderBy('nama')->get();
+        $rankGrades = RankGrade::query()->orderBy('urutan')->get();
+        $eselon = Echelon::query()->orderBy('urutan')->get();
+        $educationLevels = EducationLevel::query()->orderBy('urutan')->get();
 
-        collect([$opds, $rankGrades, $echelons, $educationLevels])
+        collect([$opds, $rankGrades, $eselon, $educationLevels])
             ->each(fn ($references) => $usageCounter->attachCounts($references));
 
-        return view('admin.references.index', compact('opds', 'rankGrades', 'echelons', 'educationLevels'));
+        return view('admin.references.index', compact('opds', 'rankGrades', 'eselon', 'educationLevels'));
     }
 
     public function storeOpd(StoreReferenceDataRequest $request): RedirectResponse
     {
         $institution = $this->sorongInstitution();
         $validated = $request->validateWithBag($request->getErrorBag(), [
-            'name' => ['required', 'string', 'max:255', Rule::unique('work_units')->where('institution_id', $institution->id)],
+            'nama' => ['required', 'string', 'max:255', Rule::unique('unit_kerja')->where('instansi_id', $institution->id)],
         ]);
         $institution->workUnits()->create($validated);
 
@@ -45,7 +45,7 @@ class ReferenceDataController extends Controller
     {
         $this->ensureSorongOpd($workUnit);
         $validated = $request->validateWithBag($request->getErrorBag(), [
-            'name' => ['required', 'string', 'max:255', Rule::unique('work_units')->where('institution_id', $workUnit->institution_id)->ignore($workUnit)],
+            'nama' => ['required', 'string', 'max:255', Rule::unique('unit_kerja')->where('instansi_id', $workUnit->instansi_id)->ignore($workUnit)],
         ]);
         $workUnit->update($validated);
 
@@ -141,54 +141,54 @@ class ReferenceDataController extends Controller
     private function rankGradeData(StoreReferenceDataRequest $request, ?RankGrade $rankGrade = null): array
     {
         return $request->validateWithBag($request->getErrorBag(), [
-            'code' => ['required', 'string', 'max:30', Rule::unique('rank_grades')->ignore($rankGrade)],
-            'name' => ['required', 'string', 'max:255', Rule::unique('rank_grades')->ignore($rankGrade)],
-            'grade' => ['required', 'string', 'max:30', Rule::unique('rank_grades')->ignore($rankGrade)],
-            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'kode' => ['required', 'string', 'max:30', Rule::unique('pangkat_golongan')->ignore($rankGrade)],
+            'nama' => ['required', 'string', 'max:255', Rule::unique('pangkat_golongan')->ignore($rankGrade)],
+            'golongan' => ['required', 'string', 'max:30', Rule::unique('pangkat_golongan')->ignore($rankGrade)],
+            'urutan' => ['nullable', 'integer', 'min:0', 'max:999'],
         ]);
     }
 
     private function echelonData(StoreReferenceDataRequest $request, ?Echelon $echelon = null): array
     {
         return $request->validateWithBag($request->getErrorBag(), [
-            'code' => ['required', 'string', 'max:30', Rule::unique('echelons')->ignore($echelon)],
-            'minimum_grade' => ['required', 'string', 'max:30'],
-            'maximum_grade' => ['required', 'string', 'max:30'],
-            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'kode' => ['required', 'string', 'max:30', Rule::unique('eselon')->ignore($echelon)],
+            'golongan_minimum' => ['required', 'string', 'max:30'],
+            'golongan_maksimum' => ['required', 'string', 'max:30'],
+            'urutan' => ['nullable', 'integer', 'min:0', 'max:999'],
         ]);
     }
 
     private function educationData(StoreReferenceDataRequest $request, ?EducationLevel $educationLevel = null): array
     {
         return $request->validateWithBag($request->getErrorBag(), [
-            'code' => ['required', 'string', 'max:30', Rule::unique('education_levels')->ignore($educationLevel)],
-            'name' => ['required', 'string', 'max:255', Rule::unique('education_levels')->ignore($educationLevel)],
-            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'kode' => ['required', 'string', 'max:30', Rule::unique('jenjang_pendidikan')->ignore($educationLevel)],
+            'nama' => ['required', 'string', 'max:255', Rule::unique('jenjang_pendidikan')->ignore($educationLevel)],
+            'urutan' => ['nullable', 'integer', 'min:0', 'max:999'],
         ]);
     }
 
     private function activate(Model $model, string $label): RedirectResponse
     {
-        $model->update(['is_active' => true, 'deactivated_at' => null, 'deactivated_by' => null]);
+        $model->update(['aktif' => true, 'dinonaktifkan_pada' => null, 'dinonaktifkan_oleh' => null]);
 
         return redirect()->route('admin.references.index')->with('status', $label.' diaktifkan.');
     }
 
     private function deactivate(Model $model, string $label): RedirectResponse
     {
-        $model->update(['is_active' => false, 'deactivated_at' => now(), 'deactivated_by' => request()->user()->id]);
+        $model->update(['aktif' => false, 'dinonaktifkan_pada' => now(), 'dinonaktifkan_oleh' => request()->user()->id]);
 
         return redirect()->route('admin.references.index')->with('status', $label.' dinonaktifkan tanpa menghapus riwayat.');
     }
 
     private function sorongInstitution(): Institution
     {
-        return Institution::query()->where('name', 'Pemerintah Kabupaten Sorong')->firstOrFail();
+        return Institution::query()->where('nama', 'Pemerintah Kabupaten Sorong')->firstOrFail();
     }
 
     private function ensureSorongOpd(WorkUnit $workUnit): void
     {
-        abort_unless($workUnit->institution_id === $this->sorongInstitution()->id, 404);
+        abort_unless($workUnit->instansi_id === $this->sorongInstitution()->id, 404);
     }
 
     private function stored(string $label): RedirectResponse

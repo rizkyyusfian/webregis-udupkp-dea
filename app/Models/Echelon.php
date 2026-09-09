@@ -7,15 +7,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class Echelon extends Model
 {
-    protected $fillable = ['code', 'minimum_grade', 'maximum_grade', 'sort_order', 'is_active', 'deactivated_at', 'deactivated_by'];
+    protected $table = 'eselon';
+
+    protected $fillable = ['kode', 'golongan_minimum', 'golongan_maksimum', 'urutan', 'aktif', 'dinonaktifkan_pada', 'dinonaktifkan_oleh'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'deactivated_at' => 'datetime'];
+        return ['aktif' => 'boolean', 'dinonaktifkan_pada' => 'datetime'];
     }
 
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where('is_active', true);
+        return $query->where('aktif', true);
     }
 }

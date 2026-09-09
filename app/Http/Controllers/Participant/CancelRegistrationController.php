@@ -24,6 +24,6 @@ final class CancelRegistrationController extends Controller
 
         $machine->transition($registration, ApplicationStatus::Cancelled, $request->user());
 
-        return redirect()->route('participant.registrations.show', $registration)->with('status', 'Pengajuan telah dibatalkan. Riwayat tetap disimpan.');
+        return redirect()->route('participant.pendaftaran.show', $registration)->with('status', 'Pengajuan telah dibatalkan. Riwayat tetap disimpan.');
     }
 }

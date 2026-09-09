@@ -4,9 +4,9 @@
 
 @section('content')
     @php
-        $registrationUrl = match (auth()->user()?->role) {
+        $registrationUrl = match (auth()->user()?->peran) {
             \App\Domain\Accounts\Enums\UserRole::Admin => route('admin.dashboard'),
-            \App\Domain\Accounts\Enums\UserRole::Participant => route('participant.registrations.create'),
+            \App\Domain\Accounts\Enums\UserRole::Participant => route('participant.pendaftaran.create'),
             default => route('participant.register'),
         };
         $upkpRanks = [
@@ -19,17 +19,17 @@
             ['S-3', 'Penata Muda Tk. I (III/b) ke bawah'],
         ];
         $documents = [
-            ['Surat Edaran Pembukaan Ujian Dinas & UPKP 2026', 'https://hgulnmajlyyqjwpyogeu.supabase.co/storage/v1/object/public/files-uploads/files/se2026.pdf'],
-            ['Format Biodata Calon Peserta (UD & UPKP)', 'https://hgulnmajlyyqjwpyogeu.supabase.co/storage/v1/object/public/files-uploads/files/biodata.pdf'],
-            ['Lampiran Syarat Pendaftaran Lengkap', 'https://hgulnmajlyyqjwpyogeu.supabase.co/storage/v1/object/public/files-uploads/files/syarat.pdf'],
+            ['Persyaratan UD dan UPKP 2026', asset('documents/ud-upkp-2026/syarat-ud-upkp-2026.pdf')],
+            ['Surat Penerimaan Data Calon Peserta UD dan UPKP Tahun 2026', asset('documents/ud-upkp-2026/surat-penerimaan-calon-peserta-ud-upkp-2026.pdf')],
+            ['Surat Pemberitahuan Batas Akhir Pendaftaran UD dan UPKP Tahun 2026', asset('documents/ud-upkp-2026/surat-batas-pendaftaran-ud-upkp-2026.pdf')],
         ];
         $laws = [
-            ['Undang-Undang Nomor 20 Tahun 2023', 'Aparatur Sipil Negara.'],
-            ['PP Nomor 11 Tahun 2017 jo. PP Nomor 17 Tahun 2020', 'Manajemen Pegawai Negeri Sipil sebagaimana telah diubah dengan PP Nomor 17 Tahun 2020.'],
-            ['Peraturan Kepala BKN Nomor 33 Tahun 2011', 'Kenaikan Pangkat bagi PNS yang memperoleh STTB atau ijazah.'],
-            ['Surat Edaran Kepala BKN Nomor 10 Tahun 2024', 'Pedoman Pelaksanaan Ujian Dinas dan UPKP dengan Metode CAT BKN.'],
-            ['Peraturan BKN Nomor 04 Tahun 2025', 'Periodisasi Kenaikan Pangkat PNS.'],
-            ['SE Bupati Sorong Nomor 800.1.4.1/3502 Tahun 2025', 'Ketentuan Pelaksanaan UPKP di Lingkungan Pemerintah Kabupaten Sorong Tahun 2025.'],
+            ['Undang-Undang Nomor 20 Tahun 2023', 'Aparatur Sipil Negara.', 'https://peraturan.bpk.go.id/Details/269470/uu-no-20-tahun-2023.pdf'],
+            ['PP Nomor 11 Tahun 2017 jo. PP Nomor 17 Tahun 2020', 'Manajemen Pegawai Negeri Sipil sebagaimana telah diubah dengan PP Nomor 17 Tahun 2020.', 'https://peraturan.bpk.go.id/Details/134462/pp-no-17-tahun-2020.pdf'],
+            ['Peraturan Kepala BKN Nomor 33 Tahun 2011', 'Kenaikan Pangkat bagi PNS yang memperoleh STTB atau ijazah.', 'https://peraturan.bpk.go.id/Details/142083/perka-bkn-no-33-tahun-2011'],
+            ['Surat Edaran Kepala BKN Nomor 10 Tahun 2024', 'Pedoman Pelaksanaan Ujian Dinas dan UPKP dengan Metode CAT BKN.', 'https://www.bkn.go.id/regulasi/surat-edaran-kepala-badan-kepegawaian-negara-nomor-10-tahun-2024/'],
+            ['Peraturan BKN Nomor 04 Tahun 2025', 'Periodisasi Kenaikan Pangkat PNS.', 'https://peraturan.bpk.go.id/Details/330957/peraturan-bkn-no-4-tahun-2025'],
+            ['SE Bupati Sorong Nomor 800.1.4.1/3502 Tahun 2025', 'Ketentuan Pelaksanaan UPKP di Lingkungan Pemerintah Kabupaten Sorong Tahun 2025.', 'https://hgulnmajlyyqjwpyogeu.supabase.co/storage/v1/object/public/files-uploads/files/se-bupati-upkp-2025.pdf'],
         ];
     @endphp
 
@@ -39,9 +39,7 @@
                 <p class="public-hero__context mb-3">Layanan resmi BKDD Kabupaten Sorong</p>
                 <h1 class="display-4 fw-bold lh-sm mb-4" id="hero-title">Registrasi Ujian Dinas &amp; Ujian Penyesuaian Kenaikan Pangkat</h1>
                 <p class="lead hero-supporting mb-4">Daftarkan diri, lengkapi dokumen, dan pantau pemeriksaan administrasi UD-UPKP 2026 dalam satu layanan.</p>
-                @if($period)
-                    <p class="public-hero__period mb-4"><x-icon name="calendar" aria-hidden="true" /> <span>Periode: {{ $period->opens_at->timezone('Asia/Jayapura')->translatedFormat('d F Y') }}–{{ $period->closes_at->timezone('Asia/Jayapura')->translatedFormat('d F Y') }}</span></p>
-                @endif
+                <p class="public-hero__period mb-4"><x-icon name="calendar" aria-hidden="true" /> <span>Periode: 5 Mei–18 Agustus 2026</span></p>
                 <div class="d-flex flex-wrap gap-3 mb-5">
                     <a class="btn btn-warning btn-lg fw-semibold px-4" href="{{ $registrationUrl }}">Registrasi</a>
                     <a class="btn btn-outline-light btn-lg fw-semibold px-4" href="#informasi">Informasi</a>
@@ -58,7 +56,6 @@
     <section class="public-information py-5 py-lg-6" id="informasi" aria-labelledby="informasi-title">
         <div class="container">
             <header class="section-intro text-center mx-auto mb-5">
-                <p class="section-label">Panduan pendaftaran</p>
                 <h2 class="display-6 fw-bold text-primary" id="informasi-title">Informasi UD &amp; UPKP 2026</h2>
                 <p class="fs-5 text-secondary mb-0">Pahami jenis ujian dan siapkan berkas digital sebelum memulai registrasi online.</p>
             </header>
@@ -81,10 +78,10 @@
                     </div>
                 </article>
 
-                <article class="public-info-block" id="persyaratan" aria-labelledby="ud-requirements-title">
+                <article class="public-info-block" id="persyaratan" aria-labelledby="ud-persyaratan-title">
                     <header class="public-info-block__header">
                         <x-icon name="users" aria-hidden="true" />
-                        <div><p>Ujian Dinas</p><h3 class="h4 mb-0" id="ud-requirements-title">Persyaratan &amp; Kelengkapan Berkas - Ujian Dinas (UD)</h3></div>
+                        <div><p>Ujian Dinas</p><h3 class="h4 mb-0" id="ud-persyaratan-title">Persyaratan &amp; Kelengkapan Berkas - Ujian Dinas (UD)</h3></div>
                     </header>
                     <div class="public-info-block__body requirement-layout">
                         <section>
@@ -109,10 +106,10 @@
                     </div>
                 </article>
 
-                <article class="public-info-block" aria-labelledby="upkp-requirements-title">
+                <article class="public-info-block" aria-labelledby="upkp-persyaratan-title">
                     <header class="public-info-block__header">
                         <x-icon name="report" aria-hidden="true" />
-                        <div><p>UPKP</p><h3 class="h4 mb-0" id="upkp-requirements-title">Persyaratan &amp; Kelengkapan Berkas - UPKP</h3></div>
+                        <div><p>UPKP</p><h3 class="h4 mb-0" id="upkp-persyaratan-title">Persyaratan &amp; Kelengkapan Berkas - UPKP</h3></div>
                     </header>
                     <div class="public-info-block__body">
                         <section>
@@ -165,39 +162,18 @@
         </div>
     </section>
 
-    <section class="registration-period-section py-5" id="periode" aria-labelledby="periode-title">
-        <div class="container py-lg-4">
-            <div class="period-layout">
-                <div><p class="section-label">Jadwal layanan</p><h2 class="h1 fw-bold text-primary mb-2" id="periode-title">Periode registrasi</h2><p class="text-secondary mb-0">Status diperbarui berdasarkan periode aktif yang ditetapkan administrator.</p></div>
-                <div class="period-status" role="status">
-                    @if($period)
-                        <span class="period-status__label">{{ $period->isOpenAt(now()) ? 'Pendaftaran dibuka' : (now()->lt($period->opens_at) ? 'Pendaftaran belum dibuka' : 'Pendaftaran ditutup') }}</span>
-                        <strong>{{ $period->name }}</strong>
-                        <p>{{ $period->opens_at->timezone('Asia/Jayapura')->translatedFormat('d F Y') }} sampai {{ $period->closes_at->timezone('Asia/Jayapura')->translatedFormat('d F Y') }}.</p>
-                        @if($period->isOpenAt(now()))<a class="btn btn-primary" href="{{ $registrationUrl }}">Mulai registrasi</a>@endif
-                    @else
-                        <span class="period-status__label">Belum diumumkan</span>
-                        <strong>Belum ada periode yang diumumkan</strong>
-                        <p class="mb-0">Jadwal registrasi akan ditampilkan setelah ditetapkan BKDD Kabupaten Sorong.</p>
-                    @endif
-                </div>
-            </div>
-        </div>
-    </section>
-
     <section class="legal-section py-5 py-lg-6" id="dasar-hukum" aria-labelledby="legal-title">
         <div class="container">
             <header class="section-intro text-center mx-auto mb-5">
-                <p class="section-label">Landasan pelaksanaan</p>
                 <h2 class="display-6 fw-bold text-primary" id="legal-title">Dasar Hukum</h2>
-                <p class="fs-5 text-secondary mb-0">Dokumen PDF akan ditambahkan setelah berkas resmi disediakan.</p>
+                <p class="fs-5 text-secondary mb-0">Peraturan dan surat edaran yang menjadi acuan pelaksanaan UD-UPKP.</p>
             </header>
             <div class="public-table-wrap">
                 <table class="table public-table legal-table align-middle mb-0">
                     <thead><tr><th scope="col">Peraturan / Hukum</th><th scope="col">Tentang</th><th class="text-end" scope="col">Dokumen</th></tr></thead>
                     <tbody>
-                        @foreach($laws as [$title, $description])
-                            <tr><th scope="row">{{ $title }}</th><td>{{ $description }}</td><td class="text-end"><span class="legal-pending">Dokumen menyusul</span></td></tr>
+                        @foreach($laws as [$title, $description, $url])
+                            <tr><th scope="row">{{ $title }}</th><td>{{ $description }}</td><td class="text-end"><a class="btn btn-outline-primary btn-sm" href="{{ $url }}" target="_blank" rel="noopener noreferrer">Buka Dokumen</a></td></tr>
                         @endforeach
                     </tbody>
                 </table>

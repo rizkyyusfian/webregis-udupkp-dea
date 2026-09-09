@@ -2,9 +2,9 @@
 @section('title', 'Dasbor Peserta | Registrasi UD-UPKP')
 @section('content')
     @php
-        $current = $activePeriod ? $registrations->first(fn ($item) => $item->period_id === $activePeriod->id && $item->active_slot !== null) : null;
+        $current = $activePeriod ? $pendaftaran->first(fn ($item) => $item->periode_id === $activePeriod->id && $item->slot_aktif !== null) : null;
         $complete = $profile?->isComplete();
-        $action = $current ? route('participant.registrations.show', $current) : route('participant.registrations.create').'#data-peserta';
+        $action = $current ? route('participant.pendaftaran.show', $current) : route('participant.pendaftaran.create').'#data-peserta';
         $actionLabel = $current ? 'Lihat pengajuan' : 'Lengkapi profil';
         $heading = 'Lengkapi profil sebelum mendaftar';
         $description = 'Siapkan data pribadi, pangkat, jabatan, dan asal instansi sesuai dokumen kepegawaian Anda.';
@@ -12,21 +12,21 @@
             $heading = $current->status->label();
             $description = 'Pantau pengajuan Anda dan ikuti informasi pemeriksaan administrasi.';
             if ($current->status->value === 'draft') {
-                $action = route('participant.registrations.create'); $actionLabel = 'Lanjutkan registrasi';
+                $action = route('participant.pendaftaran.create'); $actionLabel = 'Lanjutkan registrasi';
                 $heading = 'Registrasi belum dikirim';
                 $description = 'Lengkapi dokumen, periksa kembali data, lalu kirim pengajuan.';
             } elseif ($current->status->value === 'revision_required') {
                 $action = route('participant.revisions.edit', $current); $actionLabel = 'Perbaiki pengajuan';
                 $description = 'Administrator meminta perbaikan. Periksa catatan dan ubah hanya bagian yang ditandai.';
             } elseif ($current->status->value === 'verified') {
-                $action = route('participant.registrations.proof', $current); $actionLabel = 'Unduh bukti registrasi';
+                $action = route('participant.pendaftaran.proof', $current); $actionLabel = 'Unduh bukti registrasi';
                 $description = 'Pemeriksaan administrasi selesai. Bukti registrasi Anda sudah tersedia.';
             }
         } elseif ($complete) {
             $open = $activePeriod?->isOpenAt(now());
             $heading = $open ? 'Profil lengkap. Siap memulai registrasi.' : 'Profil lengkap. Menunggu periode registrasi.';
             $description = $open ? 'Pilih kategori ujian, siapkan dokumen persyaratan, dan periksa data sebelum mengirim.' : 'Registrasi belum dibuka. Anda tetap dapat memperbarui profil dan melihat riwayat pengajuan.';
-            $action = route('participant.registrations.create');
+            $action = route('participant.pendaftaran.create');
             $actionLabel = $open ? 'Mulai registrasi' : 'Perbarui profil';
         }
     @endphp
@@ -38,7 +38,7 @@
     <section class="pb-5"><div class="container">
         <article class="dashboard-primary-action mb-4" aria-labelledby="next-action-title"><div class="row g-0 align-items-stretch">
             <div class="col-lg-8 p-4 p-lg-5">
-                @if($current)<p class="dashboard-meta mb-2">{{ $current->code ?: 'Registrasi' }} · {{ $current->period->name }}</p>@endif
+                @if($current)<p class="dashboard-meta mb-2">{{ $current->kode ?: 'Registrasi' }} · {{ $current->period->nama }}</p>@endif
                 <h2 class="h3 mb-3" id="next-action-title">{{ $heading }}</h2>
                 <p class="dashboard-description mb-4">{{ $description }}</p>
                 <a class="btn btn-warning fw-semibold" href="{{ $action }}">{{ $actionLabel }}</a>
@@ -70,10 +70,10 @@
         <section class="card dashboard-history mt-4" aria-labelledby="applications-title"><div class="card-body p-4">
                 <h2 class="h5 text-primary mb-3" id="applications-title">Riwayat pengajuan</h2>
                 <ul class="participant-history">
-                    @forelse($registrations as $registration)
+                    @forelse($pendaftaran as $registration)
                         <li><div class="d-flex justify-content-between gap-3 align-items-start">
-                            <div><strong>{{ $registration->code ?: 'Registrasi belum dikirim' }}</strong><p class="text-secondary my-1">{{ $registration->category->name }} · {{ $registration->period->name }}</p><x-participant.status :status="$registration->status" /></div>
-                            <a class="btn btn-sm btn-outline-primary" aria-label="Lihat {{ $registration->code ?: 'registrasi '.$registration->category->name }}" href="{{ route('participant.registrations.show', $registration) }}">Lihat</a>
+                            <div><strong>{{ $registration->kode ?: 'Registrasi belum dikirim' }}</strong><p class="text-secondary my-1">{{ $registration->category->nama }} · {{ $registration->period->nama }}</p><x-participant.status :status="$registration->status" /></div>
+                            <a class="btn btn-sm btn-outline-primary" aria-label="Lihat {{ $registration->kode ?: 'registrasi '.$registration->category->nama }}" href="{{ route('participant.pendaftaran.show', $registration) }}">Lihat</a>
                         </div></li>
                     @empty<li><p class="text-secondary mb-0">Belum ada pengajuan. Setelah profil lengkap dan periode dibuka, Anda dapat memulai registrasi di sini.</p></li>@endforelse
                 </ul>

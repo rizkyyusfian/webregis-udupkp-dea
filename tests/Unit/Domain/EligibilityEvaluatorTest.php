@@ -106,25 +106,25 @@ final class EligibilityEvaluatorTest extends TestCase
         ?bool $degreeMatchesPosition = null,
     ) {
         $user = User::factory()->participant()->create();
-        $education = EducationLevel::query()->where('code', $educationCode)->firstOrFail();
-        $rank = RankGrade::query()->where('grade', $grade)->firstOrFail();
-        $institution = Institution::query()->where('name', 'Pemerintah Kabupaten Sorong')->firstOrFail();
-        $workUnit = WorkUnit::query()->where('institution_id', $institution->id)->firstOrFail();
-        $echelon = $echelonCode ? Echelon::query()->where('code', $echelonCode)->firstOrFail() : null;
+        $education = EducationLevel::query()->where('kode', $educationCode)->firstOrFail();
+        $rank = RankGrade::query()->where('golongan', $grade)->firstOrFail();
+        $institution = Institution::query()->where('nama', 'Pemerintah Kabupaten Sorong')->firstOrFail();
+        $workUnit = WorkUnit::query()->where('instansi_id', $institution->id)->firstOrFail();
+        $echelon = $echelonCode ? Echelon::query()->where('kode', $echelonCode)->firstOrFail() : null;
         $profile = ParticipantProfile::factory()->for($user, 'user')->create([
-            'education_level_id' => $education->id,
-            'last_education' => $education->name,
-            'rank_grade_id' => $rank->id,
-            'rank' => $rank->name,
-            'grade' => $rank->grade,
-            'rank_tmt' => $rankTmt,
-            'holds_position' => $holdsPosition,
-            'echelon_id' => $echelon?->id,
-            'echelon' => $echelon?->code,
-            'institution_id' => $institution->id,
-            'work_unit_id' => $workUnit->id,
+            'jenjang_pendidikan_id' => $education->id,
+            'pendidikan_terakhir' => $education->nama,
+            'pangkat_golongan_id' => $rank->id,
+            'pangkat' => $rank->nama,
+            'golongan' => $rank->golongan,
+            'tmt_pangkat' => $rankTmt,
+            'menduduki_jabatan' => $holdsPosition,
+            'eselon_id' => $echelon?->id,
+            'eselon' => $echelon?->kode,
+            'instansi_id' => $institution->id,
+            'unit_kerja_id' => $workUnit->id,
         ]);
-        $category = ExamCategory::query()->where('code', $categoryCode)->firstOrFail();
+        $category = ExamCategory::query()->where('kode', $categoryCode)->firstOrFail();
 
         return app(EligibilityEvaluator::class)->evaluate(
             $profile,

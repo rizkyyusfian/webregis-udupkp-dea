@@ -25,35 +25,46 @@ final class ReferenceConfigurationTest extends TestCase
         parent::setUp();
         $this->withoutMiddleware(ExpireIdleSession::class);
         $this->seed(ReferenceDataSeeder::class);
-        $this->admin = User::factory()->admin()->create(['must_change_password' => false]);
+        $this->admin = User::factory()->admin()->create(['wajib_ganti_password' => false]);
     }
 
     public function test_periods_use_full_wit_calendar_days(): void
     {
-        RegistrationPeriod::all()->each->update(['is_active' => false]);
+        RegistrationPeriod::all()->each->update(['aktif' => false]);
 
         $this->actingAs($this->admin)->post(route('admin.periods.store'), [
-            'name' => 'Periode Oktober',
-            'opens_at' => '2026-10-01',
-            'closes_at' => '2026-10-31',
-            'is_active' => '1',
+            'nama' => 'Periode Oktober',
+            'dibuka_pada' => '2026-10-01',
+            'ditutup_pada' => '2026-10-31',
+            'aktif' => '1',
         ])->assertSessionHasNoErrors();
 
-        $period = RegistrationPeriod::where('name', 'Periode Oktober')->firstOrFail();
-        self::assertSame('2026-10-01 00:00:00', $period->opens_at->timezone('Asia/Jayapura')->format('Y-m-d H:i:s'));
-        self::assertSame('2026-10-31 23:59:59', $period->closes_at->timezone('Asia/Jayapura')->format('Y-m-d H:i:s'));
+        $period = RegistrationPeriod::where('nama', 'Periode Oktober')->firstOrFail();
+        self::assertSame('2026-10-01 00:00:00', $period->dibuka_pada->timezone('Asia/Jayapura')->format('Y-m-d H:i:s'));
+        self::assertSame('2026-10-31 23:59:59', $period->ditutup_pada->timezone('Asia/Jayapura')->format('Y-m-d H:i:s'));
+    }
+
+    public function test_period_list_uses_a_table_and_edit_dialogs(): void
+    {
+        $this->actingAs($this->admin)->get(route('admin.periods.index'))
+            ->assertOk()
+            ->assertSee('<table', false)
+            ->assertSee('Daftar periode')
+            ->assertSee('Penggunaan')
+            ->assertSee('Edit periode')
+            ->assertDontSee('type="datetime-local"', false);
     }
 
     public function test_only_one_period_can_be_active_and_invalid_range_is_rejected(): void
     {
         $this->actingAs($this->admin)->post(route('admin.periods.store'), [
-            'name' => 'Periode Kedua', 'opens_at' => '2026-10-01', 'closes_at' => '2026-10-31', 'is_active' => '1',
-        ])->assertSessionHasErrors('is_active', null, 'period-create');
+            'nama' => 'Periode Kedua', 'dibuka_pada' => '2026-10-01', 'ditutup_pada' => '2026-10-31', 'aktif' => '1',
+        ])->assertSessionHasErrors('aktif', null, 'period-create');
 
-        RegistrationPeriod::all()->each->update(['is_active' => false]);
+        RegistrationPeriod::all()->each->update(['aktif' => false]);
         $this->actingAs($this->admin)->post(route('admin.periods.store'), [
-            'name' => 'Periode Salah', 'opens_at' => '2026-10-31', 'closes_at' => '2026-10-01', 'is_active' => '0',
-        ])->assertSessionHasErrors('closes_at', null, 'period-create');
+            'nama' => 'Periode Salah', 'dibuka_pada' => '2026-10-31', 'ditutup_pada' => '2026-10-01', 'aktif' => '0',
+        ])->assertSessionHasErrors('ditutup_pada', null, 'period-create');
     }
 
     public function test_official_reference_page_contains_only_four_editable_master_types(): void
@@ -70,24 +81,24 @@ final class ReferenceConfigurationTest extends TestCase
 
     public function test_admin_can_create_and_deactivate_each_editable_reference_type(): void
     {
-        $institution = Institution::where('name', 'Pemerintah Kabupaten Sorong')->firstOrFail();
-        $this->actingAs($this->admin)->post(route('admin.references.opds.store'), ['name' => 'UNIT PELAKSANA BARU'])->assertSessionHasNoErrors();
-        $this->post(route('admin.references.rank-grades.store'), ['code' => 'x-a', 'name' => 'Pangkat Uji', 'grade' => 'X/a'])->assertSessionHasNoErrors();
-        $this->post(route('admin.references.echelons.store'), ['code' => 'VI.a', 'minimum_grade' => 'I/a', 'maximum_grade' => 'I/b'])->assertSessionHasNoErrors();
-        $this->post(route('admin.references.education.store'), ['code' => 'd-v', 'name' => 'Diploma V (D-V)'])->assertSessionHasNoErrors();
+        $institution = Institution::where('nama', 'Pemerintah Kabupaten Sorong')->firstOrFail();
+        $this->actingAs($this->admin)->post(route('admin.references.opds.store'), ['nama' => 'UNIT PELAKSANA BARU'])->assertSessionHasNoErrors();
+        $this->post(route('admin.references.rank-grades.store'), ['kode' => 'x-a', 'nama' => 'Pangkat Uji', 'golongan' => 'X/a'])->assertSessionHasNoErrors();
+        $this->post(route('admin.references.eselon.store'), ['kode' => 'VI.a', 'golongan_minimum' => 'I/a', 'golongan_maksimum' => 'I/b'])->assertSessionHasNoErrors();
+        $this->post(route('admin.references.education.store'), ['kode' => 'd-v', 'nama' => 'Diploma V (D-V)'])->assertSessionHasNoErrors();
 
-        $opd = WorkUnit::whereBelongsTo($institution)->where('name', 'UNIT PELAKSANA BARU')->firstOrFail();
-        $rank = RankGrade::where('code', 'x-a')->firstOrFail();
-        $echelon = Echelon::where('code', 'VI.a')->firstOrFail();
-        $education = EducationLevel::where('code', 'd-v')->firstOrFail();
+        $opd = WorkUnit::whereBelongsTo($institution)->where('nama', 'UNIT PELAKSANA BARU')->firstOrFail();
+        $rank = RankGrade::where('kode', 'x-a')->firstOrFail();
+        $echelon = Echelon::where('kode', 'VI.a')->firstOrFail();
+        $education = EducationLevel::where('kode', 'd-v')->firstOrFail();
         $this->patch(route('admin.references.opds.deactivate', $opd))->assertRedirect();
         $this->patch(route('admin.references.rank-grades.deactivate', $rank))->assertRedirect();
-        $this->patch(route('admin.references.echelons.deactivate', $echelon))->assertRedirect();
+        $this->patch(route('admin.references.eselon.deactivate', $echelon))->assertRedirect();
         $this->patch(route('admin.references.education.deactivate', $education))->assertRedirect();
 
         foreach ([$opd, $rank, $echelon, $education] as $item) {
-            self::assertFalse($item->fresh()->is_active);
-            self::assertSame($this->admin->id, $item->fresh()->deactivated_by);
+            self::assertFalse($item->fresh()->aktif);
+            self::assertSame($this->admin->id, $item->fresh()->dinonaktifkan_oleh);
         }
     }
 
@@ -95,7 +106,7 @@ final class ReferenceConfigurationTest extends TestCase
     {
         $participant = User::factory()->participant()->create();
         $this->actingAs($participant)->get(route('admin.references.index'))->assertForbidden();
-        $this->post(route('admin.references.opds.store'), ['name' => 'Tidak boleh dibuat'])->assertForbidden();
-        $this->assertDatabaseMissing('work_units', ['name' => 'Tidak boleh dibuat']);
+        $this->post(route('admin.references.opds.store'), ['nama' => 'Tidak boleh dibuat'])->assertForbidden();
+        $this->assertDatabaseMissing('unit_kerja', ['nama' => 'Tidak boleh dibuat']);
     }
 }

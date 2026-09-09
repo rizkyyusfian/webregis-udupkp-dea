@@ -19,7 +19,7 @@ final class RequirementResolverTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_outside_upkp_s1_receives_all_matching_requirements_in_order(): void
+    public function test_outside_upkp_s1_receives_all_matching_persyaratan_in_order(): void
     {
         [$period, $upkp, $s1] = $this->baseReferences();
         $expected = ['rank_decree', 'photo', 'biodata', 'diploma', 'transcript', 'study_recommendation', 'pddikti', 'paper', 'anjab', 'abk', 'rpjmd'];
@@ -37,16 +37,16 @@ final class RequirementResolverTest extends TestCase
             $this->registration($period, $upkp, $s1, outside: true),
         );
 
-        self::assertSame($expected, $resolved->pluck('requirement.code')->all());
-        self::assertNotContains('distance_learning_permit', $resolved->pluck('requirement.code')->all());
-        self::assertNotContains('mou', $resolved->pluck('requirement.code')->all());
+        self::assertSame($expected, $resolved->pluck('requirement.kode')->all());
+        self::assertNotContains('distance_learning_permit', $resolved->pluck('requirement.kode')->all());
+        self::assertNotContains('mou', $resolved->pluck('requirement.kode')->all());
     }
 
-    public function test_ud_categories_and_conditional_requirements_resolve_independently(): void
+    public function test_ud_categories_and_conditional_persyaratan_resolve_independently(): void
     {
         $period = RegistrationPeriod::factory()->create();
-        $udOne = ExamCategory::factory()->create(['code' => 'ud-i', 'name' => ExamCategory::DEFINITIONS['ud-i']]);
-        $udTwo = ExamCategory::factory()->create(['code' => 'ud-ii', 'name' => ExamCategory::DEFINITIONS['ud-ii']]);
+        $udOne = ExamCategory::factory()->create(['kode' => 'ud-i', 'nama' => ExamCategory::DEFINITIONS['ud-i']]);
+        $udTwo = ExamCategory::factory()->create(['kode' => 'ud-ii', 'nama' => ExamCategory::DEFINITIONS['ud-ii']]);
 
         $this->apply($period, 'rank_decree', 1);
         $this->apply($period, 'appointment_decree', 2, RequirementCondition::HoldsPosition);
@@ -60,19 +60,19 @@ final class RequirementResolverTest extends TestCase
             $this->registration($period, $udTwo, holdsPosition: true, newlyTransferred: true),
         );
 
-        self::assertSame(['rank_decree'], $udOneResult->pluck('requirement.code')->all());
-        self::assertSame(['rank_decree', 'appointment_decree', 'transfer_decree', 'paper'], $udTwoResult->pluck('requirement.code')->all());
+        self::assertSame(['rank_decree'], $udOneResult->pluck('requirement.kode')->all());
+        self::assertSame(['rank_decree', 'appointment_decree', 'transfer_decree', 'paper'], $udTwoResult->pluck('requirement.kode')->all());
     }
 
     public function test_inactive_definitions_and_applicabilities_are_excluded(): void
     {
         $period = RegistrationPeriod::factory()->create();
-        $category = ExamCategory::factory()->create(['code' => 'ud-i']);
+        $category = ExamCategory::factory()->create(['kode' => 'ud-i']);
         $active = $this->apply($period, 'active_document', 1);
         $inactiveDefinition = $this->apply($period, 'inactive_definition', 2);
-        $inactiveDefinition->requirement->update(['is_active' => false]);
+        $inactiveDefinition->requirement->update(['aktif' => false]);
         $inactiveApplicability = $this->apply($period, 'inactive_applicability', 3);
-        $inactiveApplicability->update(['is_active' => false]);
+        $inactiveApplicability->update(['aktif' => false]);
 
         $resolved = app(RequirementResolver::class)->forApplication($this->registration($period, $category));
 
@@ -82,19 +82,19 @@ final class RequirementResolverTest extends TestCase
     public function test_more_specific_rule_wins_without_duplicate_code(): void
     {
         $period = RegistrationPeriod::factory()->create();
-        $category = ExamCategory::factory()->create(['code' => 'ud-i']);
-        $requirement = Requirement::factory()->create(['code' => 'photo']);
+        $category = ExamCategory::factory()->create(['kode' => 'ud-i']);
+        $requirement = Requirement::factory()->create(['kode' => 'photo']);
         PeriodRequirement::factory()->create([
-            'period_id' => $period->id,
-            'requirement_id' => $requirement->id,
-            'category_id' => null,
-            'sort_order' => 50,
+            'periode_id' => $period->id,
+            'persyaratan_id' => $requirement->id,
+            'kategori_id' => null,
+            'urutan' => 50,
         ]);
         $specific = PeriodRequirement::factory()->create([
-            'period_id' => $period->id,
-            'requirement_id' => $requirement->id,
-            'category_id' => $category->id,
-            'sort_order' => 5,
+            'periode_id' => $period->id,
+            'persyaratan_id' => $requirement->id,
+            'kategori_id' => $category->id,
+            'urutan' => 5,
         ]);
 
         $resolved = app(RequirementResolver::class)->forApplication($this->registration($period, $category));
@@ -108,8 +108,8 @@ final class RequirementResolverTest extends TestCase
     {
         return [
             RegistrationPeriod::factory()->create(),
-            ExamCategory::factory()->create(['code' => 'upkp', 'name' => ExamCategory::DEFINITIONS['upkp']]),
-            UpkpLevel::factory()->create(['code' => 's1', 'name' => 'S-1']),
+            ExamCategory::factory()->create(['kode' => 'upkp', 'nama' => ExamCategory::DEFINITIONS['upkp']]),
+            UpkpLevel::factory()->create(['kode' => 's1', 'nama' => 'S-1']),
         ];
     }
 
@@ -121,15 +121,15 @@ final class RequirementResolverTest extends TestCase
         ?ExamCategory $category = null,
         ?UpkpLevel $level = null,
     ): PeriodRequirement {
-        $requirement = Requirement::factory()->create(['code' => $code, 'name' => str($code)->headline()->toString()]);
+        $requirement = Requirement::factory()->create(['kode' => $code, 'nama' => str($code)->headline()->toString()]);
 
         return PeriodRequirement::factory()->create([
-            'period_id' => $period->id,
-            'category_id' => $category?->id,
-            'upkp_level_id' => $level?->id,
-            'requirement_id' => $requirement->id,
-            'condition' => $condition,
-            'sort_order' => $order,
+            'periode_id' => $period->id,
+            'kategori_id' => $category?->id,
+            'jenjang_upkp_id' => $level?->id,
+            'persyaratan_id' => $requirement->id,
+            'kondisi' => $condition,
+            'urutan' => $order,
         ]);
     }
 
@@ -143,17 +143,17 @@ final class RequirementResolverTest extends TestCase
     ): Registration {
         $participant = User::factory()->participant()->create();
         $profileFactory = ParticipantProfile::factory()->for($participant, 'user')->state([
-            'holds_position' => $holdsPosition,
-            'is_newly_transferred' => $newlyTransferred,
+            'menduduki_jabatan' => $holdsPosition,
+            'pegawai_baru_mutasi' => $newlyTransferred,
         ]);
         $profile = $outside ? $profileFactory->outside()->create() : $profileFactory->create();
         $participant->setRelation('participantProfile', $profile);
 
         return (new Registration)->forceFill([
-            'participant_id' => $participant->id,
-            'period_id' => $period->id,
-            'category_id' => $category->id,
-            'upkp_level_id' => $level?->id,
+            'peserta_id' => $participant->id,
+            'periode_id' => $period->id,
+            'kategori_id' => $category->id,
+            'jenjang_upkp_id' => $level?->id,
         ])->setRelation('participant', $participant);
     }
 }

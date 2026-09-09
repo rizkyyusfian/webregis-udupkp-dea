@@ -19,9 +19,12 @@ final class HomeContentTest extends TestCase
             ->assertSee('Persyaratan &amp; Kelengkapan Berkas - UPKP', false)
             ->assertSee('Persyaratan Maksimal Pangkat Berdasarkan Ijazah')
             ->assertSee('Unduh Dokumen Kelengkapan')
-            ->assertSee('Surat Edaran Pembukaan Ujian Dinas &amp; UPKP 2026', false)
-            ->assertSee('Format Biodata Calon Peserta (UD &amp; UPKP)', false)
-            ->assertSee('Lampiran Syarat Pendaftaran Lengkap')
+            ->assertSee('Persyaratan UD dan UPKP 2026')
+            ->assertSee('Surat Penerimaan Data Calon Peserta UD dan UPKP Tahun 2026')
+            ->assertSee('Surat Pemberitahuan Batas Akhir Pendaftaran UD dan UPKP Tahun 2026')
+            ->assertSee('/documents/ud-upkp-2026/syarat-ud-upkp-2026.pdf', false)
+            ->assertSee('/documents/ud-upkp-2026/surat-penerimaan-calon-peserta-ud-upkp-2026.pdf', false)
+            ->assertSee('/documents/ud-upkp-2026/surat-batas-pendaftaran-ud-upkp-2026.pdf', false)
             ->assertSee('Screenshot profil web')
             ->assertSee('maksimal 2 MB')
             ->assertSee('UPKP D-IV/S-1, S-2, dan S-3')
@@ -29,7 +32,15 @@ final class HomeContentTest extends TestCase
             ->assertSee('Surat Edaran Kepala BKN Nomor 10 Tahun 2024')
             ->assertSee('Peraturan BKN Nomor 04 Tahun 2025')
             ->assertSee('SE Bupati Sorong Nomor 800.1.4.1/3502 Tahun 2025')
-            ->assertSee('Dokumen menyusul')
+            ->assertSee('https://peraturan.bpk.go.id/Details/269470/uu-no-20-tahun-2023.pdf', false)
+            ->assertSee('https://peraturan.bpk.go.id/Details/134462/pp-no-17-tahun-2020.pdf', false)
+            ->assertSee('https://peraturan.bpk.go.id/Details/142083/perka-bkn-no-33-tahun-2011', false)
+            ->assertSee('https://www.bkn.go.id/regulasi/surat-edaran-kepala-badan-kepegawaian-negara-nomor-10-tahun-2024/', false)
+            ->assertSee('https://peraturan.bpk.go.id/Details/330957/peraturan-bkn-no-4-tahun-2025', false)
+            ->assertSee('https://hgulnmajlyyqjwpyogeu.supabase.co/storage/v1/object/public/files-uploads/files/se-bupati-upkp-2025.pdf', false)
+            ->assertDontSee('Dokumen menyusul')
+            ->assertDontSee('Panduan pendaftaran')
+            ->assertDontSee('Landasan pelaksanaan')
             ->assertSee('bkdsorongkab@yahoo.com')
             ->assertSee('bkppdkabupatensorong@gmail.com')
             ->assertSee('+62 822-2709-4945')
@@ -42,5 +53,19 @@ final class HomeContentTest extends TestCase
 
         self::assertFalse(Route::has('admin.content.index'));
         self::assertFalse(Route::has('public-content.download'));
+    }
+
+    public function test_official_downloads_are_valid_local_pdf_files(): void
+    {
+        foreach ([
+            'syarat-ud-upkp-2026.pdf',
+            'surat-penerimaan-calon-peserta-ud-upkp-2026.pdf',
+            'surat-batas-pendaftaran-ud-upkp-2026.pdf',
+        ] as $filename) {
+            $path = public_path('documents/ud-upkp-2026/'.$filename);
+
+            $this->assertFileExists($path);
+            $this->assertSame('%PDF-', file_get_contents($path, false, null, 0, 5));
+        }
     }
 }

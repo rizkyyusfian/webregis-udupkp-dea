@@ -77,32 +77,32 @@ final class ReferenceUsageCounter
     {
         return match (true) {
             $reference instanceof RegistrationPeriod => [
-                ['registrations', 'period_id'],
-                ['period_requirements', 'period_id'],
+                ['pendaftaran', 'periode_id'],
+                ['persyaratan_periode', 'periode_id'],
             ],
             $reference instanceof ExamCategory => [
-                ['registrations', 'category_id'],
-                ['period_requirements', 'category_id'],
+                ['pendaftaran', 'kategori_id'],
+                ['persyaratan_periode', 'kategori_id'],
             ],
             $reference instanceof UpkpLevel => [
-                ['registrations', 'upkp_level_id'],
-                ['period_requirements', 'upkp_level_id'],
+                ['pendaftaran', 'jenjang_upkp_id'],
+                ['persyaratan_periode', 'jenjang_upkp_id'],
             ],
             $reference instanceof Institution => [
-                ['work_units', 'institution_id'],
-                ['participant_profiles', 'institution_id'],
+                ['unit_kerja', 'instansi_id'],
+                ['profil_peserta', 'instansi_id'],
             ],
             $reference instanceof WorkUnit => [
-                ['participant_profiles', 'work_unit_id'],
+                ['profil_peserta', 'unit_kerja_id'],
             ],
             $reference instanceof RankGrade => [
-                ['participant_profiles', 'rank_grade_id'],
+                ['profil_peserta', 'pangkat_golongan_id'],
             ],
             $reference instanceof Echelon => [
-                ['participant_profiles', 'echelon_id'],
+                ['profil_peserta', 'eselon_id'],
             ],
             $reference instanceof EducationLevel => [
-                ['participant_profiles', 'education_level_id'],
+                ['profil_peserta', 'jenjang_pendidikan_id'],
             ],
             default => throw new InvalidArgumentException('Jenis referensi tidak didukung.'),
         };

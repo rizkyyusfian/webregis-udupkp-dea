@@ -11,54 +11,56 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PeriodRequirement extends Model
 {
+    protected $table = 'persyaratan_periode';
+
     /** @use HasFactory<PeriodRequirementFactory> */
     use HasFactory;
 
     protected $fillable = [
-        'period_id',
-        'category_id',
-        'upkp_level_id',
-        'requirement_id',
-        'condition',
-        'is_required',
-        'sort_order',
-        'is_active',
-        'deactivated_at',
-        'deactivated_by',
+        'periode_id',
+        'kategori_id',
+        'jenjang_upkp_id',
+        'persyaratan_id',
+        'kondisi',
+        'wajib',
+        'urutan',
+        'aktif',
+        'dinonaktifkan_pada',
+        'dinonaktifkan_oleh',
     ];
 
     protected function casts(): array
     {
         return [
-            'condition' => RequirementCondition::class,
-            'is_required' => 'boolean',
-            'is_active' => 'boolean',
-            'deactivated_at' => 'datetime',
+            'kondisi' => RequirementCondition::class,
+            'wajib' => 'boolean',
+            'aktif' => 'boolean',
+            'dinonaktifkan_pada' => 'datetime',
         ];
     }
 
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where('is_active', true);
+        return $query->where('aktif', true);
     }
 
     public function period(): BelongsTo
     {
-        return $this->belongsTo(RegistrationPeriod::class, 'period_id');
+        return $this->belongsTo(RegistrationPeriod::class, 'periode_id');
     }
 
     public function category(): BelongsTo
     {
-        return $this->belongsTo(ExamCategory::class, 'category_id');
+        return $this->belongsTo(ExamCategory::class, 'kategori_id');
     }
 
     public function upkpLevel(): BelongsTo
     {
-        return $this->belongsTo(UpkpLevel::class, 'upkp_level_id');
+        return $this->belongsTo(UpkpLevel::class, 'jenjang_upkp_id');
     }
 
     public function requirement(): BelongsTo
     {
-        return $this->belongsTo(Requirement::class);
+        return $this->belongsTo(Requirement::class, 'persyaratan_id');
     }
 }

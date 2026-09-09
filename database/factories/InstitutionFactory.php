@@ -10,11 +10,11 @@ class InstitutionFactory extends Factory
 {
     public function definition(): array
     {
-        return ['name' => fake()->unique()->company(), 'is_active' => true];
+        return ['nama' => fake()->unique()->company(), 'aktif' => true];
     }
 
     public function inactive(): static
     {
-        return $this->state(fn () => ['is_active' => false, 'deactivated_at' => now()]);
+        return $this->state(fn () => ['aktif' => false, 'dinonaktifkan_pada' => now()]);
     }
 }

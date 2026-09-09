@@ -30,57 +30,69 @@ final class RequirementProvisioner
 
     public function provision(RegistrationPeriod $period): void
     {
-        $requirements = collect(self::DEFINITIONS)->mapWithKeys(function (array $definition, string $code): array {
-            $requirement = Requirement::updateOrCreate(['code' => $code, 'version' => 1], [
-                'name' => $definition['name'],
-                'instructions' => $definition['instructions'],
-                'accepted_extensions' => $definition['extensions'],
-                'accepted_mime_types' => $definition['mimes'],
-                'max_size_kb' => $definition['max_kb'],
-                'is_active' => true,
-                'deactivated_at' => null,
-                'deactivated_by' => null,
+        $persyaratan = collect(self::DEFINITIONS)->mapWithKeys(function (array $definition, string $code): array {
+            $requirement = Requirement::updateOrCreate(['kode' => $code, 'versi' => 1], [
+                'nama' => $definition['name'],
+                'petunjuk' => $definition['instructions'],
+                'ekstensi_diizinkan' => $definition['extensions'],
+                'tipe_mime_diizinkan' => $definition['mimes'],
+                'ukuran_maksimal_kb' => $definition['max_kb'],
+                'aktif' => true,
+                'dinonaktifkan_pada' => null,
+                'dinonaktifkan_oleh' => null,
             ]);
 
             return [$code => $requirement];
         });
 
-        $categories = ExamCategory::query()->whereIn('code', ['ud-i', 'ud-ii', 'upkp'])->get()->keyBy('code');
-        $levels = UpkpLevel::query()->get()->keyBy('code');
+        $categories = ExamCategory::query()->whereIn('kode', ['ud-i', 'ud-ii', 'upkp'])->get()->keyBy('kode');
+        $levels = UpkpLevel::query()->get()->keyBy('kode');
         $rows = [];
-        $add = function (string $code, ?string $category, ?string $level, RequirementCondition $condition) use (&$rows, $requirements, $categories, $levels): void {
+        $add = function (string $code, ?string $category, ?string $level, RequirementCondition $condition) use (&$rows, $persyaratan, $categories, $levels): void {
             $rows[] = [
-                'requirement_id' => $requirements[$code]->id,
-                'category_id' => $category ? $categories[$category]->id : null,
-                'upkp_level_id' => $level ? $levels[$level]->id : null,
-                'condition' => $condition,
+                'persyaratan_id' => $persyaratan[$code]->id,
+                'kategori_id' => $category ? $categories[$category]->id : null,
+                'jenjang_upkp_id' => $level ? $levels[$level]->id : null,
+                'kondisi' => $condition,
             ];
         };
 
-        foreach (['sk-pangkat', 'pas-foto', 'biodata'] as $code) $add($code, null, null, RequirementCondition::Always);
+        foreach (['sk-pangkat', 'pas-foto', 'biodata'] as $code) {
+            $add($code, null, null, RequirementCondition::Always);
+        }
         $add('sk-mutasi', null, null, RequirementCondition::NewlyTransferred);
-        foreach (['anjab', 'abk', 'rpjmd'] as $code) $add($code, null, null, RequirementCondition::OutsideInstitution);
+        foreach (['anjab', 'abk', 'rpjmd'] as $code) {
+            $add($code, null, null, RequirementCondition::OutsideInstitution);
+        }
         $add('sk-jabatan', 'ud-i', null, RequirementCondition::HoldsPosition);
-        foreach (['sk-jabatan', 'makalah'] as $code) $add($code, 'ud-ii', null, RequirementCondition::Always);
-        foreach (['ijazah', 'transkrip', 'izin-belajar'] as $code) $add($code, 'upkp', null, RequirementCondition::Always);
+        foreach (['sk-jabatan', 'makalah'] as $code) {
+            $add($code, 'ud-ii', null, RequirementCondition::Always);
+        }
+        foreach (['ijazah', 'transkrip', 'izin-belajar'] as $code) {
+            $add($code, 'upkp', null, RequirementCondition::Always);
+        }
         $add('sk-jabatan', 'upkp', null, RequirementCondition::HoldsPosition);
-        foreach (['d-iii', 'd-iv', 's-1', 's-2', 's-3'] as $level) $add('pddikti', 'upkp', $level, RequirementCondition::Always);
-        foreach (['d-iv', 's-1', 's-2', 's-3'] as $level) $add('makalah', 'upkp', $level, RequirementCondition::Always);
+        foreach (['d-iii', 'd-iv', 's-1', 's-2', 's-3'] as $level) {
+            $add('pddikti', 'upkp', $level, RequirementCondition::Always);
+        }
+        foreach (['d-iv', 's-1', 's-2', 's-3'] as $level) {
+            $add('makalah', 'upkp', $level, RequirementCondition::Always);
+        }
 
-        PeriodRequirement::query()->where('period_id', $period->id)->update(['is_active' => false]);
+        PeriodRequirement::query()->where('periode_id', $period->id)->update(['aktif' => false]);
         foreach ($rows as $index => $row) {
             PeriodRequirement::updateOrCreate([
-                'period_id' => $period->id,
-                'category_id' => $row['category_id'],
-                'upkp_level_id' => $row['upkp_level_id'],
-                'requirement_id' => $row['requirement_id'],
+                'periode_id' => $period->id,
+                'kategori_id' => $row['kategori_id'],
+                'jenjang_upkp_id' => $row['jenjang_upkp_id'],
+                'persyaratan_id' => $row['persyaratan_id'],
             ], [
-                'condition' => $row['condition'],
-                'is_required' => true,
-                'sort_order' => $index + 1,
-                'is_active' => true,
-                'deactivated_at' => null,
-                'deactivated_by' => null,
+                'kondisi' => $row['kondisi'],
+                'wajib' => true,
+                'urutan' => $index + 1,
+                'aktif' => true,
+                'dinonaktifkan_pada' => null,
+                'dinonaktifkan_oleh' => null,
             ]);
         }
     }

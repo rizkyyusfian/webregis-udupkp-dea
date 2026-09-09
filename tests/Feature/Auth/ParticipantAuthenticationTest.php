@@ -27,7 +27,7 @@ final class ParticipantAuthenticationTest extends TestCase
         $this->assertDatabaseHas('users', [
             'nip' => '199001012020121001',
             'username' => null,
-            'role' => UserRole::Participant->value,
+            'peran' => UserRole::Participant->value,
         ]);
         $this->assertNotNull(session('authenticated_at'));
         $this->assertNotNull(session('last_activity_at'));
@@ -40,12 +40,12 @@ final class ParticipantAuthenticationTest extends TestCase
         $columns = Schema::getColumnListing('users');
 
         $this->assertNotContains('email', $columns);
-        $this->assertNotContains('email_verified_at', $columns);
+        $this->assertNotContains('email_diverifikasi_pada', $columns);
         $this->assertContains('nip', $columns);
         $this->assertContains('username', $columns);
         $this->assertDatabaseHas('users', [
             'nip' => '990000000000000001',
-            'role' => UserRole::Participant->value,
+            'peran' => UserRole::Participant->value,
         ]);
     }
 
@@ -139,7 +139,7 @@ final class ParticipantAuthenticationTest extends TestCase
         User::factory()->participant()->create([
             'nip' => '199001012020121001',
             'password' => Hash::make('Aman12345'),
-            'is_active' => false,
+            'aktif' => false,
         ]);
 
         $this->post(route('participant.login.store'), [

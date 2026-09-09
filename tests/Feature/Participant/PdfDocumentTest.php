@@ -28,9 +28,9 @@ final class PdfDocumentTest extends TestCase
     public function test_biodata_is_an_authorized_pdf_and_uses_the_immutable_snapshot(): void
     {
         [$registration, $participant, , $submission] = $this->scenario(ApplicationStatus::Submitted);
-        $participant->participantProfile->update(['full_name' => 'Nama Profil Setelah Pengiriman']);
+        $participant->participantProfile->update(['nama_lengkap' => 'Nama Profil Setelah Pengiriman']);
 
-        $response = $this->actingAs($participant)->get(route('participant.registrations.biodata', $registration));
+        $response = $this->actingAs($participant)->get(route('participant.pendaftaran.biodata', $registration));
 
         $response->assertOk()->assertHeader('content-type', 'application/pdf');
         self::assertStringStartsWith('%PDF-', $response->getContent());
@@ -56,11 +56,11 @@ final class PdfDocumentTest extends TestCase
         self::assertSame('Judul Makalah Fiktif', $udTwoData['paper_title']);
         self::assertSame('pdf.biodata-upkp', $upkpData['view']);
         self::assertSame('S-1', $upkpData['level']);
-        self::assertSame(['Ijazah', 'Transkrip Nilai', 'Rekomendasi Belajar', 'PDDIKTI', 'Makalah'], $upkpData['upkp_documents']->pluck('name')->all());
+        self::assertSame(['Ijazah', 'Transkrip Nilai', 'Rekomendasi Belajar', 'PDDIKTI', 'Makalah'], $upkpData['upkp_documents']->pluck('nama')->all());
 
         foreach ([[$udOne, $udOneData], [$udTwo, $udTwoData], [$upkp, $upkpData]] as [$registration, $data]) {
             $html = view($data['view'], $data)->render();
-            self::assertStringNotContainsString($registration->code, $html);
+            self::assertStringNotContainsString($registration->kode, $html);
             self::assertStringContainsString($data['profile']['nip'], $html);
         }
     }
@@ -68,15 +68,15 @@ final class PdfDocumentTest extends TestCase
     public function test_registration_proof_is_available_only_after_verified_and_contains_verification_metadata(): void
     {
         [$pending, $pendingParticipant] = $this->scenario(ApplicationStatus::Submitted);
-        $this->actingAs($pendingParticipant)->get(route('participant.registrations.proof', $pending))->assertNotFound();
+        $this->actingAs($pendingParticipant)->get(route('participant.pendaftaran.proof', $pending))->assertNotFound();
 
         [$verified, $participant, $admin, $submission] = $this->scenario(ApplicationStatus::Verified);
-        $response = $this->actingAs($participant)->get(route('participant.registrations.proof', $verified));
+        $response = $this->actingAs($participant)->get(route('participant.pendaftaran.proof', $verified));
         $response->assertOk()->assertHeader('content-type', 'application/pdf');
         self::assertStringStartsWith('%PDF-', $response->getContent());
 
         $data = app(SubmissionPdfData::class)->proof($verified, $submission);
-        self::assertSame($verified->code, $data['registration_code']);
+        self::assertSame($verified->kode, $data['registration_code']);
         self::assertSame($admin->name, $data['verifier_name']);
         self::assertSame('Terverifikasi', $data['status']);
         $html = view('pdf.registration-proof', $data)->render();
@@ -90,9 +90,9 @@ final class PdfDocumentTest extends TestCase
         [$registration, $participant] = $this->scenario(ApplicationStatus::Verified);
         $stranger = User::factory()->participant()->create();
 
-        $this->actingAs($stranger)->get(route('participant.registrations.biodata', $registration))->assertForbidden();
-        $this->actingAs($stranger)->get(route('participant.registrations.proof', $registration))->assertForbidden();
-        $this->actingAs($participant)->get(route('participant.registrations.biodata', $registration))->assertOk();
+        $this->actingAs($stranger)->get(route('participant.pendaftaran.biodata', $registration))->assertForbidden();
+        $this->actingAs($stranger)->get(route('participant.pendaftaran.proof', $registration))->assertForbidden();
+        $this->actingAs($participant)->get(route('participant.pendaftaran.biodata', $registration))->assertOk();
     }
 
     /** @return array{Registration, User, User, RegistrationSubmission} */
@@ -104,84 +104,84 @@ final class PdfDocumentTest extends TestCase
         ]);
         ParticipantProfile::factory()->for($participant, 'user')->create();
         $admin = User::factory()->admin()->create(['name' => 'Administrator BKDD']);
-        $period = RegistrationPeriod::factory()->create(['name' => 'Periode 2026']);
+        $period = RegistrationPeriod::factory()->create(['nama' => 'Periode 2026']);
         $categoryName = match ($categoryCode) {
             'ud-i' => 'Ujian Dinas Tingkat I',
             'ud-ii' => 'Ujian Dinas Tingkat II',
             default => 'Ujian Penyesuaian Kenaikan Pangkat',
         };
         $category = ExamCategory::query()->firstOrCreate(
-            ['code' => $categoryCode],
-            ['name' => $categoryName, 'sort_order' => 99, 'is_active' => true],
+            ['kode' => $categoryCode],
+            ['nama' => $categoryName, 'urutan' => 99, 'aktif' => true],
         );
         $level = $levelName ? UpkpLevel::query()->firstOrCreate(
-            ['code' => strtolower($levelName)],
-            ['name' => $levelName, 'sort_order' => 99, 'is_active' => true],
+            ['kode' => strtolower($levelName)],
+            ['nama' => $levelName, 'urutan' => 99, 'aktif' => true],
         ) : null;
         $registrationCode = strtoupper(str_replace('-', '', $categoryCode)).'-2026-'.fake()->unique()->numerify('####');
         $registration = Registration::factory()->for($participant, 'participant')->create([
-            'period_id' => $period->id,
-            'category_id' => $category->id,
-            'upkp_level_id' => $level?->id,
+            'periode_id' => $period->id,
+            'kategori_id' => $category->id,
+            'jenjang_upkp_id' => $level?->id,
             'status' => $status,
-            'code' => $registrationCode,
-            'code_sequence' => 1,
-            'submitted_at' => now()->subDay(),
+            'kode' => $registrationCode,
+            'urutan_kode' => 1,
+            'dikirim_pada' => now()->subDay(),
         ]);
         $submission = $registration->submissions()->create([
-            'sequence' => 1,
-            'idempotency_key' => hash('sha256', fake()->uuid()),
-            'profile_snapshot' => [
+            'urutan' => 1,
+            'kunci_idempotensi' => hash('sha256', fake()->uuid()),
+            'snapshot_profil' => [
                 'nip' => $participant->nip,
-                'full_name' => 'Peserta Snapshot',
-                'title' => 'S.E.',
-                'birth_place' => 'Sorong',
-                'birth_date' => '1990-01-01',
-                'last_education' => 'S-1 Administrasi Publik',
-                'rank' => 'Penata Muda',
-                'grade' => 'III/a',
-                'rank_decree_number' => 'SK-001/2020',
-                'rank_decree_date' => '2020-12-01',
-                'rank_tmt' => '2021-01-01',
-                'rank_decree_signatory' => 'Bupati Sorong',
-                'position' => 'Analis SDM Aparatur',
-                'holds_position' => true,
-                'position_tmt' => '2022-01-01',
-                'echelon' => 'IV/a',
-                'origin_type' => 'outside',
+                'nama_lengkap' => 'Peserta Snapshot',
+                'gelar' => 'S.E.',
+                'tempat_lahir' => 'Sorong',
+                'tanggal_lahir' => '1990-01-01',
+                'pendidikan_terakhir' => 'S-1 Administrasi Publik',
+                'pangkat' => 'Penata Muda',
+                'golongan' => 'III/a',
+                'nomor_sk_pangkat' => 'SK-001/2020',
+                'tanggal_sk_pangkat' => '2020-12-01',
+                'tmt_pangkat' => '2021-01-01',
+                'penandatangan_sk_pangkat' => 'Bupati Sorong',
+                'jabatan' => 'Analis SDM Aparatur',
+                'menduduki_jabatan' => true,
+                'tmt_jabatan' => '2022-01-01',
+                'eselon' => 'IV/a',
+                'jenis_asal' => 'outside',
                 'institution_name' => 'Pemerintah Kabupaten Fakfak',
                 'work_unit_name' => 'Badan Kepegawaian Daerah',
-                'whatsapp' => '6281234567890',
-                'is_newly_transferred' => false,
+                'nomor_whatsapp' => '6281234567890',
+                'pegawai_baru_mutasi' => false,
             ],
-            'application_snapshot' => [
-                'code' => $registration->code,
-                'period_name' => $period->name,
+            'snapshot_pendaftaran' => [
+                'kode' => $registration->kode,
+                'period_name' => $period->nama,
                 'category_code' => $categoryCode,
-                'category_name' => $category->name,
-                'upkp_level_code' => $level?->code,
-                'upkp_level_name' => $level?->name,
+                'category_name' => $category->nama,
+                'upkp_level_code' => $level?->kode,
+                'upkp_level_name' => $level?->nama,
                 'category_data' => ['paper_title' => 'Judul Makalah Fiktif'],
             ],
-            'requirement_snapshot' => collect([
-                ['code' => 'diploma', 'name' => 'Ijazah'],
-                ['code' => 'transcript', 'name' => 'Transkrip Nilai'],
-                ['code' => 'study_recommendation', 'name' => 'Rekomendasi Belajar'],
-                ['code' => 'pddikti', 'name' => 'PDDIKTI'],
-                ['code' => 'paper', 'name' => 'Makalah'],
-            ])->map(fn (array $item, int $index): array => [...$item, 'document_upload_id' => $index + 1, 'document_version' => 1])->all(),
-            'declaration_version' => 'truth-v1',
-            'declaration_accepted_at' => now()->subDay(),
-            'submitted_at' => now()->subDay(),
-            'submitted_by' => $participant->id,
+            'snapshot_persyaratan' => collect([
+                ['kode' => 'diploma', 'nama' => 'Ijazah'],
+                ['kode' => 'transcript', 'nama' => 'Transkrip Nilai'],
+                ['kode' => 'study_recommendation', 'nama' => 'Rekomendasi Belajar'],
+                ['kode' => 'pddikti', 'nama' => 'PDDIKTI'],
+                ['kode' => 'paper', 'nama' => 'Makalah'],
+            ])->map(fn (array $item, int $index): array => [...$item, 'unggahan_dokumen_id' => $index + 1, 'document_version' => 1])->all(),
+            'versi_pernyataan' => 'truth-v1',
+            'pernyataan_disetujui_pada' => now()->subDay(),
+            'dikirim_pada' => now()->subDay(),
+            'dikirim_oleh' => $participant->id,
         ]);
 
         if ($status === ApplicationStatus::Verified) {
             $registration->statusHistories()->create([
-                'from_status' => ApplicationStatus::UnderReview,
-                'to_status' => ApplicationStatus::Verified,
-                'actor_id' => $admin->id,
-                'changed_at' => now(),
+                'status_asal' => ApplicationStatus::Submitted,
+                'status_tujuan' => ApplicationStatus::Verified,
+                'pelaku_id' => $admin->id,
+                'diubah_pada' => now(),
             ]);
         }
 

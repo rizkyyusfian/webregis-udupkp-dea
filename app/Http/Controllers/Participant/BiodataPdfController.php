@@ -13,11 +13,11 @@ final class BiodataPdfController extends Controller
 {
     public function __invoke(Registration $registration, SubmissionPdfData $dataService): Response
     {
-        abort_unless($registration->participant_id === request()->user()->id, 403);
+        abort_unless($registration->peserta_id === request()->user()->id, 403);
         abort_if($registration->status === ApplicationStatus::Draft, 404);
 
         $registration->loadMissing(['category', 'upkpLevel']);
-        $submission = $registration->submissions()->latest('sequence')->firstOrFail();
+        $submission = $registration->submissions()->latest('urutan')->firstOrFail();
         $data = $dataService->biodata($registration, $submission);
 
         return Pdf::loadView($data['view'], $data)

@@ -4,7 +4,7 @@
         'verified' => 'success',
         'revision_required' => 'warning',
         'ineligible' => 'danger',
-        'submitted', 'under_review', 'resubmitted' => 'info',
+        'submitted', 'resubmitted' => 'info',
         default => 'secondary',
     };
     $label = $status->value === 'draft' ? 'Belum dikirim' : $status->label();

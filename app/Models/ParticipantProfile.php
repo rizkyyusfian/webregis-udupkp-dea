@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ParticipantProfile extends Model
 {
+    protected $table = 'profil_peserta';
+
     /** @use HasFactory<ParticipantProfileFactory> */
     use HasFactory;
 
@@ -19,58 +21,58 @@ class ParticipantProfile extends Model
     public const ORIGIN_OUTSIDE = 'outside';
 
     public const PROFILE_FIELDS = [
-        'full_name',
-        'title',
-        'birth_place',
-        'birth_date',
-        'last_education',
-        'education_level_id',
-        'rank',
-        'grade',
-        'rank_grade_id',
-        'rank_decree_number',
-        'rank_decree_date',
-        'rank_tmt',
-        'rank_decree_signatory',
-        'position',
-        'holds_position',
-        'position_tmt',
-        'echelon',
-        'echelon_id',
-        'origin_type',
-        'institution_id',
-        'work_unit_id',
-        'outside_institution_name',
-        'outside_work_unit_name',
-        'whatsapp',
-        'is_newly_transferred',
+        'nama_lengkap',
+        'gelar',
+        'tempat_lahir',
+        'tanggal_lahir',
+        'pendidikan_terakhir',
+        'jenjang_pendidikan_id',
+        'pangkat',
+        'golongan',
+        'pangkat_golongan_id',
+        'nomor_sk_pangkat',
+        'tanggal_sk_pangkat',
+        'tmt_pangkat',
+        'penandatangan_sk_pangkat',
+        'jabatan',
+        'menduduki_jabatan',
+        'tmt_jabatan',
+        'eselon',
+        'eselon_id',
+        'jenis_asal',
+        'instansi_id',
+        'unit_kerja_id',
+        'nama_instansi_luar',
+        'nama_unit_kerja_luar',
+        'nomor_whatsapp',
+        'pegawai_baru_mutasi',
     ];
 
     public const SNAPSHOT_FIELDS = [
-        'full_name',
-        'title',
-        'birth_place',
-        'birth_date',
-        'last_education',
-        'rank',
-        'grade',
-        'rank_decree_number',
-        'rank_decree_date',
-        'rank_tmt',
-        'rank_decree_signatory',
-        'position',
-        'holds_position',
-        'position_tmt',
-        'echelon',
-        'origin_type',
-        'institution_id',
+        'nama_lengkap',
+        'gelar',
+        'tempat_lahir',
+        'tanggal_lahir',
+        'pendidikan_terakhir',
+        'pangkat',
+        'golongan',
+        'nomor_sk_pangkat',
+        'tanggal_sk_pangkat',
+        'tmt_pangkat',
+        'penandatangan_sk_pangkat',
+        'jabatan',
+        'menduduki_jabatan',
+        'tmt_jabatan',
+        'eselon',
+        'jenis_asal',
+        'instansi_id',
         'institution_name',
-        'work_unit_id',
+        'unit_kerja_id',
         'work_unit_name',
-        'outside_institution_name',
-        'outside_work_unit_name',
-        'whatsapp',
-        'is_newly_transferred',
+        'nama_instansi_luar',
+        'nama_unit_kerja_luar',
+        'nomor_whatsapp',
+        'pegawai_baru_mutasi',
     ];
 
     protected $fillable = self::PROFILE_FIELDS;
@@ -80,48 +82,48 @@ class ParticipantProfile extends Model
     protected function casts(): array
     {
         return [
-            'birth_date' => 'date:Y-m-d',
-            'rank_decree_date' => 'date:Y-m-d',
-            'rank_tmt' => 'date:Y-m-d',
-            'position_tmt' => 'date:Y-m-d',
-            'holds_position' => 'boolean',
-            'is_newly_transferred' => 'boolean',
+            'tanggal_lahir' => 'date:Y-m-d',
+            'tanggal_sk_pangkat' => 'date:Y-m-d',
+            'tmt_pangkat' => 'date:Y-m-d',
+            'tmt_jabatan' => 'date:Y-m-d',
+            'menduduki_jabatan' => 'boolean',
+            'pegawai_baru_mutasi' => 'boolean',
         ];
     }
 
     protected function displayName(): Attribute
     {
-        return Attribute::get(fn (): string => DisplayName::combine($this->full_name, $this->title));
+        return Attribute::get(fn (): string => DisplayName::combine($this->nama_lengkap, $this->gelar));
     }
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'pengguna_id');
     }
 
     public function institution(): BelongsTo
     {
-        return $this->belongsTo(Institution::class);
+        return $this->belongsTo(Institution::class, 'instansi_id');
     }
 
     public function workUnit(): BelongsTo
     {
-        return $this->belongsTo(WorkUnit::class);
+        return $this->belongsTo(WorkUnit::class, 'unit_kerja_id');
     }
 
     public function educationLevel(): BelongsTo
     {
-        return $this->belongsTo(EducationLevel::class);
+        return $this->belongsTo(EducationLevel::class, 'jenjang_pendidikan_id');
     }
 
     public function rankGrade(): BelongsTo
     {
-        return $this->belongsTo(RankGrade::class);
+        return $this->belongsTo(RankGrade::class, 'pangkat_golongan_id');
     }
 
     public function echelonReference(): BelongsTo
     {
-        return $this->belongsTo(Echelon::class, 'echelon_id');
+        return $this->belongsTo(Echelon::class, 'eselon_id');
     }
 
     /** @return array<string, mixed> */
@@ -131,12 +133,12 @@ class ParticipantProfile extends Model
 
         foreach (self::SNAPSHOT_FIELDS as $field) {
             $value = match ($field) {
-                'institution_name' => $this->origin_type === self::ORIGIN_SORONG
-                    ? $this->institution?->name
-                    : $this->outside_institution_name,
-                'work_unit_name' => $this->origin_type === self::ORIGIN_SORONG
-                    ? $this->workUnit?->name
-                    : $this->outside_work_unit_name,
+                'institution_name' => $this->jenis_asal === self::ORIGIN_SORONG
+                    ? $this->institution?->nama
+                    : $this->nama_instansi_luar,
+                'work_unit_name' => $this->jenis_asal === self::ORIGIN_SORONG
+                    ? $this->workUnit?->nama
+                    : $this->nama_unit_kerja_luar,
                 default => $this->getAttribute($field),
             };
             $snapshot[$field] = $value instanceof \DateTimeInterface
@@ -150,35 +152,35 @@ class ParticipantProfile extends Model
     public function isComplete(): bool
     {
         $required = [
-            'full_name', 'birth_place', 'birth_date', 'last_education', 'rank', 'grade',
-            'rank_decree_number', 'rank_decree_date', 'rank_tmt', 'rank_decree_signatory',
-            'position', 'origin_type', 'whatsapp',
+            'nama_lengkap', 'tempat_lahir', 'tanggal_lahir', 'pendidikan_terakhir', 'pangkat', 'golongan',
+            'nomor_sk_pangkat', 'tanggal_sk_pangkat', 'tmt_pangkat', 'penandatangan_sk_pangkat',
+            'jabatan', 'jenis_asal', 'nomor_whatsapp',
         ];
 
         if (collect($required)->contains(fn (string $field): bool => blank($this->getAttribute($field)))) {
             return false;
         }
 
-        if ($this->holds_position && (blank($this->position_tmt) || blank($this->echelon))) {
+        if ($this->menduduki_jabatan && (blank($this->tmt_jabatan) || blank($this->eselon))) {
             return false;
         }
 
-        if ($this->origin_type === self::ORIGIN_SORONG) {
-            if (blank($this->institution_id) || blank($this->work_unit_id)) {
+        if ($this->jenis_asal === self::ORIGIN_SORONG) {
+            if (blank($this->instansi_id) || blank($this->unit_kerja_id)) {
                 return false;
             }
 
             return $this->institution()
-                ->where('is_active', true)
+                ->where('aktif', true)
                 ->exists()
                 && $this->workUnit()
                     ->active()
-                    ->where('institution_id', $this->institution_id)
+                    ->where('instansi_id', $this->instansi_id)
                     ->exists();
         }
 
-        return $this->origin_type === self::ORIGIN_OUTSIDE
-                && filled($this->outside_institution_name)
-                && filled($this->outside_work_unit_name);
+        return $this->jenis_asal === self::ORIGIN_OUTSIDE
+                && filled($this->nama_instansi_luar)
+                && filled($this->nama_unit_kerja_luar);
     }
 }

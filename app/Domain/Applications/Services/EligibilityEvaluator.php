@@ -38,11 +38,11 @@ final class EligibilityEvaluator
         CarbonImmutable $asOf,
     ): EligibilityResult {
         $profile->loadMissing(['educationLevel', 'rankGrade', 'echelonReference']);
-        $educationCode = $profile->educationLevel?->code;
-        $requiresPaper = $category->code === 'ud-ii'
-            || ($category->code === 'upkp' && in_array($educationCode, ['d-iv', 's-1', 's-2', 's-3'], true));
+        $educationCode = $profile->educationLevel?->kode;
+        $requiresPaper = $category->kode === 'ud-ii'
+            || ($category->kode === 'upkp' && in_array($educationCode, ['d-iv', 's-1', 's-2', 's-3'], true));
 
-        $rules = match ($category->code) {
+        $rules = match ($category->kode) {
             'ud-i' => $this->udOneRules($profile, $educationCode, $asOf),
             'ud-ii' => $this->udTwoRules($profile, $educationCode, $paperTitle, $asOf),
             'upkp' => $this->upkpRules($profile, $educationCode, $paperTitle, $degreeMatchesPosition),
@@ -51,8 +51,8 @@ final class EligibilityEvaluator
 
         return new EligibilityResult(
             eligible: collect($rules)->every(fn (EligibilityRuleResult $rule): bool => $rule->passed),
-            categoryCode: $category->code,
-            upkpLevelCode: $category->code === 'upkp' && $educationCode ? $this->deriveUpkpLevelCode($profile->educationLevel) : null,
+            categoryCode: $category->kode,
+            upkpLevelCode: $category->kode === 'upkp' && $educationCode ? $this->deriveUpkpLevelCode($profile->educationLevel) : null,
             requiresPaper: $requiresPaper,
             rules: $rules,
             evaluatedAt: $asOf,
@@ -61,15 +61,15 @@ final class EligibilityEvaluator
 
     public function deriveUpkpLevelCode(EducationLevel $education): ?string
     {
-        return self::UPKP_BY_EDUCATION[$education->code]['level'] ?? null;
+        return self::UPKP_BY_EDUCATION[$education->kode]['level'] ?? null;
     }
 
     /** @return list<EligibilityRuleResult> */
     private function udOneRules(ParticipantProfile $profile, ?string $educationCode, CarbonImmutable $asOf): array
     {
-        $correctRank = $profile->rankGrade?->grade === 'II/d';
-        $enoughTenure = $profile->rank_tmt !== null
-            && CarbonImmutable::instance($profile->rank_tmt)->addYears(2)->startOfDay()->lte($asOf->startOfDay());
+        $correctRank = $profile->rankGrade?->golongan === 'II/d';
+        $enoughTenure = $profile->tmt_pangkat !== null
+            && CarbonImmutable::instance($profile->tmt_pangkat)->addYears(2)->startOfDay()->lte($asOf->startOfDay());
         $educationEligible = (self::EDUCATION_ORDER[$educationCode] ?? PHP_INT_MAX) < self::EDUCATION_ORDER['d-iv'];
 
         return [
@@ -82,18 +82,18 @@ final class EligibilityEvaluator
     /** @return list<EligibilityRuleResult> */
     private function udTwoRules(ParticipantProfile $profile, ?string $educationCode, ?string $paperTitle, CarbonImmutable $asOf): array
     {
-        $holdsPosition = $profile->holds_position;
-        $echelon = $profile->echelonReference?->code;
+        $holdsPosition = $profile->menduduki_jabatan;
+        $echelon = $profile->echelonReference?->kode;
         $correctEchelon = $holdsPosition && is_string($echelon) && preg_match('/^(III|IV)\./', $echelon) === 1;
-        $correctRank = $profile->rankGrade?->grade === 'III/d';
-        $enoughTenure = $profile->rank_tmt !== null
-            && CarbonImmutable::instance($profile->rank_tmt)->addYears(4)->startOfDay()->lte($asOf->startOfDay());
+        $correctRank = $profile->rankGrade?->golongan === 'III/d';
+        $enoughTenure = $profile->tmt_pangkat !== null
+            && CarbonImmutable::instance($profile->tmt_pangkat)->addYears(4)->startOfDay()->lte($asOf->startOfDay());
         $educationEligible = (self::EDUCATION_ORDER[$educationCode] ?? PHP_INT_MAX) < self::EDUCATION_ORDER['s-2'];
         $hasPaperTitle = filled($paperTitle);
 
         return [
             new EligibilityRuleResult('structural_position', $holdsPosition, $holdsPosition ? 'Status jabatan struktural sesuai.' : 'UD II hanya untuk peserta yang menduduki jabatan struktural.'),
-            new EligibilityRuleResult('echelon', $correctEchelon, $correctEchelon ? 'Eselon III/IV sesuai.' : 'UD II mensyaratkan jabatan struktural Eselon III atau IV.'),
+            new EligibilityRuleResult('eselon', $correctEchelon, $correctEchelon ? 'Eselon III/IV sesuai.' : 'UD II mensyaratkan jabatan struktural Eselon III atau IV.'),
             new EligibilityRuleResult('rank_exact', $correctRank, $correctRank ? 'Pangkat III/d sesuai.' : 'UD II mensyaratkan pangkat Penata Tingkat I (III/d).'),
             new EligibilityRuleResult('rank_tenure', $enoughTenure, $enoughTenure ? 'Masa pangkat telah mencapai 4 tahun.' : 'TMT pangkat III/d harus telah mencapai minimal 4 tahun.'),
             new EligibilityRuleResult('education_exemption', $educationEligible, $educationEligible ? 'Pendidikan memenuhi ketentuan UD II.' : 'Peserta dengan pendidikan S-2 atau S-3 dibebaskan dari UD II.'),
@@ -105,10 +105,10 @@ final class EligibilityEvaluator
     private function upkpRules(ParticipantProfile $profile, ?string $educationCode, ?string $paperTitle, ?bool $degreeMatchesPosition): array
     {
         $mapping = $educationCode ? (self::UPKP_BY_EDUCATION[$educationCode] ?? null) : null;
-        $currentRankOrder = $profile->rankGrade?->sort_order;
-        $maximumRankOrder = $mapping ? RankGrade::query()->where('grade', $mapping['max_grade'])->value('sort_order') : null;
+        $currentRankOrder = $profile->rankGrade?->urutan;
+        $maximumRankOrder = $mapping ? RankGrade::query()->where('golongan', $mapping['max_grade'])->value('urutan') : null;
         $rankEligible = is_numeric($currentRankOrder) && is_numeric($maximumRankOrder) && (int) $currentRankOrder <= (int) $maximumRankOrder;
-        $needsPositionDeclaration = in_array($educationCode, ['d-iv', 's-1'], true) && $profile->holds_position;
+        $needsPositionDeclaration = in_array($educationCode, ['d-iv', 's-1'], true) && $profile->menduduki_jabatan;
         $positionEligible = ! $needsPositionDeclaration || $degreeMatchesPosition === true;
         $requiresPaper = in_array($educationCode, ['d-iv', 's-1', 's-2', 's-3'], true);
         $paperEligible = ! $requiresPaper || filled($paperTitle);

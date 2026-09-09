@@ -4,15 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use LogicException;
 
 class RegistrationSubmission extends Model
 {
+    protected $table = 'pengajuan_pendaftaran';
+
     protected $fillable = [
-        'sequence', 'idempotency_key', 'profile_snapshot', 'application_snapshot',
-        'requirement_snapshot', 'declaration_version', 'declaration_accepted_at',
-        'submitted_at', 'submitted_by',
+        'urutan', 'kunci_idempotensi', 'snapshot_profil', 'snapshot_pendaftaran',
+        'snapshot_persyaratan', 'versi_pernyataan', 'pernyataan_disetujui_pada',
+        'dikirim_pada', 'dikirim_oleh',
     ];
 
     protected static function booted(): void
@@ -24,22 +25,17 @@ class RegistrationSubmission extends Model
     protected function casts(): array
     {
         return [
-            'sequence' => 'integer',
-            'profile_snapshot' => 'array',
-            'application_snapshot' => 'array',
-            'requirement_snapshot' => 'array',
-            'declaration_accepted_at' => 'datetime',
-            'submitted_at' => 'datetime',
+            'urutan' => 'integer',
+            'snapshot_profil' => 'array',
+            'snapshot_pendaftaran' => 'array',
+            'snapshot_persyaratan' => 'array',
+            'pernyataan_disetujui_pada' => 'datetime',
+            'dikirim_pada' => 'datetime',
         ];
     }
 
     public function registration(): BelongsTo
     {
-        return $this->belongsTo(Registration::class);
-    }
-
-    public function verificationItems(): HasMany
-    {
-        return $this->hasMany(VerificationItem::class);
+        return $this->belongsTo(Registration::class, 'pendaftaran_id');
     }
 }

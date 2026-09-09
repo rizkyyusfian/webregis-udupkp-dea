@@ -35,13 +35,13 @@ final class LoginSecurityTest extends TestCase
     public function test_unknown_inactive_and_wrong_role_accounts_use_the_stable_dummy_hash(): void
     {
         $inactive = new User([
-            'role' => UserRole::Participant,
-            'is_active' => false,
+            'peran' => UserRole::Participant,
+            'aktif' => false,
             'password' => 'real-inactive-hash',
         ]);
         $wrongRole = new User([
-            'role' => UserRole::Admin,
-            'is_active' => true,
+            'peran' => UserRole::Admin,
+            'aktif' => true,
             'password' => 'real-admin-hash',
         ]);
 

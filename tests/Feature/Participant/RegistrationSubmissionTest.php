@@ -40,58 +40,58 @@ final class RegistrationSubmissionTest extends TestCase
         [$participant, $period, $category, $profile] = $this->context();
         $payload = $this->eligibilityPayload($profile, $period, $category);
 
-        $this->actingAs($participant)->post(route('participant.registrations.check'), [
+        $this->actingAs($participant)->post(route('participant.pendaftaran.check'), [
             ...$payload,
             'category_data' => ['paper_title' => 'Makalah yang tidak diperlukan'],
-        ])->assertRedirect(route('participant.registrations.create').'#kelayakan');
-        $this->actingAs($participant)->post(route('participant.registrations.check'), $payload)->assertSessionHasNoErrors();
+        ])->assertRedirect(route('participant.pendaftaran.create').'#kelayakan');
+        $this->actingAs($participant)->post(route('participant.pendaftaran.check'), $payload)->assertSessionHasNoErrors();
 
         self::assertSame(1, Registration::count());
         $registration = Registration::firstOrFail();
         self::assertSame(ApplicationStatus::Draft, $registration->status);
-        self::assertSame([], $registration->draft_data);
-        self::assertTrue((bool) data_get($registration->eligibility_result, 'eligible'));
+        self::assertSame([], $registration->data_draf);
+        self::assertTrue((bool) data_get($registration->hasil_kelayakan, 'eligible'));
         $currentProfile = $participant->participantProfile()->firstOrFail();
-        self::assertSame($registration->eligibility_fingerprint, app(EligibilityFingerprint::class)->for($currentProfile, $registration));
-        $this->actingAs($participant)->get(route('participant.registrations.create'))->assertSee('4. Unggah dokumen');
+        self::assertSame($registration->sidik_kelayakan, app(EligibilityFingerprint::class)->for($currentProfile, $registration));
+        $this->actingAs($participant)->get(route('participant.pendaftaran.create'))->assertSee('4. Unggah dokumen');
     }
 
     public function test_upkp_level_is_derived_from_education(): void
     {
         [$participant, $period, , $profile] = $this->context();
-        $upkp = ExamCategory::factory()->create(['code' => 'upkp']);
-        $level = UpkpLevel::factory()->create(['code' => 's-1']);
-        $education = EducationLevel::create(['code' => 's-1', 'name' => 'S-1', 'sort_order' => 6]);
+        $upkp = ExamCategory::factory()->create(['kode' => 'upkp']);
+        $level = UpkpLevel::factory()->create(['kode' => 's-1']);
+        $education = EducationLevel::create(['kode' => 's-1', 'nama' => 'S-1', 'urutan' => 6]);
         $profile->update([
-            'education_level_id' => $education->id,
-            'holds_position' => false,
-            'position_tmt' => null,
-            'echelon_id' => null,
+            'jenjang_pendidikan_id' => $education->id,
+            'menduduki_jabatan' => false,
+            'tmt_jabatan' => null,
+            'eselon_id' => null,
         ]);
 
-        $this->actingAs($participant)->post(route('participant.registrations.check'), [
+        $this->actingAs($participant)->post(route('participant.pendaftaran.check'), [
             ...$this->eligibilityPayload($profile->fresh(), $period, $upkp),
             'category_data' => ['paper_title' => 'Makalah UPKP'],
         ])->assertSessionHasNoErrors();
 
-        self::assertSame($level->id, Registration::firstOrFail()->upkp_level_id);
+        self::assertSame($level->id, Registration::firstOrFail()->jenjang_upkp_id);
     }
 
     public function test_database_rejects_a_second_active_registration_for_same_participant_and_period(): void
     {
         [$participant, $period, $category] = $this->context();
-        Registration::factory()->for($participant, 'participant')->create(['period_id' => $period->id, 'category_id' => $category->id]);
+        Registration::factory()->for($participant, 'participant')->create(['periode_id' => $period->id, 'kategori_id' => $category->id]);
 
         $this->expectException(QueryException::class);
-        Registration::factory()->for($participant, 'participant')->create(['period_id' => $period->id, 'category_id' => $category->id]);
+        Registration::factory()->for($participant, 'participant')->create(['periode_id' => $period->id, 'kategori_id' => $category->id]);
     }
 
     public function test_closed_period_blocks_submission(): void
     {
         [$participant, $period, $category, $profile] = $this->context();
-        $registration = Registration::factory()->for($participant, 'participant')->create(['period_id' => $period->id, 'category_id' => $category->id]);
+        $registration = Registration::factory()->for($participant, 'participant')->create(['periode_id' => $period->id, 'kategori_id' => $category->id]);
         $this->markEligible($registration, $profile);
-        $period->update(['closes_at' => now()->subMinute()]);
+        $period->update(['ditutup_pada' => now()->subMinute()]);
 
         $this->expectException(ValidationException::class);
         app(SubmissionService::class)->submit($registration, $participant, 'truth-v1');
@@ -100,12 +100,12 @@ final class RegistrationSubmissionTest extends TestCase
     public function test_required_document_must_have_a_latest_upload(): void
     {
         [$participant, $period, $category, $profile] = $this->context();
-        $registration = Registration::factory()->for($participant, 'participant')->create(['period_id' => $period->id, 'category_id' => $category->id]);
+        $registration = Registration::factory()->for($participant, 'participant')->create(['periode_id' => $period->id, 'kategori_id' => $category->id]);
         $this->markEligible($registration, $profile);
         PeriodRequirement::factory()->create([
-            'period_id' => $period->id,
-            'requirement_id' => Requirement::factory()->create()->id,
-            'is_required' => true,
+            'periode_id' => $period->id,
+            'persyaratan_id' => Requirement::factory()->create()->id,
+            'wajib' => true,
         ]);
 
         try {
@@ -120,9 +120,9 @@ final class RegistrationSubmissionTest extends TestCase
     {
         [$participant, $period, $category, $profile] = $this->context(outside: true);
         $registration = Registration::factory()->for($participant, 'participant')->create([
-            'period_id' => $period->id,
-            'category_id' => $category->id,
-            'outside_warning_confirmed' => false,
+            'periode_id' => $period->id,
+            'kategori_id' => $category->id,
+            'konfirmasi_peringatan_luar' => false,
         ]);
         $this->markEligible($registration, $profile);
 
@@ -132,36 +132,36 @@ final class RegistrationSubmissionTest extends TestCase
     public function test_submission_records_immutable_snapshots_consent_and_is_idempotent(): void
     {
         [$participant, $period, $category, $profile] = $this->context();
-        $registration = Registration::factory()->for($participant, 'participant')->create(['period_id' => $period->id, 'category_id' => $category->id]);
+        $registration = Registration::factory()->for($participant, 'participant')->create(['periode_id' => $period->id, 'kategori_id' => $category->id]);
         $this->markEligible($registration, $profile);
         $service = app(SubmissionService::class);
-        $originalName = $profile->full_name;
+        $originalName = $profile->nama_lengkap;
 
         $first = $service->submit($registration, $participant, 'truth-v1', 'request-token-1');
-        $profile->update(['full_name' => 'Nama Setelah Pengiriman']);
+        $profile->update(['nama_lengkap' => 'Nama Setelah Pengiriman']);
         $second = $service->submit($registration->fresh(), $participant, 'truth-v1', 'request-token-1');
 
         self::assertTrue($first->is($second));
         self::assertSame(ApplicationStatus::Submitted, $registration->fresh()->status);
-        self::assertSame($originalName, $first->profile_snapshot['full_name']);
-        self::assertTrue((bool) data_get($first->application_snapshot, 'eligibility_snapshot.eligible'));
-        self::assertSame('truth-v1', $first->declaration_version);
-        self::assertSame(1, Consent::where('type', 'truth_declaration')->count());
+        self::assertSame($originalName, $first->snapshot_profil['nama_lengkap']);
+        self::assertTrue((bool) data_get($first->snapshot_pendaftaran, 'eligibility_snapshot.eligible'));
+        self::assertSame('truth-v1', $first->versi_pernyataan);
+        self::assertSame(1, Consent::where('jenis', 'truth_declaration')->count());
         self::assertSame(1, $registration->submissions()->count());
         self::assertSame(1, $registration->statusHistories()->count());
-        self::assertMatchesRegularExpression('/^UD1-\d{4}-0001$/', $registration->fresh()->code);
+        self::assertMatchesRegularExpression('/^UD1-\d{4}-0001$/', $registration->fresh()->kode);
     }
 
     public function test_wizard_and_submit_routes_enforce_owner_and_declaration(): void
     {
         [$participant, $period, $category] = $this->context();
         $other = User::factory()->participant()->create();
-        $registration = Registration::factory()->for($participant, 'participant')->create(['period_id' => $period->id, 'category_id' => $category->id]);
+        $registration = Registration::factory()->for($participant, 'participant')->create(['periode_id' => $period->id, 'kategori_id' => $category->id]);
 
-        $this->actingAs($participant)->get(route('participant.registrations.create'))->assertOk()->assertSee('Registrasi UD-UPKP');
-        $this->actingAs($other)->get(route('participant.registrations.show', $registration))->assertForbidden();
-        $this->actingAs($participant)->post(route('participant.registrations.submit', $registration), [
-            'declaration_version' => 'truth-v1',
+        $this->actingAs($participant)->get(route('participant.pendaftaran.create'))->assertOk()->assertSee('Registrasi UD-UPKP');
+        $this->actingAs($other)->get(route('participant.pendaftaran.show', $registration))->assertForbidden();
+        $this->actingAs($participant)->post(route('participant.pendaftaran.submit', $registration), [
+            'versi_pernyataan' => 'truth-v1',
             'request_token' => 'request-token-123456',
         ])->assertSessionHasErrors('declaration_accepted');
     }
@@ -170,18 +170,18 @@ final class RegistrationSubmissionTest extends TestCase
     private function context(bool $outside = false): array
     {
         $participant = User::factory()->participant()->create();
-        $education = EducationLevel::create(['code' => 'slta', 'name' => 'SLTA', 'sort_order' => 2]);
-        $rank = RankGrade::create(['code' => 'ii-d', 'name' => 'Pengatur Tingkat I', 'grade' => 'II/d', 'sort_order' => 8]);
-        $echelon = Echelon::create(['code' => 'IV.a', 'minimum_grade' => 'III/b', 'maximum_grade' => 'III/d', 'sort_order' => 1]);
+        $education = EducationLevel::create(['kode' => 'slta', 'nama' => 'SLTA', 'urutan' => 2]);
+        $rank = RankGrade::create(['kode' => 'ii-d', 'nama' => 'Pengatur Tingkat I', 'golongan' => 'II/d', 'urutan' => 8]);
+        $echelon = Echelon::create(['kode' => 'IV.a', 'golongan_minimum' => 'III/b', 'golongan_maksimum' => 'III/d', 'urutan' => 1]);
         $factory = ParticipantProfile::factory()->for($participant, 'user');
         $profile = ($outside ? $factory->outside() : $factory)->create([
-            'education_level_id' => $education->id,
-            'rank_grade_id' => $rank->id,
-            'rank_tmt' => now()->subYears(3),
-            'echelon_id' => $echelon->id,
+            'jenjang_pendidikan_id' => $education->id,
+            'pangkat_golongan_id' => $rank->id,
+            'tmt_pangkat' => now()->subYears(3),
+            'eselon_id' => $echelon->id,
         ]);
-        $period = RegistrationPeriod::factory()->create(['is_active' => true]);
-        $category = ExamCategory::factory()->create(['code' => 'ud-i']);
+        $period = RegistrationPeriod::factory()->create(['aktif' => true]);
+        $category = ExamCategory::factory()->create(['kode' => 'ud-i']);
 
         return [$participant, $period, $category, $profile];
     }
@@ -192,43 +192,43 @@ final class RegistrationSubmissionTest extends TestCase
         $result = app(EligibilityEvaluator::class)->evaluate(
             $profile->fresh(['educationLevel', 'rankGrade', 'echelonReference']),
             $registration->category,
-            data_get($registration->draft_data, 'paper_title'),
-            $registration->degree_matches_position,
+            data_get($registration->data_draf, 'paper_title'),
+            $registration->pendidikan_sesuai_jabatan,
             CarbonImmutable::now('Asia/Jayapura'),
         );
         $registration->update([
-            'eligibility_result' => $result->toArray(),
-            'eligibility_checked_at' => $result->evaluatedAt,
-            'eligibility_fingerprint' => app(EligibilityFingerprint::class)->for($profile->fresh(), $registration),
+            'hasil_kelayakan' => $result->toArray(),
+            'kelayakan_diperiksa_pada' => $result->evaluatedAt,
+            'sidik_kelayakan' => app(EligibilityFingerprint::class)->for($profile->fresh(), $registration),
         ]);
     }
 
     private function eligibilityPayload(ParticipantProfile $profile, RegistrationPeriod $period, ExamCategory $category): array
     {
         return [
-            'period_id' => $period->id,
-            'category_id' => $category->id,
-            'full_name' => $profile->full_name,
-            'title' => $profile->title,
-            'birth_place' => $profile->birth_place,
-            'birth_date' => $profile->birth_date->format('Y-m-d'),
-            'education_level_id' => $profile->education_level_id,
-            'rank_grade_id' => $profile->rank_grade_id,
-            'rank_decree_number' => $profile->rank_decree_number,
-            'rank_decree_date' => $profile->rank_decree_date->format('Y-m-d'),
-            'rank_tmt' => $profile->rank_tmt->format('Y-m-d'),
-            'rank_decree_signatory' => $profile->rank_decree_signatory,
-            'position' => $profile->position,
-            'holds_position' => $profile->holds_position ? '1' : '0',
-            'position_tmt' => $profile->position_tmt?->format('Y-m-d'),
-            'echelon_id' => $profile->echelon_id,
-            'origin_type' => $profile->origin_type,
-            'institution_id' => $profile->institution_id,
-            'work_unit_id' => $profile->work_unit_id,
-            'outside_institution_name' => $profile->outside_institution_name,
-            'outside_work_unit_name' => $profile->outside_work_unit_name,
-            'whatsapp' => $profile->whatsapp,
-            'is_newly_transferred' => $profile->is_newly_transferred ? '1' : '0',
+            'periode_id' => $period->id,
+            'kategori_id' => $category->id,
+            'nama_lengkap' => $profile->nama_lengkap,
+            'gelar' => $profile->gelar,
+            'tempat_lahir' => $profile->tempat_lahir,
+            'tanggal_lahir' => $profile->tanggal_lahir->format('Y-m-d'),
+            'jenjang_pendidikan_id' => $profile->jenjang_pendidikan_id,
+            'pangkat_golongan_id' => $profile->pangkat_golongan_id,
+            'nomor_sk_pangkat' => $profile->nomor_sk_pangkat,
+            'tanggal_sk_pangkat' => $profile->tanggal_sk_pangkat->format('Y-m-d'),
+            'tmt_pangkat' => $profile->tmt_pangkat->format('Y-m-d'),
+            'penandatangan_sk_pangkat' => $profile->penandatangan_sk_pangkat,
+            'jabatan' => $profile->jabatan,
+            'menduduki_jabatan' => $profile->menduduki_jabatan ? '1' : '0',
+            'tmt_jabatan' => $profile->tmt_jabatan?->format('Y-m-d'),
+            'eselon_id' => $profile->eselon_id,
+            'jenis_asal' => $profile->jenis_asal,
+            'instansi_id' => $profile->instansi_id,
+            'unit_kerja_id' => $profile->unit_kerja_id,
+            'nama_instansi_luar' => $profile->nama_instansi_luar,
+            'nama_unit_kerja_luar' => $profile->nama_unit_kerja_luar,
+            'nomor_whatsapp' => $profile->nomor_whatsapp,
+            'pegawai_baru_mutasi' => $profile->pegawai_baru_mutasi ? '1' : '0',
         ];
     }
 }

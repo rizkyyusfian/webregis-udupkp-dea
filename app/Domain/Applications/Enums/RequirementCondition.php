@@ -6,7 +6,7 @@ enum RequirementCondition: string
 {
     case Always = 'always';
     case NewlyTransferred = 'newly_transferred';
-    case HoldsPosition = 'holds_position';
+    case HoldsPosition = 'menduduki_jabatan';
     case OutsideInstitution = 'outside_institution';
 
     public function label(): string

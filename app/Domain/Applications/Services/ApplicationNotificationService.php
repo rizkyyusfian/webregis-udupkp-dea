@@ -11,8 +11,7 @@ final class ApplicationNotificationService
     public function statusChanged(Registration $registration, ApplicationStatus $status): void
     {
         $content = match ($status) {
-            ApplicationStatus::UnderReview => ['Verifikasi dimulai', 'Pengajuan Anda sedang diperiksa oleh Administrator BKDD.'],
-            ApplicationStatus::RevisionRequired => ['Perbaikan diperlukan', 'Pengajuan memerlukan perbaikan. Buka rincian pengajuan untuk melihat item dan catatan yang harus diperbaiki.'],
+            ApplicationStatus::RevisionRequired => ['Perbaikan diperlukan', 'Pengajuan memerlukan perbaikan. Buka rincian pengajuan untuk melihat catatan Administrator BKDD.'],
             ApplicationStatus::Resubmitted => ['Perbaikan telah dikirim', 'Perbaikan pengajuan berhasil dikirim dan menunggu pemeriksaan berikutnya.'],
             ApplicationStatus::Verified => ['Registrasi terverifikasi', 'Pengajuan telah terverifikasi. Bukti Registrasi kini dapat diunduh.'],
             ApplicationStatus::Ineligible => ['Pengajuan tidak memenuhi syarat', 'Hasil pemeriksaan menyatakan pengajuan tidak memenuhi syarat. Lihat riwayat untuk keterangannya.'],
@@ -22,11 +21,11 @@ final class ApplicationNotificationService
         };
 
         InAppNotification::create([
-            'user_id' => $registration->participant_id,
-            'registration_id' => $registration->id,
-            'type' => $status->value,
-            'title' => $content[0],
-            'message' => $content[1],
+            'pengguna_id' => $registration->peserta_id,
+            'pendaftaran_id' => $registration->id,
+            'jenis' => $status->value,
+            'judul' => $content[0],
+            'pesan' => $content[1],
         ]);
     }
 }
