@@ -52,15 +52,29 @@ final class RegistrationSubmissionTest extends TestCase
         self::assertSame([], $registration->data_draf);
         self::assertTrue((bool) data_get($registration->hasil_kelayakan, 'eligible'));
         $currentProfile = $participant->participantProfile()->firstOrFail();
+        self::assertSame($payload['jabatan'], $currentProfile->jabatan);
         self::assertSame($registration->sidik_kelayakan, app(EligibilityFingerprint::class)->for($currentProfile, $registration));
         $this->actingAs($participant)->get(route('participant.pendaftaran.create'))->assertSee('4. Unggah dokumen');
+    }
+
+    public function test_registration_form_submits_jabatan_and_combines_rank_with_grade(): void
+    {
+        [$participant] = $this->context();
+
+        $this->actingAs($participant)->get(route('participant.pendaftaran.create'))
+            ->assertOk()
+            ->assertSee('name="jabatan"', false)
+            ->assertDontSee('name="position"', false)
+            ->assertSee('Pangkat dan golongan')
+            ->assertSee('Cari pangkat atau golongan')
+            ->assertDontSee('id="grade-display"', false);
     }
 
     public function test_upkp_level_is_derived_from_education(): void
     {
         [$participant, $period, , $profile] = $this->context();
         $upkp = ExamCategory::factory()->create(['kode' => 'upkp']);
-        $level = UpkpLevel::factory()->create(['kode' => 's-1']);
+        $level = UpkpLevel::factory()->create(['kode' => 's-2']);
         $education = EducationLevel::create(['kode' => 's-1', 'nama' => 'S-1', 'urutan' => 6]);
         $profile->update([
             'jenjang_pendidikan_id' => $education->id,
@@ -69,12 +83,18 @@ final class RegistrationSubmissionTest extends TestCase
             'eselon_id' => null,
         ]);
 
+        $this->actingAs($participant)->get(route('participant.pendaftaran.create'))
+            ->assertOk()
+            ->assertSee('data-upkp-label="UPKP S-2"', false)
+            ->assertSee('data-upkp-level="s-2"', false);
+
         $this->actingAs($participant)->post(route('participant.pendaftaran.check'), [
             ...$this->eligibilityPayload($profile->fresh(), $period, $upkp),
             'category_data' => ['paper_title' => 'Makalah UPKP'],
         ])->assertSessionHasNoErrors();
 
         self::assertSame($level->id, Registration::firstOrFail()->jenjang_upkp_id);
+        self::assertSame('s-2', data_get(Registration::firstOrFail()->hasil_kelayakan, 'upkp_level_code'));
     }
 
     public function test_database_rejects_a_second_active_registration_for_same_participant_and_period(): void

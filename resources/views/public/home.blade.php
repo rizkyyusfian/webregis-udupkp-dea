@@ -120,7 +120,7 @@
                                     <tbody>@foreach($upkpRanks as [$education, $rank])<tr><th scope="row">{{ $education }}</th><td>{{ $rank }}</td></tr>@endforeach</tbody>
                                 </table>
                             </div>
-                            <p class="small text-secondary fst-italic mt-3 mb-4">Jenjang UPKP ditentukan otomatis dari pendidikan terakhir. Pemilik ijazah D-IV/S-1 yang menduduki jabatan wajib menyatakan ijazahnya sesuai dengan jabatan.</p>
+                            <p class="small text-secondary fst-italic mt-3 mb-4">Jenjang UPKP ditentukan otomatis satu tingkat di atas pendidikan terakhir. Contoh: pendidikan terakhir S-1 mengikuti UPKP S-2. Peserta UPKP D-IV/S-1 yang menduduki jabatan wajib menyatakan kesesuaian ijazah dengan jabatannya.</p>
                         </section>
                         <section>
                             <h4 class="h5 text-primary mb-3">B. Berkas Digital</h4>
@@ -132,7 +132,7 @@
                                 <li>Rekomendasi atau surat izin belajar dari Bupati Sorong — PDF, maksimal 5 MB.</li>
                                 <li>Screenshot profil web <a href="https://pddikti.kemdiktisaintek.go.id/" target="_blank" rel="noopener noreferrer">PDDIKTI</a> — JPG/PNG, maksimal 2 MB; untuk D-III, D-IV/S-1, S-2, dan S-3.</li>
                                 <li>Pas foto terbaru berlatar merah dengan pakaian khaki — JPG/PNG, maksimal 2 MB.</li>
-                                <li>Makalah — PDF, maksimal 5 MB; khusus UPKP D-IV/S-1, S-2, dan S-3.</li>
+                                <li>Makalah — PDF, maksimal 5 MB; khusus UPKP S-1, S-2, dan S-3.</li>
                                 <li>Biodata peserta dibuat otomatis dari data yang diisi pada formulir.</li>
                                 <li>Peserta dari luar Instansi Pemerintah Kabupaten Sorong wajib melampirkan ANJAB, ABK, dan RPJMD instansi asal.</li>
                             </ul>

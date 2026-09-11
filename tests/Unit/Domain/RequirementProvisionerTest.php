@@ -40,7 +40,7 @@ final class RequirementProvisionerTest extends TestCase
             ->get();
         self::assertTrue($papers->contains(fn (PeriodRequirement $row): bool => $row->category?->kode === 'ud-ii' && $row->jenjang_upkp_id === null));
         self::assertSame(
-            ['d-iv', 's-1', 's-2', 's-3'],
+            ['s-1', 's-2', 's-3'],
             $papers->where('category.kode', 'upkp')->pluck('upkpLevel.kode')->sort()->values()->all(),
         );
 

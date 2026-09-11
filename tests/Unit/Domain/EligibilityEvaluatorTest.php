@@ -64,11 +64,11 @@ final class EligibilityEvaluatorTest extends TestCase
     }
 
     #[DataProvider('upkpCases')]
-    public function test_upkp_derives_level_and_enforces_rank_ceiling(string $education, string $allowedGrade, string $tooHighGrade): void
+    public function test_upkp_derives_next_level_and_enforces_its_rank_ceiling(string $education, string $target, string $allowedGrade, string $tooHighGrade): void
     {
         $allowed = $this->evaluate('upkp', $allowedGrade, '2020-01-01', $education, false, null, $this->paperFor($education));
         self::assertTrue($allowed->eligible);
-        self::assertSame($education, $allowed->upkpLevelCode);
+        self::assertSame($target, $allowed->upkpLevelCode);
 
         $tooHigh = $this->evaluate('upkp', $tooHighGrade, '2020-01-01', $education, false, null, $this->paperFor($education));
         self::assertFalse($tooHigh->eligible);
@@ -77,22 +77,29 @@ final class EligibilityEvaluatorTest extends TestCase
     public static function upkpCases(): array
     {
         return [
-            ['sltp', 'I/b', 'I/c'],
-            ['slta', 'I/d', 'II/a'],
-            ['d-i', 'I/d', 'II/a'],
-            ['d-ii', 'II/a', 'II/b'],
-            ['d-iii', 'II/b', 'II/c'],
-            ['d-iv', 'II/d', 'III/a'],
-            ['s-1', 'II/d', 'III/a'],
-            ['s-2', 'III/a', 'III/b'],
-            ['s-3', 'III/b', 'III/c'],
+            ['sltp', 'slta', 'I/d', 'II/a'],
+            ['slta', 'd-i', 'I/d', 'II/a'],
+            ['d-i', 'd-ii', 'II/a', 'II/b'],
+            ['d-ii', 'd-iii', 'II/b', 'II/c'],
+            ['d-iii', 'd-iv', 'II/d', 'III/a'],
+            ['d-iv', 's-1', 'II/d', 'III/a'],
+            ['s-1', 's-2', 'III/a', 'III/b'],
+            ['s-2', 's-3', 'III/b', 'III/c'],
         ];
     }
 
-    public function test_upkp_d_iv_or_s_one_position_holder_declares_degree_relevance(): void
+    public function test_upkp_s_three_has_no_following_level(): void
     {
-        self::assertFalse($this->evaluate('upkp', 'II/d', '2020-01-01', 's-1', true, 'IV.a', 'Makalah', false)->eligible);
-        self::assertTrue($this->evaluate('upkp', 'II/d', '2020-01-01', 's-1', true, 'IV.a', 'Makalah', true)->eligible);
+        $result = $this->evaluate('upkp', 'III/b', '2020-01-01', 's-3', false);
+
+        self::assertFalse($result->eligible);
+        self::assertNull($result->upkpLevelCode);
+    }
+
+    public function test_upkp_d_iv_or_s_one_target_position_holder_declares_degree_relevance(): void
+    {
+        self::assertFalse($this->evaluate('upkp', 'II/d', '2020-01-01', 'd-iv', true, 'IV.a', 'Makalah', false)->eligible);
+        self::assertTrue($this->evaluate('upkp', 'II/d', '2020-01-01', 'd-iv', true, 'IV.a', 'Makalah', true)->eligible);
     }
 
     private function evaluate(
@@ -137,6 +144,8 @@ final class EligibilityEvaluatorTest extends TestCase
 
     private function paperFor(string $educationCode): ?string
     {
-        return in_array($educationCode, ['d-iv', 's-1', 's-2', 's-3'], true) ? 'Makalah UPKP' : null;
+        $target = EligibilityEvaluator::UPKP_BY_EDUCATION[$educationCode]['level'] ?? null;
+
+        return in_array($target, ['s-1', 's-2', 's-3'], true) ? 'Makalah UPKP' : null;
     }
 }

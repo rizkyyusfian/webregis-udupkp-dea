@@ -53,11 +53,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const toggleCategoryFields = () => {
             const categoryCode = category?.selectedOptions[0]?.dataset.code;
             const educationOption = education?.selectedOptions[0];
-            const educationCode = educationOption?.dataset.code;
+            const upkpLevelCode = educationOption?.dataset.upkpLevel;
             const isUpkp = categoryCode === 'upkp';
-            const needsPaperTitle = categoryCode === 'ud-ii' || (isUpkp && ['d-iv', 's-1', 's-2', 's-3'].includes(educationCode));
+            const needsPaperTitle = categoryCode === 'ud-ii' || (isUpkp && ['s-1', 's-2', 's-3'].includes(upkpLevelCode));
             const holdsPosition = registrationForm.querySelector('[name="menduduki_jabatan"]:checked')?.value === '1';
-            const needsDegreeDeclaration = isUpkp && ['d-iv', 's-1'].includes(educationCode) && holdsPosition;
+            const needsDegreeDeclaration = isUpkp && ['d-iv', 's-1'].includes(upkpLevelCode) && holdsPosition;
 
             derivedUpkpGroup.hidden = !isUpkp;
             if (derivedUpkp) derivedUpkp.value = isUpkp ? (educationOption?.dataset.upkpLabel || 'Pilih pendidikan terakhir') : '';
@@ -151,11 +151,6 @@ document.addEventListener('DOMContentLoaded', () => {
     profileForm.addEventListener('change', (event) => {
         if (['jenis_asal', 'menduduki_jabatan', 'instansi_id'].includes(event.target.name)) {
             toggleProfileFields();
-        }
-        if (event.target.name === 'pangkat_golongan_id') {
-            const grade = event.target.selectedOptions[0]?.dataset.grade || '';
-            const display = profileForm.querySelector('[data-rank-grade-display]');
-            if (display) display.value = grade;
         }
     });
     toggleProfileFields();

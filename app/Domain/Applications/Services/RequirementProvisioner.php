@@ -75,7 +75,7 @@ final class RequirementProvisioner
         foreach (['d-iii', 'd-iv', 's-1', 's-2', 's-3'] as $level) {
             $add('pddikti', 'upkp', $level, RequirementCondition::Always);
         }
-        foreach (['d-iv', 's-1', 's-2', 's-3'] as $level) {
+        foreach (['s-1', 's-2', 's-3'] as $level) {
             $add('makalah', 'upkp', $level, RequirementCondition::Always);
         }
 

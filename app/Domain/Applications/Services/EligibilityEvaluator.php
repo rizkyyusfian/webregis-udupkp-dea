@@ -14,15 +14,14 @@ final class EligibilityEvaluator
 {
     /** @var array<string, array{level: string, max_grade: string}> */
     public const UPKP_BY_EDUCATION = [
-        'sltp' => ['level' => 'sltp', 'max_grade' => 'I/b'],
-        'slta' => ['level' => 'slta', 'max_grade' => 'I/d'],
-        'd-i' => ['level' => 'd-i', 'max_grade' => 'I/d'],
-        'd-ii' => ['level' => 'd-ii', 'max_grade' => 'II/a'],
-        'd-iii' => ['level' => 'd-iii', 'max_grade' => 'II/b'],
-        'd-iv' => ['level' => 'd-iv', 'max_grade' => 'II/d'],
-        's-1' => ['level' => 's-1', 'max_grade' => 'II/d'],
-        's-2' => ['level' => 's-2', 'max_grade' => 'III/a'],
-        's-3' => ['level' => 's-3', 'max_grade' => 'III/b'],
+        'sltp' => ['level' => 'slta', 'max_grade' => 'I/d'],
+        'slta' => ['level' => 'd-i', 'max_grade' => 'I/d'],
+        'd-i' => ['level' => 'd-ii', 'max_grade' => 'II/a'],
+        'd-ii' => ['level' => 'd-iii', 'max_grade' => 'II/b'],
+        'd-iii' => ['level' => 'd-iv', 'max_grade' => 'II/d'],
+        'd-iv' => ['level' => 's-1', 'max_grade' => 'II/d'],
+        's-1' => ['level' => 's-2', 'max_grade' => 'III/a'],
+        's-2' => ['level' => 's-3', 'max_grade' => 'III/b'],
     ];
 
     private const EDUCATION_ORDER = [
@@ -39,8 +38,9 @@ final class EligibilityEvaluator
     ): EligibilityResult {
         $profile->loadMissing(['educationLevel', 'rankGrade', 'echelonReference']);
         $educationCode = $profile->educationLevel?->kode;
+        $upkpLevelCode = $educationCode ? $this->deriveUpkpLevelCode($profile->educationLevel) : null;
         $requiresPaper = $category->kode === 'ud-ii'
-            || ($category->kode === 'upkp' && in_array($educationCode, ['d-iv', 's-1', 's-2', 's-3'], true));
+            || ($category->kode === 'upkp' && in_array($upkpLevelCode, ['s-1', 's-2', 's-3'], true));
 
         $rules = match ($category->kode) {
             'ud-i' => $this->udOneRules($profile, $educationCode, $asOf),
@@ -52,7 +52,7 @@ final class EligibilityEvaluator
         return new EligibilityResult(
             eligible: collect($rules)->every(fn (EligibilityRuleResult $rule): bool => $rule->passed),
             categoryCode: $category->kode,
-            upkpLevelCode: $category->kode === 'upkp' && $educationCode ? $this->deriveUpkpLevelCode($profile->educationLevel) : null,
+            upkpLevelCode: $category->kode === 'upkp' ? $upkpLevelCode : null,
             requiresPaper: $requiresPaper,
             rules: $rules,
             evaluatedAt: $asOf,
@@ -105,17 +105,18 @@ final class EligibilityEvaluator
     private function upkpRules(ParticipantProfile $profile, ?string $educationCode, ?string $paperTitle, ?bool $degreeMatchesPosition): array
     {
         $mapping = $educationCode ? (self::UPKP_BY_EDUCATION[$educationCode] ?? null) : null;
+        $targetLevel = $mapping['level'] ?? null;
         $currentRankOrder = $profile->rankGrade?->urutan;
         $maximumRankOrder = $mapping ? RankGrade::query()->where('golongan', $mapping['max_grade'])->value('urutan') : null;
         $rankEligible = is_numeric($currentRankOrder) && is_numeric($maximumRankOrder) && (int) $currentRankOrder <= (int) $maximumRankOrder;
-        $needsPositionDeclaration = in_array($educationCode, ['d-iv', 's-1'], true) && $profile->menduduki_jabatan;
+        $needsPositionDeclaration = in_array($targetLevel, ['d-iv', 's-1'], true) && $profile->menduduki_jabatan;
         $positionEligible = ! $needsPositionDeclaration || $degreeMatchesPosition === true;
-        $requiresPaper = in_array($educationCode, ['d-iv', 's-1', 's-2', 's-3'], true);
+        $requiresPaper = in_array($targetLevel, ['s-1', 's-2', 's-3'], true);
         $paperEligible = ! $requiresPaper || filled($paperTitle);
 
         return [
-            new EligibilityRuleResult('education_mapping', $mapping !== null, $mapping ? 'Jenjang UPKP ditentukan dari pendidikan terakhir.' : 'Pendidikan terakhir belum memiliki jenjang UPKP yang sesuai.'),
-            new EligibilityRuleResult('rank_ceiling', $rankEligible, $rankEligible ? 'Pangkat saat ini masih berada dalam batas UPKP.' : 'Pangkat saat ini melebihi batas untuk pendidikan terakhir.'),
+            new EligibilityRuleResult('education_mapping', $mapping !== null, $mapping ? 'Jenjang UPKP tujuan ditentukan satu tingkat di atas pendidikan terakhir.' : 'Tidak ada jenjang UPKP lanjutan untuk pendidikan terakhir ini.'),
+            new EligibilityRuleResult('rank_ceiling', $rankEligible, $rankEligible ? 'Pangkat saat ini masih berada dalam batas jenjang UPKP tujuan.' : 'Pangkat saat ini melebihi batas jenjang UPKP tujuan.'),
             new EligibilityRuleResult('position_relevance', $positionEligible, $positionEligible ? 'Kesesuaian ijazah dan jabatan terpenuhi.' : 'Ijazah D-IV/S-1 harus sesuai dengan jabatan yang diduduki.'),
             new EligibilityRuleResult('paper_title', $paperEligible, $paperEligible ? ($requiresPaper ? 'Judul makalah telah diisi.' : 'Makalah tidak diwajibkan untuk jenjang ini.') : 'Judul makalah wajib diisi untuk jenjang UPKP ini.'),
         ];

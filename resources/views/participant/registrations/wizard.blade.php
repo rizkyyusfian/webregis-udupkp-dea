@@ -30,9 +30,17 @@
             ['tanggal_sk_pangkat', 'Tanggal SK pangkat', 'date', '', 6],
             ['tmt_pangkat', 'TMT pangkat', 'date', '', 6],
         ];
-        $upkpLabels = $educationLevels->mapWithKeys(fn($education) => [$education->kode => 'UPKP '.match($education->kode) {
-            'sltp' => 'SMP/SLTP', 'slta' => 'SMA/SLTA', default => strtoupper($education->kode),
-        }])->all();
+        $upkpMappings = \App\Domain\Applications\Services\EligibilityEvaluator::UPKP_BY_EDUCATION;
+        $upkpLabels = $educationLevels->mapWithKeys(function ($education) use ($upkpMappings) {
+            $target = $upkpMappings[$education->kode]['level'] ?? null;
+
+            return [$education->kode => $target
+                ? 'UPKP '.(\App\Models\UpkpLevel::DEFINITIONS[$target] ?? strtoupper($target))
+                : 'Tidak ada jenjang UPKP lanjutan'];
+        })->all();
+        $upkpTargetCodes = $educationLevels->mapWithKeys(fn ($education) => [
+            $education->kode => $upkpMappings[$education->kode]['level'] ?? '',
+        ])->all();
         $eligibility = $registration?->hasil_kelayakan;
     @endphp
 
