@@ -1,0 +1,569 @@
+.participant-app {
+  --participant-line: var(--border-subtle);
+  --participant-muted: var(--text-muted);
+  --layer-navigation: 1020;
+  --layer-actions: 1010;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--surface-page);
+  color: var(--text-ink);
+  overflow-wrap: anywhere;
+}
+.participant-app main {
+  flex: 1;
+}
+.participant-app .container {
+  max-width: 1160px;
+}
+.participant-app h1, .participant-app .h1, .participant-app h2, .participant-app .h2, .participant-app h3, .participant-app .h3 {
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+.participant-app h1.display-6, .participant-app .display-6.h1 {
+  font-size: 2rem;
+}
+.participant-app h2.h4, .participant-app .h4.h2 {
+  font-size: 1.25rem;
+}
+.participant-app p {
+  text-wrap: pretty;
+  max-width: 72ch;
+}
+.participant-app .lead {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.participant-app .text-secondary {
+  color: var(--participant-muted) !important;
+}
+.participant-app .participant-header {
+  background: transparent;
+  border: 0;
+  padding-block: 2.5rem !important;
+}
+.participant-app .participant-header .container {
+  padding-block: 0 !important;
+}
+.participant-app .card {
+  background: var(--surface);
+  box-shadow: none !important;
+  border: 1px solid var(--participant-line) !important;
+  border-radius: var(--radius-panel);
+}
+.participant-app .info-card {
+  height: auto;
+  border-top: 1px solid var(--participant-line);
+}
+.participant-app .card-header {
+  background: var(--surface);
+}
+.participant-app .profile-section {
+  overflow: visible;
+}
+.participant-app .profile-section .card-header {
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+}
+.participant-app .profile-section .card-header > span {
+  display: none;
+}
+.participant-app .profile-group-title {
+  margin-bottom: 1rem;
+  color: var(--institutional-navy);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.participant-app .profile-group-divider {
+  margin-block: 0.25rem 0;
+  border-color: var(--participant-line);
+  opacity: 1;
+}
+.participant-app .nip-lock {
+  border: 1px solid var(--participant-line);
+  background: var(--surface-page);
+}
+.participant-app .form-control, .participant-app .form-select {
+  min-height: 44px;
+  background-color: var(--surface);
+  border-color: var(--border-control);
+}
+.participant-app .form-control::placeholder {
+  color: var(--text-placeholder);
+  opacity: 1;
+}
+.participant-app .form-label, .participant-app legend.form-label {
+  font-weight: 600;
+}
+.participant-app .form-text {
+  color: var(--participant-muted);
+}
+.participant-app .btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+}
+.participant-app .btn, .participant-app .nav-link {
+  transition: color 160ms ease-out, background-color 160ms ease-out;
+}
+.participant-app .profile-actions {
+  z-index: var(--layer-actions);
+  background: var(--surface-page);
+  backdrop-filter: none;
+}
+.participant-app .profile-section, .participant-app [id^=registration-] {
+  scroll-margin-top: 6rem;
+}
+.participant-app .workflow-card {
+  display: grid;
+  grid-template-columns: minmax(14rem, 0.65fr) minmax(0, 1.35fr);
+  gap: 2rem;
+  align-items: center;
+  border: 1px solid var(--participant-line);
+  border-radius: var(--radius-panel);
+  padding: 1.5rem;
+  background: var(--surface);
+}
+.participant-app .workflow-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: workflow;
+}
+.participant-app .workflow-steps li {
+  position: relative;
+  min-width: 0;
+  padding: 2.2rem 0.75rem 0;
+  color: var(--institutional-navy);
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-align: center;
+  counter-increment: workflow;
+}
+.participant-app .workflow-steps li::before {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--surface);
+  background: var(--institutional-navy);
+  content: counter(workflow);
+  transform: translateX(-50%);
+}
+.participant-app .workflow-steps li::after {
+  position: absolute;
+  top: 0.84rem;
+  left: calc(50% + 1.1rem);
+  width: calc(100% - 2.2rem);
+  height: 1px;
+  background: var(--border-control);
+  content: "";
+}
+.participant-app .workflow-steps li:last-child::after {
+  display: none;
+}
+.participant-app .document-row {
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 1.25rem 0 !important;
+  border-top: 1px solid var(--participant-line) !important;
+}
+.participant-app .document-row:first-child {
+  border-top: 0 !important;
+  padding-top: 0 !important;
+}
+.participant-app .document-guidance {
+  margin: 0.35rem 0 0.8rem;
+  color: var(--participant-muted);
+  font-size: 0.875rem;
+}
+.participant-app .document-requirement {
+  color: var(--participant-muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.participant-app .document-state {
+  margin-bottom: 0.75rem;
+  color: var(--participant-muted);
+  font-size: 0.875rem;
+}
+.participant-app .document-state--success {
+  color: var(--bs-success-text-emphasis);
+}
+.participant-app .document-upload {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: start;
+}
+.participant-app .document-row input[type=file] {
+  width: 100%;
+}
+.participant-app .registration-choice {
+  overflow: visible;
+}
+.participant-app .registration-choice .card-header, .participant-app .registration-documents .card-header {
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+}
+.participant-app .registration-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  border-bottom: 1px solid var(--participant-line);
+  padding-bottom: 1rem;
+}
+.participant-app .registration-period span {
+  color: var(--participant-muted);
+}
+.participant-app .registration-period strong {
+  color: var(--institutional-navy);
+}
+.participant-app .registration-choice__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--participant-line);
+  padding-top: 1.5rem;
+}
+.participant-app .registration-check-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  border: 1px solid var(--participant-line);
+  border-radius: var(--radius-panel);
+  padding: 1.5rem;
+  background: var(--surface);
+}
+.participant-app .eligibility-panel {
+  display: grid;
+  grid-template-columns: minmax(14rem, 0.7fr) minmax(0, 1.3fr);
+  gap: 2rem;
+  border: 1px solid var(--participant-line);
+  border-radius: var(--radius-panel);
+  padding: 1.5rem;
+  background: var(--surface);
+  scroll-margin-top: 6rem;
+}
+.participant-app .eligibility-panel--passed {
+  border-color: var(--bs-success);
+}
+.participant-app .eligibility-panel--failed {
+  border-color: var(--text-danger);
+}
+.participant-app .eligibility-rules {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.participant-app .eligibility-rules li {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  line-height: 1.45;
+}
+.participant-app .eligibility-rules li > span {
+  width: 0.65rem;
+  height: 0.65rem;
+  flex: 0 0 auto;
+  margin-top: 0.35rem;
+  border-radius: 50%;
+  background: var(--border-control);
+}
+.participant-app .eligibility-rules .is-passed > span {
+  background: var(--bs-success);
+}
+.participant-app .eligibility-rules .is-failed > span {
+  background: var(--text-danger);
+}
+.participant-app .modal-content {
+  border: 0;
+  border-radius: var(--radius-panel);
+  box-shadow: 0 1rem 3rem rgba(7, 33, 67, 0.2);
+}
+.participant-app .registration-profile-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-block: 1.5rem;
+  border: 1px solid var(--participant-line);
+  border-radius: var(--radius-panel);
+  padding: 1.25rem 1.5rem;
+  background: var(--surface-muted);
+}
+.participant-app .registration-documents {
+  margin-top: 1.5rem;
+}
+.participant-app .registration-submit-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-top: 1.5rem;
+  border: 1px solid var(--participant-line);
+  border-radius: var(--radius-panel);
+  padding: 1.5rem;
+  background: var(--surface);
+}
+.participant-app .participant-history {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.participant-app .participant-history > li {
+  padding-block: 1rem;
+  border-top: 1px solid var(--participant-line);
+}
+.participant-app [aria-labelledby=notification-title] article > .d-flex {
+  flex-wrap: wrap;
+}
+.participant-app [aria-labelledby=notification-title] article > .d-flex > div {
+  flex: 1 1 240px;
+}
+.participant-app .participant-history .btn {
+  flex-shrink: 0;
+}
+.participant-app .dashboard-primary-action {
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  color: var(--surface);
+  background: var(--institutional-navy);
+}
+.participant-app .dashboard-primary-action h2, .participant-app .dashboard-primary-action .h2 {
+  color: var(--surface);
+}
+.participant-app .dashboard-meta {
+  color: var(--gold-light);
+  font-weight: 600;
+}
+.participant-app .dashboard-description {
+  color: rgba(255, 255, 255, 0.9);
+}
+.participant-app .dashboard-readiness {
+  background: var(--institutional-blue);
+}
+.participant-app .dashboard-readiness h3, .participant-app .dashboard-readiness .h3 {
+  color: var(--gold-light);
+}
+.participant-app .dashboard-readiness dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.7rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+.participant-app .dashboard-readiness dt {
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.78);
+}
+.participant-app .dashboard-readiness dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+  color: var(--surface);
+}
+.participant-app .dashboard-history .participant-history > li:first-child {
+  border-top: 0;
+  padding-top: 0.25rem;
+}
+.participant-app .btn-outline-danger {
+  --bs-btn-color: var(--text-danger);
+  --bs-btn-border-color: var(--text-danger);
+  --bs-btn-hover-bg: var(--text-danger);
+  --bs-btn-hover-border-color: var(--text-danger);
+}
+.participant-app .text-danger {
+  color: var(--text-danger) !important;
+}
+.participant-app details > summary {
+  cursor: pointer;
+  padding-block: 0.75rem;
+  font-weight: 600;
+}
+.participant-app .status-description {
+  font-size: 1.125rem;
+}
+.participant-app .registration-review {
+  margin-top: 1.5rem;
+}
+.participant-app .revision-submit {
+  margin-top: 1.5rem;
+}
+.participant-app .participant-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.participant-app .participant-status > span {
+  width: 0.55rem;
+  height: 0.55rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--border-control);
+}
+.participant-app .participant-status--success > span {
+  background: var(--bs-success);
+}
+.participant-app .participant-status--warning > span {
+  background: var(--institutional-gold);
+}
+.participant-app .participant-status--danger > span {
+  background: var(--text-danger);
+}
+.participant-app .participant-status--primary > span, .participant-app .participant-status--info > span {
+  background: var(--institutional-blue);
+}
+.participant-app .participant-nav {
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-navigation);
+  background: var(--surface);
+  border-bottom: 1px solid var(--participant-line);
+}
+.participant-app .navbar {
+  min-height: 80px;
+}
+.participant-app .navbar-brand {
+  color: var(--institutional-navy);
+  font-size: 1rem;
+  margin-right: 0.5rem;
+}
+.participant-app .brand-caption {
+  color: var(--participant-muted);
+  font-size: 0.75rem;
+  display: block;
+}
+.participant-app .participant-brand {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--institutional-navy);
+  color: var(--gold-light);
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+.participant-app .nav-link {
+  color: var(--participant-muted);
+  font-weight: 600;
+  padding-block: 0.8rem;
+}
+.participant-app .nav-link.active {
+  color: var(--institutional-navy);
+  text-decoration: underline;
+  text-decoration-color: var(--gold-ink);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.7rem;
+}
+.participant-app .participant-footer {
+  border-top: 1px solid var(--participant-line);
+  padding: 1.5rem 0;
+  font-size: 0.85rem;
+  color: var(--participant-muted);
+}
+@media (max-width: 575.98px) {
+  .participant-app h1.display-6, .participant-app .display-6.h1 {
+    font-size: 1.65rem;
+  }
+  .participant-app .participant-header {
+    padding-block: 1.75rem !important;
+  }
+  .participant-app .card-body {
+    padding: 1.25rem !important;
+  }
+  .participant-app .navbar-brand {
+    font-size: 0.875rem;
+    gap: 0.5rem !important;
+  }
+  .participant-app .participant-brand {
+    width: 32px;
+    height: 36px;
+  }
+  .participant-app .participant-history .d-flex, .participant-app .document-row > .d-flex {
+    flex-wrap: wrap;
+  }
+  .participant-app .dashboard-primary-action .btn {
+    width: 100%;
+  }
+  .participant-app .dashboard-readiness dl > div {
+    align-items: flex-start;
+  }
+  .participant-app .dashboard-history .participant-history .btn {
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+  .participant-app .profile-actions {
+    position: static;
+  }
+  .participant-app .registration-choice__actions .btn, .participant-app .registration-profile-summary .btn, .participant-app .registration-submit-panel > .btn {
+    width: 100%;
+  }
+  .participant-app .registration-profile-summary, .participant-app .registration-submit-panel, .participant-app .registration-check-action {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .participant-app .registration-check-action .btn {
+    width: 100%;
+  }
+  .participant-app .eligibility-panel {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  .participant-app .document-upload {
+    grid-template-columns: 1fr;
+  }
+  .participant-app .document-upload .btn {
+    width: 100%;
+  }
+  .participant-app .workflow-card {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  .participant-app .workflow-steps {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+  .participant-app .workflow-steps li {
+    min-height: 1.75rem;
+    padding: 0.2rem 0 0.2rem 2.5rem;
+    text-align: left;
+  }
+  .participant-app .workflow-steps li::before {
+    top: 0;
+    left: 0;
+    transform: none;
+  }
+  .participant-app .workflow-steps li::after {
+    top: 2rem;
+    bottom: auto;
+    left: 0.85rem;
+    width: 1px;
+    height: 0.65rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .participant-app .btn, .participant-app .nav-link {
+    transition: none;
+  }
+}

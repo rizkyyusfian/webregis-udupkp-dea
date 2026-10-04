@@ -1,0 +1,974 @@
+h1, .h1, h2, .h2, h3, .h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.hero-supporting {
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.btn,
+.navbar-toggler,
+.page-link {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn {
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  transition: color 160ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out;
+}
+
+.nav-link {
+  min-height: 44px;
+}
+
+.form-control, .form-select {
+  min-height: 44px;
+  border-color: var(--border-control);
+}
+
+.form-control::placeholder {
+  color: var(--text-placeholder);
+  opacity: 1;
+}
+
+.form-label, legend.form-label {
+  color: var(--text-ink);
+  font-weight: 650;
+}
+
+.form-text {
+  color: var(--text-muted);
+}
+
+.text-danger {
+  color: var(--text-danger) !important;
+}
+
+.btn-outline-danger {
+  --bs-btn-color: var(--text-danger);
+  --bs-btn-border-color: var(--text-danger);
+  --bs-btn-hover-bg: var(--text-danger);
+  --bs-btn-hover-border-color: var(--text-danger);
+}
+
+.badge {
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.pagination {
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.page-link {
+  border-radius: var(--radius-sm);
+}
+
+.card {
+  box-shadow: none !important;
+}
+
+.auth-panel {
+  max-width: 40rem;
+}
+
+.privacy-content {
+  max-width: 53rem;
+}
+
+.footer-context {
+  color: var(--gold-light);
+  font-weight: 700;
+}
+
+.admin-review-summary {
+  top: 1.5rem;
+}
+
+.account-table {
+  min-width: 46rem;
+}
+
+.account-table td:first-child {
+  min-width: 13rem;
+}
+
+.account-table td:nth-child(2) {
+  min-width: 8rem;
+}
+
+.account-edit-form {
+  width: min(28rem, 100vw - 4rem);
+  min-width: 16rem;
+}
+
+.combobox {
+  position: relative;
+}
+
+.combobox-enhanced [data-combobox-select] {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+}
+
+.combobox-listbox {
+  position: absolute;
+  z-index: 1050;
+  top: calc(100% + 0.3rem);
+  right: 0;
+  left: 0;
+  max-height: 18rem;
+  overflow-y: auto;
+  padding: 0.35rem;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: 0 0.75rem 2rem rgba(11, 37, 69, 0.16);
+}
+
+.combobox-option {
+  display: block;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 0;
+  border-radius: 0.35rem;
+  color: var(--text-ink);
+  background: transparent;
+  text-align: left;
+}
+
+.combobox-option:hover, .combobox-option[aria-selected=true] {
+  color: var(--institutional-navy);
+  background: var(--surface-muted);
+}
+
+.combobox-no-results {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  color: var(--text-muted);
+}
+
+.institutional-logo {
+  display: block;
+  width: 46px;
+  height: 48px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+:is(.participant-app, .admin-app) {
+  background: var(--surface-page);
+  color: var(--text-ink);
+  line-height: 1.55;
+}
+:is(.participant-app, .admin-app) main {
+  min-width: 0;
+}
+:is(.participant-app, .admin-app) main > section {
+  padding-block: 2.5rem !important;
+}
+:is(.participant-app, .admin-app) main > section + section {
+  padding-top: 0 !important;
+}
+:is(.participant-app, .admin-app) main h1, :is(.participant-app, .admin-app) main .h1 {
+  margin-bottom: 0.6rem;
+  color: var(--institutional-navy);
+  font-size: 2rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+:is(.participant-app, .admin-app) main h2, :is(.participant-app, .admin-app) main .h2 {
+  letter-spacing: -0.015em;
+}
+:is(.participant-app, .admin-app) main p {
+  max-width: 72ch;
+}
+:is(.participant-app, .admin-app) .lead {
+  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+:is(.participant-app, .admin-app) .text-secondary {
+  color: var(--text-muted) !important;
+}
+:is(.participant-app, .admin-app) .card {
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+:is(.participant-app, .admin-app) .card-header {
+  border-bottom-color: var(--border-subtle);
+  background: var(--surface);
+}
+:is(.participant-app, .admin-app) .card-body > :last-child {
+  margin-bottom: 0;
+}
+:is(.participant-app, .admin-app) .alert {
+  border-radius: var(--radius-panel);
+}
+:is(.participant-app, .admin-app) .table-responsive {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+:is(.participant-app, .admin-app) .table {
+  margin-bottom: 0;
+  --bs-table-bg: transparent;
+}
+:is(.participant-app, .admin-app) .table > :not(caption) > * > * {
+  padding: 0.9rem 1rem;
+  border-bottom-color: var(--border-subtle);
+  vertical-align: middle;
+}
+:is(.participant-app, .admin-app) .table thead th {
+  color: var(--institutional-navy);
+  background: var(--surface-muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+:is(.participant-app, .admin-app) .table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+:is(.participant-app, .admin-app) details > summary {
+  cursor: pointer;
+}
+
+.admin-app .admin-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 72px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.admin-app .admin-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 1040;
+  display: flex;
+  width: min(18rem, 88vw);
+  flex-direction: column;
+  border-inline-end: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  background: var(--institutional-navy);
+  box-shadow: 1rem 0 2.5rem rgba(11, 37, 69, 0.18);
+  transform: translateX(-105%);
+  transition: transform 180ms ease-out, width 180ms ease-out;
+}
+.admin-app .admin-brand {
+  display: flex;
+  min-height: 92px;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1rem 1.1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+  text-decoration: none;
+}
+.admin-app .admin-brand:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
+.admin-app .admin-brand .institutional-logo {
+  width: 48px;
+  height: 52px;
+}
+.admin-app .admin-brand strong, .admin-app .admin-brand small, .admin-app .admin-brand .small {
+  display: block;
+  line-height: 1.25;
+}
+.admin-app .admin-brand small, .admin-app .admin-brand .small {
+  margin-top: 0.2rem;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.72rem;
+}
+.admin-app .admin-nav {
+  display: grid;
+  gap: 0.35rem;
+  flex: 1;
+  align-content: start;
+  overflow-y: auto;
+  padding: 1rem 0.75rem;
+}
+.admin-app .admin-nav-link, .admin-app .admin-sidebar-collapse {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.7rem 0.85rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: rgba(255, 255, 255, 0.78);
+  background: transparent;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+.admin-app .admin-nav-link:hover, .admin-app .admin-nav-link:focus-visible, .admin-app .admin-nav-link.active {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+.admin-app .admin-nav-link.active {
+  box-shadow: inset 3px 0 0 var(--institutional-gold);
+}
+.admin-app .admin-nav-icon {
+  display: inline-grid;
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: 0 0 1.35rem;
+  place-items: center;
+}
+.admin-app .admin-nav-icon svg, .admin-app .admin-topbar svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.admin-app .admin-sidebar-collapse {
+  justify-content: center;
+  width: calc(100% - 1.5rem);
+  margin: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0;
+}
+.admin-app .admin-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1035;
+  border: 0;
+  background: rgba(4, 16, 33, 0.56);
+}
+.admin-app .admin-shell[data-mobile-sidebar-open] .admin-sidebar {
+  transform: translateX(0);
+}
+.admin-app .admin-topbar {
+  grid-row: 1;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem clamp(1rem, 2.5vw, 2rem);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface);
+}
+.admin-app .admin-topbar-start, .admin-app .admin-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.admin-app .admin-topbar-start strong, .admin-app .admin-topbar-start small, .admin-app .admin-topbar-start .small {
+  display: block;
+}
+.admin-app .admin-topbar-start small, .admin-app .admin-topbar-start .small {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+.admin-app .admin-topbar-actions .btn {
+  gap: 0.45rem;
+}
+.admin-app .admin-mobile-menu {
+  gap: 0.4rem;
+}
+.admin-app main {
+  grid-row: 2;
+}
+.admin-app main > section > .container, .admin-app main > section > .container-fluid, .admin-app main > section > .container-sm, .admin-app main > section > .container-md, .admin-app main > section > .container-lg, .admin-app main > section > .container-xl, .admin-app main > section > .container-xxl, .admin-app main > .container {
+  width: 100%;
+  max-width: none;
+  padding-inline: clamp(1rem, 2.6vw, 2.5rem);
+}
+.admin-app .admin-flash {
+  padding: 1rem clamp(1rem, 2.6vw, 2.5rem) 0;
+}
+.admin-app .admin-page {
+  width: 100%;
+  padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1rem, 2.6vw, 2.5rem) 3rem;
+}
+.admin-app .admin-page-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.admin-app .admin-page-heading h1, .admin-app .admin-page-heading .h1 {
+  margin: 0;
+}
+.admin-app .admin-page-heading > div > p {
+  margin: 0.35rem 0 0;
+  color: var(--text-muted);
+}
+.admin-app .eyebrow {
+  color: var(--gold-ink);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.admin-app .period-chip {
+  display: grid;
+  width: fit-content;
+  min-width: 15rem;
+  gap: 0.1rem;
+  margin-top: 0.85rem;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--institutional-gold);
+  background: var(--surface);
+}
+.admin-app .period-chip span, .admin-app .period-chip small, .admin-app .period-chip .small {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+.admin-app .metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.admin-app .metric-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+  min-height: 8rem;
+  align-content: center;
+  padding: 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+.admin-app .metric-icon {
+  grid-row: 1/3;
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--institutional-navy);
+  background: var(--surface-muted);
+}
+.admin-app .metric-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.admin-app .metric-card span:nth-child(2) {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+.admin-app .metric-card strong {
+  color: var(--institutional-navy);
+  font-size: 1.65rem;
+  line-height: 1;
+}
+.admin-app .dashboard-grid, .admin-app .reference-grid {
+  display: grid;
+  gap: 1rem;
+}
+.admin-app .admin-section-card .card-body {
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+.admin-app .section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.admin-app .section-heading h2, .admin-app .section-heading .h2 {
+  margin: 0;
+  color: var(--institutional-navy);
+  font-size: 1.1rem;
+}
+.admin-app .section-heading p {
+  margin: 0.2rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.admin-app .summary-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-app .summary-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.admin-app .summary-list li span {
+  color: var(--text-muted);
+}
+.admin-app .dashboard-queue-list {
+  display: grid;
+}
+.admin-app .queue-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--border-subtle);
+  color: inherit;
+  text-decoration: none;
+}
+.admin-app .queue-item:hover strong {
+  color: var(--institutional-blue);
+  text-decoration: underline;
+}
+.admin-app .queue-person strong, .admin-app .queue-person small, .admin-app .queue-person .small {
+  display: block;
+}
+.admin-app .queue-person small, .admin-app .queue-person .small {
+  margin-top: 0.15rem;
+  color: var(--text-muted);
+}
+.admin-app .status-pill {
+  display: inline-flex;
+  max-width: 11rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  color: var(--institutional-navy);
+  background: var(--surface-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+}
+.admin-app .reference-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.admin-app .reference-panel {
+  min-width: 0;
+}
+.admin-app .reference-search {
+  width: min(18rem, 100%);
+}
+.admin-app .reference-create-form {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+.admin-app .reference-list {
+  max-height: 34rem;
+  overflow: auto;
+  border-top: 1px solid var(--border-subtle);
+}
+.admin-app .reference-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 0.15rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.admin-app .reference-copy {
+  min-width: 0;
+}
+.admin-app .reference-copy strong, .admin-app .reference-copy span {
+  display: block;
+}
+.admin-app .reference-copy strong {
+  overflow-wrap: anywhere;
+}
+.admin-app .reference-copy span {
+  margin-top: 0.15rem;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+.admin-app .reference-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.4rem;
+}
+.admin-app .reference-actions details {
+  position: relative;
+}
+.admin-app .reference-actions summary {
+  list-style: none;
+}
+.admin-app .reference-actions summary::-webkit-details-marker {
+  display: none;
+}
+.admin-app .reference-edit-popover {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  width: min(21rem, 100vw - 3rem);
+  padding: 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: 0 0.75rem 2rem rgba(11, 37, 69, 0.16);
+}
+.admin-app .reference-empty {
+  padding: 1rem 0;
+  color: var(--text-muted);
+}
+.admin-app .table-actions, .admin-app .account-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+.admin-app .account-actions details {
+  position: relative;
+}
+.admin-app .account-actions summary {
+  list-style: none;
+}
+.admin-app .account-actions summary::-webkit-details-marker {
+  display: none;
+}
+.admin-app .account-actions .account-edit-form {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  padding: 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: 0 0.75rem 2rem rgba(11, 37, 69, 0.16);
+  white-space: normal;
+}
+.admin-app .review-layout {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+.admin-app .review-sidebar {
+  display: grid;
+  gap: 1rem;
+}
+.admin-app .review-sidebar h2, .admin-app .review-sidebar .h2 {
+  margin-bottom: 1rem;
+  color: var(--institutional-navy);
+  font-size: 1.25rem;
+}
+.admin-app .summary-definition {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+.admin-app .summary-definition div {
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.admin-app .summary-definition dt {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.admin-app .summary-definition dd {
+  margin: 0.1rem 0 0;
+  font-weight: 650;
+}
+.admin-app .review-decision h2, .admin-app .review-decision .h2 {
+  font-size: 1.1rem;
+}
+.admin-app .review-decision p {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.admin-app .review-content {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.admin-app .review-field-list, .admin-app .review-document-list {
+  display: grid;
+  gap: 0.75rem;
+}
+.admin-app .review-field {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+.admin-app .review-field dt {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.admin-app .review-field dd {
+  margin: 0.2rem 0 0;
+  font-weight: 700;
+}
+.admin-app .review-result {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  font-size: 0.85rem;
+}
+.admin-app .review-result span {
+  color: var(--text-muted);
+}
+.admin-app .review-document {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+.admin-app .review-document-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.admin-app .review-document-heading h3, .admin-app .review-document-heading .h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.admin-app .review-document-heading p {
+  margin: 0.2rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+.admin-app .history-timeline {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-app .history-timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1rem 1fr;
+  gap: 0.75rem;
+  padding-bottom: 1.25rem;
+}
+.admin-app .history-timeline li:not(:last-child)::before {
+  position: absolute;
+  top: 0.75rem;
+  bottom: 0;
+  left: 0.32rem;
+  width: 2px;
+  background: var(--border-subtle);
+  content: "";
+}
+.admin-app .history-marker {
+  position: relative;
+  z-index: 1;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-top: 0.35rem;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--institutional-gold);
+  box-shadow: 0 0 0 1px var(--gold-ink);
+}
+.admin-app .history-timeline p {
+  margin: 0.15rem 0;
+  color: var(--text-muted);
+}
+.admin-app .history-timeline blockquote {
+  margin: 0.5rem 0;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--border-subtle);
+}
+.admin-app .history-timeline small, .admin-app .history-timeline .small {
+  color: var(--text-muted);
+}
+.admin-app .back-link {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.admin-app .info-card {
+  height: auto;
+}
+.admin-app .admin-task-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.admin-app .admin-task-list li {
+  border-bottom: 1px solid var(--border-subtle);
+}
+.admin-app .admin-task-list a {
+  display: block;
+  padding-block: 1rem;
+  text-decoration: none;
+}
+.admin-app .admin-task-list a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.admin-app .admin-task-list span {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--text-muted);
+}
+.admin-app form.card > .card-body > h2, .admin-app form.card > .card-body > .h2,
+.admin-app .card-body > h2:first-child,
+.admin-app .card-body > .h2:first-child {
+  margin-bottom: 1.25rem;
+}
+@media (min-width: 768px) {
+  .admin-app .dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-app .dashboard-queue {
+    grid-column: 1/-1;
+  }
+}
+@media (min-width: 1200px) {
+  .admin-app .dashboard-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .admin-app .dashboard-queue {
+    grid-column: 1/-1;
+  }
+  .admin-app .reference-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-app .review-layout {
+    grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr);
+  }
+  .admin-app .review-sidebar {
+    position: sticky;
+    top: 1rem;
+  }
+}
+@media (min-width: 992px) {
+  .admin-app .admin-shell {
+    grid-template-columns: 17rem minmax(0, 1fr);
+  }
+  .admin-app .admin-sidebar {
+    position: sticky;
+    grid-column: 1;
+    grid-row: 1/3;
+    width: 17rem;
+    height: 100vh;
+    transform: none;
+    box-shadow: none;
+  }
+  .admin-app .admin-topbar, .admin-app main {
+    grid-column: 2;
+  }
+  .admin-app .admin-mobile-menu, .admin-app .admin-sidebar-backdrop {
+    display: none;
+  }
+  .admin-app .admin-shell[data-sidebar-state=collapsed] {
+    grid-template-columns: 4.75rem minmax(0, 1fr);
+  }
+  .admin-app .admin-shell[data-sidebar-state=collapsed] .admin-sidebar {
+    width: 4.75rem;
+  }
+  .admin-app .admin-shell[data-sidebar-state=collapsed] .admin-nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .admin-app .admin-shell[data-sidebar-state=collapsed] .admin-brand, .admin-app .admin-shell[data-sidebar-state=collapsed] .admin-nav-link, .admin-app .admin-shell[data-sidebar-state=collapsed] .admin-sidebar-collapse {
+    justify-content: center;
+    padding-inline: 0.5rem;
+  }
+  .admin-app .admin-shell[data-sidebar-state=collapsed] .admin-brand .institutional-logo {
+    width: 40px;
+  }
+  .admin-app .admin-shell[data-sidebar-state=collapsed] .admin-sidebar-collapse .admin-nav-icon {
+    transform: rotate(180deg);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .institutional-logo {
+    width: 36px;
+    height: 38px;
+  }
+  .navbar-brand {
+    gap: 0.5rem !important;
+    margin-inline-end: 0;
+    font-size: 0.875rem;
+  }
+  .navbar > .container {
+    column-gap: 0.25rem;
+  }
+  .navbar-brand small, .navbar-brand .small {
+    font-size: 0.65rem;
+    letter-spacing: 0;
+  }
+  .public-hero .display-4 {
+    font-size: 2rem;
+  }
+  :is(.participant-app, .admin-app) main > section {
+    padding-block: 1.75rem !important;
+  }
+  :is(.participant-app, .admin-app) main h1, :is(.participant-app, .admin-app) main .h1 {
+    font-size: 1.65rem;
+  }
+  :is(.participant-app, .admin-app) .card-body {
+    padding: 1.25rem !important;
+  }
+  .btn {
+    white-space: normal;
+  }
+  .account-edit-form {
+    width: calc(100vw - 5rem);
+    min-width: 15rem;
+  }
+  .admin-app .admin-topbar-start > div {
+    display: none;
+  }
+  .admin-app .admin-topbar-actions .btn span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .admin-app .admin-page-heading, .admin-app .section-heading, .admin-app .reference-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .admin-app .reference-search {
+    width: 100%;
+  }
+  .admin-app .reference-actions {
+    flex-wrap: wrap;
+  }
+  .admin-app .account-actions {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+  .admin-app .account-actions .account-edit-form {
+    right: auto;
+    left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .nav-link, .page-link {
+    transition: none;
+  }
+}

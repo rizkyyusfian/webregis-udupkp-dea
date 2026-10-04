@@ -63,7 +63,7 @@ final class HomePageTest extends TestCase
 
     public function test_focus_indicator_uses_contrasting_inner_and_outer_rings(): void
     {
-        $stylesheet = file_get_contents(resource_path('css/app.scss'));
+        $stylesheet = file_get_contents(resource_path('css/app.css'));
 
         $this->assertIsString($stylesheet);
         $this->assertStringContainsString('outline: 3px solid var(--institutional-navy)', $stylesheet);

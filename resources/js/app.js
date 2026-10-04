@@ -1,6 +1,9 @@
 import './bootstrap';
 import { Modal } from 'bootstrap';
-import '../css/app.scss';
+import '../css/bootstrap.css';
+import '../css/app.css';
+import '../css/participant.css';
+import '../css/interface.css';
 import { initializeAdminShell } from './admin-shell';
 import { initializeComboboxes } from './combobox';
 

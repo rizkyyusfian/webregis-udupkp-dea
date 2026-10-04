@@ -1,6 +1,6 @@
 # Sistem Registrasi UD-UPKP
 
-Aplikasi Laravel mandiri untuk demonstrasi skripsi registrasi administrasi Ujian Dinas dan Ujian Penyesuaian Kenaikan Pangkat BKDD Kabupaten Sorong. Aplikasi memakai Blade, Bootstrap 5, MySQL XAMPP, autentikasi sendiri, dan penyimpanan berkas privat pada komputer lokal.
+Aplikasi Laravel mandiri untuk demonstrasi skripsi registrasi administrasi Ujian Dinas dan Ujian Penyesuaian Kenaikan Pangkat BKDD Kabupaten Sorong. Aplikasi memakai Blade, Bootstrap 5, CSS biasa, JavaScript vanilla, Vite, MySQL XAMPP, autentikasi sendiri, dan penyimpanan berkas privat pada komputer lokal.
 
 ## Menyiapkan demo lokal
 
@@ -22,6 +22,12 @@ php artisan serve --host=127.0.0.1 --port=8000
 Sebelum menjalankan seeder, isi `ADMIN_INITIAL_USERNAME`, `ADMIN_INITIAL_NAME`, `ADMIN_INITIAL_PASSWORD`, dan `DEMO_PARTICIPANT_PASSWORD` di `.env`. Kata sandi awal administrator harus diganti setelah masuk. Jangan menggunakan identitas atau dokumen pegawai nyata pada data demo.
 
 Buka `http://127.0.0.1:8000`. Hentikan server Laravel dengan `Ctrl+C` pada terminal yang menjalankannya.
+
+## Pengembangan frontend dan server
+
+Jalankan `composer dev` untuk server Laravel, queue listener, dan Vite secara bersamaan. Log aplikasi tersedia di `storage/logs/laravel.log`.
+
+Stylesheet memakai CSS biasa di `resources/css`: `bootstrap.css` menyimpan Bootstrap 5.3.8 dengan tema institusi yang sudah ada, `app.css` berisi aturan umum dan publik, `participant.css` untuk peserta, dan `interface.css` untuk ruang kerja peserta serta administrator. Urutan impor ada di `resources/js/app.js`. Jika versi Bootstrap diperbarui, tinjau juga stylesheet Bootstrap lokal agar tetap selaras dengan versi JavaScript.
 
 ## Penyimpanan dan batas keamanan
 
