@@ -1,15 +1,32 @@
 {
-  "name": "Registrasi UD-UPKP BKDD Kabupaten Sorong",
-  "short_name": "UD-UPKP",
-  "description": "Layanan registrasi administrasi Ujian Dinas dan UPKP.",
+  "name": "Registrasi UD-UPKP — BKDD Kabupaten Sorong",
+  "short_name": "UD-UPKP BKDD",
+  "description": "Layanan registrasi Ujian Dinas dan Ujian Penyesuaian Kenaikan Pangkat BKDD Kabupaten Sorong.",
   "lang": "id",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f4f7fb",
   "theme_color": "#073b70",
   "icons": [
-    {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}
+    {
+      "src": "/icons/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/app-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

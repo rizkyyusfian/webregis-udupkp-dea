@@ -20,12 +20,15 @@ use App\Http\Controllers\Participant\RegistrationRevisionController;
 use App\Http\Controllers\Participant\RegistrationWizardController;
 use App\Http\Controllers\PrivateDocumentController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\OfflinePageController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::view('/privasi', 'public.privacy')->name('privacy');
+Route::get('/pwa/{page}', OfflinePageController::class)
+    ->whereIn('page', ['beranda', 'privasi']);
 
 Route::middleware('guest')->group(function () {
     Route::get('/daftar', [ParticipantAuthController::class, 'showRegistration'])

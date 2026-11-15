@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <x-pwa-meta />
     <meta name="theme-color" content="#0b2545">
     <title>@yield('title', 'Administrator | Registrasi UD-UPKP')</title>
     <link rel="icon" href="/images/logo-kabupaten-sorong.png" type="image/png">

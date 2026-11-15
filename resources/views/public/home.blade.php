@@ -4,7 +4,7 @@
 
 @section('content')
     @php
-        $registrationUrl = match (auth()->user()?->peran) {
+        $registrationUrl = match (($offlinePublic ?? false) ? null : auth()->user()?->peran) {
             \App\Domain\Accounts\Enums\UserRole::Admin => route('admin.dashboard'),
             \App\Domain\Accounts\Enums\UserRole::Participant => route('participant.pendaftaran.create'),
             default => route('participant.register'),
@@ -52,6 +52,18 @@
             </div>
         </div>
     </section>
+
+    <aside class="container py-4" data-pwa-install hidden aria-label="Pasang aplikasi">
+        <div class="border-bottom pb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <h2 class="h6 mb-1">Akses lebih mudah dari layar utama</h2>
+                <p class="small text-body-secondary mb-0">Pasang UD-UPKP di perangkat Anda. Registrasi tetap memerlukan koneksi internet.</p>
+                <p class="small mb-0 mt-2" data-pwa-ios hidden>Di Safari, buka menu Bagikan, lalu pilih Tambahkan ke Layar Utama.</p>
+                <p class="small mb-0" role="status"></p>
+            </div>
+            <button class="btn btn-outline-primary" type="button" hidden>Pasang aplikasi</button>
+        </div>
+    </aside>
 
     <section class="public-information py-5 py-lg-6" id="informasi" aria-labelledby="informasi-title">
         <div class="container">

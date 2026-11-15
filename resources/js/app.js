@@ -8,9 +8,9 @@ import { initializeAdminShell } from './admin-shell';
 import { initializeComboboxes } from './combobox';
 import { initializeDocumentUploads } from './document-upload';
 
-if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
-    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
-}
+import { initializePwa } from './pwa';
+
+initializePwa();
 
 document.addEventListener('DOMContentLoaded', () => {
     initializeAdminShell();
