@@ -6,7 +6,6 @@ use App\Domain\Applications\Enums\RequirementCondition;
 use App\Models\ExamCategory;
 use App\Models\PeriodRequirement;
 use App\Models\RegistrationPeriod;
-use App\Models\Requirement;
 use App\Models\UpkpLevel;
 
 final class RequirementProvisioner
@@ -30,27 +29,12 @@ final class RequirementProvisioner
 
     public function provision(RegistrationPeriod $period): void
     {
-        $persyaratan = collect(self::DEFINITIONS)->mapWithKeys(function (array $definition, string $code): array {
-            $requirement = Requirement::updateOrCreate(['kode' => $code, 'versi' => 1], [
-                'nama' => $definition['name'],
-                'petunjuk' => $definition['instructions'],
-                'ekstensi_diizinkan' => $definition['extensions'],
-                'tipe_mime_diizinkan' => $definition['mimes'],
-                'ukuran_maksimal_kb' => $definition['max_kb'],
-                'aktif' => true,
-                'dinonaktifkan_pada' => null,
-                'dinonaktifkan_oleh' => null,
-            ]);
-
-            return [$code => $requirement];
-        });
-
         $categories = ExamCategory::query()->whereIn('kode', ['ud-i', 'ud-ii', 'upkp'])->get()->keyBy('kode');
         $levels = UpkpLevel::query()->get()->keyBy('kode');
         $rows = [];
-        $add = function (string $code, ?string $category, ?string $level, RequirementCondition $condition) use (&$rows, $persyaratan, $categories, $levels): void {
+        $add = function (string $code, ?string $category, ?string $level, RequirementCondition $condition) use (&$rows, $categories, $levels): void {
             $rows[] = [
-                'persyaratan_id' => $persyaratan[$code]->id,
+                'kode' => $code,
                 'kategori_id' => $category ? $categories[$category]->id : null,
                 'jenjang_upkp_id' => $level ? $levels[$level]->id : null,
                 'kondisi' => $condition,
@@ -81,12 +65,19 @@ final class RequirementProvisioner
 
         PeriodRequirement::query()->where('periode_id', $period->id)->update(['aktif' => false]);
         foreach ($rows as $index => $row) {
+            $definition = self::DEFINITIONS[$row['kode']];
             PeriodRequirement::updateOrCreate([
                 'periode_id' => $period->id,
                 'kategori_id' => $row['kategori_id'],
                 'jenjang_upkp_id' => $row['jenjang_upkp_id'],
-                'persyaratan_id' => $row['persyaratan_id'],
+                'kode' => $row['kode'],
             ], [
+                'versi' => 1,
+                'nama' => $definition['name'],
+                'petunjuk' => $definition['instructions'],
+                'ekstensi_diizinkan' => $definition['extensions'],
+                'tipe_mime_diizinkan' => $definition['mimes'],
+                'ukuran_maksimal_kb' => $definition['max_kb'],
                 'kondisi' => $row['kondisi'],
                 'wajib' => true,
                 'urutan' => $index + 1,

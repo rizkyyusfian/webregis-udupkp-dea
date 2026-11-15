@@ -23,6 +23,14 @@ Sebelum menjalankan seeder, isi `ADMIN_INITIAL_USERNAME`, `ADMIN_INITIAL_NAME`, 
 
 Buka `http://127.0.0.1:8000`. Hentikan server Laravel dengan `Ctrl+C` pada terminal yang menjalankannya.
 
+### Peningkatan skema dan data contoh
+
+Skema akhir memiliki 16 tabel aplikasi, di luar tabel bawaan Laravel. Detail aturan dokumen berada di `persyaratan_periode`. Persetujuan privasi terbaru ada di `users`, dan pernyataan kebenaran data tetap di snapshot `pengajuan_pendaftaran`.
+
+Untuk database yang sudah ada, cadangkan database sebelum menjalankan `php artisan migrate`. Migrasi mempertahankan ID aturan per periode dan unggahan yang merujuknya, tetapi menghapus dua tabel lama setelah menyalin data yang masih dipakai. Untuk kembali ke skema lama, pulihkan cadangan; migrasi ini tidak menyediakan rollback otomatis.
+
+Untuk demo bersih, gunakan database **baru yang kosong**, lalu jalankan `php artisan migrate --seed`. Seeder menyiapkan tujuh akun fiktif yang mencakup seluruh status pendaftaran, beserta foto dan PDF dummy untuk pengajuan yang telah dikirim. Berkas dibuat di penyimpanan privat. Gunakan penyimpanan privat terpisah jika menjalankan demo berdampingan dengan instalasi lain.
+
 ## Pengembangan frontend dan server
 
 Jalankan `composer dev` untuk server Laravel, queue listener, dan Vite secara bersamaan. Log aplikasi tersedia di `storage/logs/laravel.log`.

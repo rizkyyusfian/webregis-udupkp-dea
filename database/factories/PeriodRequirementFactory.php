@@ -5,7 +5,6 @@ namespace Database\Factories;
 use App\Domain\Applications\Enums\RequirementCondition;
 use App\Models\PeriodRequirement;
 use App\Models\RegistrationPeriod;
-use App\Models\Requirement;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /** @extends Factory<PeriodRequirement> */
@@ -17,7 +16,13 @@ class PeriodRequirementFactory extends Factory
             'periode_id' => RegistrationPeriod::factory(),
             'kategori_id' => null,
             'jenjang_upkp_id' => null,
-            'persyaratan_id' => Requirement::factory(),
+            'kode' => fake()->unique()->bothify('requirement-####-????'),
+            'versi' => 1,
+            'nama' => fake()->sentence(3),
+            'petunjuk' => fake()->sentence(),
+            'ekstensi_diizinkan' => ['pdf'],
+            'tipe_mime_diizinkan' => ['application/pdf'],
+            'ukuran_maksimal_kb' => 2048,
             'kondisi' => RequirementCondition::Always,
             'wajib' => true,
             'urutan' => fake()->numberBetween(1, 100),

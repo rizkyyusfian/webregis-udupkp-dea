@@ -9,7 +9,6 @@ use App\Models\ParticipantProfile;
 use App\Models\PeriodRequirement;
 use App\Models\Registration;
 use App\Models\RegistrationPeriod;
-use App\Models\Requirement;
 use App\Models\UpkpLevel;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -37,9 +36,9 @@ final class RequirementResolverTest extends TestCase
             $this->registration($period, $upkp, $s1, outside: true),
         );
 
-        self::assertSame($expected, $resolved->pluck('requirement.kode')->all());
-        self::assertNotContains('distance_learning_permit', $resolved->pluck('requirement.kode')->all());
-        self::assertNotContains('mou', $resolved->pluck('requirement.kode')->all());
+        self::assertSame($expected, $resolved->pluck('kode')->all());
+        self::assertNotContains('distance_learning_permit', $resolved->pluck('kode')->all());
+        self::assertNotContains('mou', $resolved->pluck('kode')->all());
     }
 
     public function test_ud_categories_and_conditional_persyaratan_resolve_independently(): void
@@ -60,17 +59,17 @@ final class RequirementResolverTest extends TestCase
             $this->registration($period, $udTwo, holdsPosition: true, newlyTransferred: true),
         );
 
-        self::assertSame(['rank_decree'], $udOneResult->pluck('requirement.kode')->all());
-        self::assertSame(['rank_decree', 'appointment_decree', 'transfer_decree', 'paper'], $udTwoResult->pluck('requirement.kode')->all());
+        self::assertSame(['rank_decree'], $udOneResult->pluck('kode')->all());
+        self::assertSame(['rank_decree', 'appointment_decree', 'transfer_decree', 'paper'], $udTwoResult->pluck('kode')->all());
     }
 
-    public function test_inactive_definitions_and_applicabilities_are_excluded(): void
+    public function test_inactive_rules_are_excluded(): void
     {
         $period = RegistrationPeriod::factory()->create();
         $category = ExamCategory::factory()->create(['kode' => 'ud-i']);
         $active = $this->apply($period, 'active_document', 1);
         $inactiveDefinition = $this->apply($period, 'inactive_definition', 2);
-        $inactiveDefinition->requirement->update(['aktif' => false]);
+        $inactiveDefinition->update(['aktif' => false]);
         $inactiveApplicability = $this->apply($period, 'inactive_applicability', 3);
         $inactiveApplicability->update(['aktif' => false]);
 
@@ -83,16 +82,16 @@ final class RequirementResolverTest extends TestCase
     {
         $period = RegistrationPeriod::factory()->create();
         $category = ExamCategory::factory()->create(['kode' => 'ud-i']);
-        $requirement = Requirement::factory()->create(['kode' => 'photo']);
+        $requirement = PeriodRequirement::factory()->create(['kode' => 'photo']);
         PeriodRequirement::factory()->create([
             'periode_id' => $period->id,
-            'persyaratan_id' => $requirement->id,
+            'kode' => 'photo',
             'kategori_id' => null,
             'urutan' => 50,
         ]);
         $specific = PeriodRequirement::factory()->create([
             'periode_id' => $period->id,
-            'persyaratan_id' => $requirement->id,
+            'kode' => 'photo',
             'kategori_id' => $category->id,
             'urutan' => 5,
         ]);
@@ -121,13 +120,14 @@ final class RequirementResolverTest extends TestCase
         ?ExamCategory $category = null,
         ?UpkpLevel $level = null,
     ): PeriodRequirement {
-        $requirement = Requirement::factory()->create(['kode' => $code, 'nama' => str($code)->headline()->toString()]);
+        $requirement = PeriodRequirement::factory()->create(['kode' => $code, 'nama' => str($code)->headline()->toString()]);
 
         return PeriodRequirement::factory()->create([
             'periode_id' => $period->id,
             'kategori_id' => $category?->id,
             'jenjang_upkp_id' => $level?->id,
-            'persyaratan_id' => $requirement->id,
+            'kode' => $code,
+            'nama' => str($code)->headline()->toString(),
             'kondisi' => $condition,
             'urutan' => $order,
         ]);

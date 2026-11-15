@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Models\Requirement;
+use App\Models\PeriodRequirement;
 use App\Models\User;
 use Database\Seeders\ReferenceDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,6 +25,6 @@ class AdminSimplificationTest extends TestCase
         self::assertSame([
             'abk', 'anjab', 'biodata', 'ijazah', 'izin-belajar', 'makalah', 'pas-foto',
             'pddikti', 'rpjmd', 'sk-jabatan', 'sk-mutasi', 'sk-pangkat', 'transkrip',
-        ], Requirement::query()->where('aktif', true)->orderBy('kode')->pluck('kode')->all());
+        ], PeriodRequirement::query()->where('aktif', true)->distinct()->orderBy('kode')->pluck('kode')->all());
     }
 }

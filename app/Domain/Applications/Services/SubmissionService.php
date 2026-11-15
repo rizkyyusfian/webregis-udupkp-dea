@@ -3,7 +3,6 @@
 namespace App\Domain\Applications\Services;
 
 use App\Domain\Applications\Enums\ApplicationStatus;
-use App\Models\Consent;
 use App\Models\DocumentUpload;
 use App\Models\ParticipantProfile;
 use App\Models\Registration;
@@ -94,7 +93,7 @@ final class SubmissionService
                 ->get()
                 ->keyBy('persyaratan_periode_id');
             $missing = $resolved
-                ->filter(fn ($item): bool => $item->wajib && $item->requirement->kode !== 'biodata')
+                ->filter(fn ($item): bool => $item->wajib && $item->kode !== 'biodata')
                 ->reject(fn ($item): bool => $documents->has($item->id));
 
             if ($missing->isNotEmpty()) {
@@ -125,33 +124,11 @@ final class SubmissionService
                     'eligibility_snapshot' => $eligibility->toArray(),
                     'konfirmasi_peringatan_luar' => $locked->konfirmasi_peringatan_luar,
                 ],
-                'snapshot_persyaratan' => $resolved->map(fn ($item): array => [
-                    'persyaratan_periode_id' => $item->id,
-                    'kode' => $item->requirement->kode,
-                    'nama' => $item->requirement->nama,
-                    'requirement_version' => $item->requirement->versi,
-                    'wajib' => $item->wajib,
-                    'kondisi' => $item->kondisi->value,
-                    'condition_label' => $item->kondisi->label(),
-                    'ekstensi_diizinkan' => $item->requirement->ekstensi_diizinkan,
-                    'tipe_mime_diizinkan' => $item->requirement->tipe_mime_diizinkan,
-                    'ukuran_maksimal_kb' => $item->requirement->ukuran_maksimal_kb,
-                    'unggahan_dokumen_id' => $documents->get($item->id)?->id,
-                    'document_version' => $documents->get($item->id)?->versi,
-                    'document_checksum' => $documents->get($item->id)?->hash_sha256,
-                ])->values()->all(),
+                'snapshot_persyaratan' => $resolved->map(fn ($rule): array => $rule->snapshot($documents->get($rule->id)))->values()->all(),
                 'versi_pernyataan' => $declarationVersion,
                 'pernyataan_disetujui_pada' => $now,
                 'dikirim_pada' => $now,
                 'dikirim_oleh' => $actor->id,
-            ]);
-
-            Consent::create([
-                'pengguna_id' => $actor->id,
-                'pendaftaran_id' => $locked->id,
-                'jenis' => 'truth_declaration',
-                'versi_teks' => $declarationVersion,
-                'disetujui_pada' => $now,
             ]);
 
             $locked->update([

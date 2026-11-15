@@ -7,7 +7,6 @@ use App\Domain\Applications\Services\EligibilityEvaluator;
 use App\Domain\Applications\Services\EligibilityFingerprint;
 use App\Domain\Applications\Services\SubmissionService;
 use App\Http\Middleware\ExpireIdleSession;
-use App\Models\Consent;
 use App\Models\Echelon;
 use App\Models\EducationLevel;
 use App\Models\ExamCategory;
@@ -16,7 +15,6 @@ use App\Models\PeriodRequirement;
 use App\Models\RankGrade;
 use App\Models\Registration;
 use App\Models\RegistrationPeriod;
-use App\Models\Requirement;
 use App\Models\UpkpLevel;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -138,7 +136,7 @@ final class RegistrationSubmissionTest extends TestCase
         $this->markEligible($registration, $profile);
         PeriodRequirement::factory()->create([
             'periode_id' => $period->id,
-            'persyaratan_id' => Requirement::factory()->create()->id,
+
             'wajib' => true,
         ]);
 
@@ -180,7 +178,7 @@ final class RegistrationSubmissionTest extends TestCase
         self::assertSame($originalName, $first->snapshot_profil['nama_lengkap']);
         self::assertTrue((bool) data_get($first->snapshot_pendaftaran, 'eligibility_snapshot.eligible'));
         self::assertSame('truth-v1', $first->versi_pernyataan);
-        self::assertSame(1, Consent::where('jenis', 'truth_declaration')->count());
+        self::assertNotNull($first->pernyataan_disetujui_pada);
         self::assertSame(1, $registration->submissions()->count());
         self::assertSame(1, $registration->statusHistories()->count());
         self::assertMatchesRegularExpression('/^UD1-\d{4}-0001$/', $registration->fresh()->kode);

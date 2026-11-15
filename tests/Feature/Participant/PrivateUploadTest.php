@@ -10,7 +10,6 @@ use App\Models\ExamCategory;
 use App\Models\ParticipantProfile;
 use App\Models\PeriodRequirement;
 use App\Models\Registration;
-use App\Models\Requirement;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -213,10 +212,10 @@ final class PrivateUploadTest extends TestCase
     public function test_preview_supports_images_and_rejects_unsafe_mime_or_missing_files(): void
     {
         $owner = User::factory()->participant()->create();
-        $requirement = Requirement::factory()->create([
+        $requirement = PeriodRequirement::factory()->create([
             'ekstensi_diizinkan' => ['png'], 'tipe_mime_diizinkan' => ['image/png'],
         ]);
-        $document = app(PrivateUploadService::class)->store($owner, PeriodRequirement::factory()->for($requirement)->create(), UploadedFile::fake()->image('gambar.png'));
+        $document = app(PrivateUploadService::class)->store($owner, $requirement, UploadedFile::fake()->image('gambar.png'));
         $this->actingAs($owner)->get(route('documents.preview', $document))->assertOk()->assertHeader('Content-Type', 'image/png');
         $document->update(['tipe_mime' => 'text/html']);
         $this->get(route('documents.preview', $document))->assertStatus(415);
@@ -228,11 +227,11 @@ final class PrivateUploadTest extends TestCase
     public function test_legacy_document_rules_accept_pddikti_pdf_and_enforce_two_mb_limit(): void
     {
         $owner = User::factory()->participant()->create();
-        $legacy = Requirement::factory()->create([
+        $legacy = PeriodRequirement::factory()->create([
             'kode' => 'pddikti', 'ekstensi_diizinkan' => ['jpg', 'jpeg', 'png'],
             'tipe_mime_diizinkan' => ['image/jpeg', 'image/png'], 'ukuran_maksimal_kb' => 5120,
         ]);
-        $applicability = PeriodRequirement::factory()->for($legacy)->create();
+        $applicability = $legacy;
         $service = app(PrivateUploadService::class);
         $document = $service->store($owner, $applicability, UploadedFile::fake()->create('pddikti.pdf', 2048, 'application/pdf'));
         self::assertSame('application/pdf', $document->tipe_mime);
@@ -252,11 +251,11 @@ final class PrivateUploadTest extends TestCase
     public function test_photo_upload_is_center_cropped_and_metadata_matches_processed_file(): void
     {
         $owner = User::factory()->participant()->create();
-        $definition = Requirement::factory()->create([
+        $definition = PeriodRequirement::factory()->create([
             'kode' => 'pas-foto', 'ekstensi_diizinkan' => ['jpg', 'jpeg', 'png'],
             'tipe_mime_diizinkan' => ['image/jpeg', 'image/png'],
         ]);
-        $applicability = PeriodRequirement::factory()->for($definition)->create();
+        $applicability = $definition;
         $service = app(PrivateUploadService::class);
 
         foreach ([['jpg', 800, 600], ['png', 600, 600], ['png', 354, 472]] as [$extension, $width, $height]) {
@@ -277,12 +276,12 @@ final class PrivateUploadTest extends TestCase
 
     private function applicability(int $maxSizeKb = 2048): PeriodRequirement
     {
-        $requirement = Requirement::factory()->create([
+        $requirement = PeriodRequirement::factory()->create([
             'ekstensi_diizinkan' => ['pdf'],
             'tipe_mime_diizinkan' => ['application/pdf'],
             'ukuran_maksimal_kb' => $maxSizeKb,
         ]);
 
-        return PeriodRequirement::factory()->for($requirement)->create();
+        return $requirement;
     }
 }

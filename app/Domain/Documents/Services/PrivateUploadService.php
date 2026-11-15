@@ -52,14 +52,13 @@ final class PrivateUploadService
 
     private function storeFile(User $owner, PeriodRequirement $requirement, UploadedFile $file, bool $allowInactive): DocumentUpload
     {
-        $requirement->loadMissing('requirement');
         $errors = $this->validationErrors($requirement, $file);
 
         if ($errors !== []) {
             throw ValidationException::withMessages(['document' => $errors]);
         }
 
-        $photoContents = $requirement->requirement->kode === 'pas-foto' ? $this->photoValidator->normalize($file) : null;
+        $photoContents = $requirement->kode === 'pas-foto' ? $this->photoValidator->normalize($file) : null;
 
         $extension = strtolower($file->getClientOriginalExtension());
         $mimeType = strtolower((string) $file->getMimeType());
@@ -86,11 +85,10 @@ final class PrivateUploadService
             return DB::transaction(function () use ($owner, $requirement, $file, $photoContents, $extension, $mimeType, $temporaryPath, $finalPath, $disk, $allowInactive): DocumentUpload {
                 $lockedOwner = User::query()->lockForUpdate()->findOrFail($owner->id);
                 $lockedRequirement = PeriodRequirement::query()
-                    ->with('requirement')
                     ->lockForUpdate()
                     ->findOrFail($requirement->id);
 
-                if (! $allowInactive && (! $lockedRequirement->aktif || ! $lockedRequirement->requirement->aktif)) {
+                if (! $allowInactive && ! $lockedRequirement->aktif) {
                     throw ValidationException::withMessages([
                         'document' => 'Persyaratan ini sudah tidak aktif.',
                     ]);
@@ -144,7 +142,7 @@ final class PrivateUploadService
             return ['Berkas gagal diunggah. Silakan pilih berkas kembali.'];
         }
 
-        $definition = $applicability->requirement;
+        $definition = $applicability;
         $extension = strtolower($file->getClientOriginalExtension());
         $mimeType = strtolower((string) $file->getMimeType());
         $errors = [];

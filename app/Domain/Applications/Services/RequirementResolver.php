@@ -23,14 +23,12 @@ final class RequirementResolver
         $persyaratan = PeriodRequirement::query()
             ->active()
             ->where('periode_id', $registration->periode_id)
-            ->whereHas('requirement', fn ($query) => $query->active())
             ->where(fn ($query) => $query
                 ->whereNull('kategori_id')
                 ->orWhere('kategori_id', $registration->kategori_id))
             ->where(fn ($query) => $query
                 ->whereNull('jenjang_upkp_id')
                 ->orWhere('jenjang_upkp_id', $registration->jenjang_upkp_id))
-            ->with('requirement')
             ->get()
             ->filter(fn (PeriodRequirement $item): bool => $this->conditionMatches($item->kondisi, $profile));
 
@@ -40,8 +38,8 @@ final class RequirementResolver
                     ?: $left->urutan <=> $right->urutan
                     ?: $left->id <=> $right->id;
             })
-            ->unique(fn (PeriodRequirement $item): string => $item->requirement->kode)
-            ->sortBy(fn (PeriodRequirement $item): array => [$item->urutan, $item->requirement->nama])
+            ->unique(fn (PeriodRequirement $item): string => $item->kode)
+            ->sortBy(fn (PeriodRequirement $item): array => [$item->urutan, $item->nama])
             ->values();
     }
 

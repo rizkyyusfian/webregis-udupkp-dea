@@ -12,7 +12,6 @@ use App\Models\PeriodRequirement;
 use App\Models\Registration;
 use App\Models\RegistrationPeriod;
 use App\Models\RegistrationSubmission;
-use App\Models\Requirement;
 use App\Models\UpkpLevel;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -74,10 +73,10 @@ final class PdfDocumentTest extends TestCase
     {
         Storage::fake('private');
         [$registration, $participant, , $submission] = $this->scenario(ApplicationStatus::Submitted, 'upkp', 'S-2');
-        $requirement = Requirement::factory()->create([
+        $requirement = PeriodRequirement::factory()->create([
             'kode' => 'pas-foto', 'ekstensi_diizinkan' => ['png'], 'tipe_mime_diizinkan' => ['image/png'],
         ]);
-        $periodRequirement = PeriodRequirement::factory()->for($requirement)->create();
+        $periodRequirement = $requirement;
         $service = app(PrivateUploadService::class);
         $photo = $service->store($participant, $periodRequirement, UploadedFile::fake()->image('foto.png', 600, 600));
         $codes = ['diploma' => 'ijazah', 'transcript' => 'transkrip', 'study_recommendation' => 'izin-belajar', 'paper' => 'makalah'];
@@ -108,10 +107,10 @@ final class PdfDocumentTest extends TestCase
 
         [$verified, $participant, $admin, $submission] = $this->scenario(ApplicationStatus::Verified);
         Storage::fake('private');
-        $requirement = Requirement::factory()->create([
+        $requirement = PeriodRequirement::factory()->create([
             'kode' => 'pas-foto', 'ekstensi_diizinkan' => ['png'], 'tipe_mime_diizinkan' => ['image/png'],
         ]);
-        $periodRequirement = PeriodRequirement::factory()->for($requirement)->create();
+        $periodRequirement = $requirement;
         $photo = app(PrivateUploadService::class)->store($participant, $periodRequirement, UploadedFile::fake()->image('foto.png', 600, 600));
         $submission = $submission->replicate();
         $submission->fill([

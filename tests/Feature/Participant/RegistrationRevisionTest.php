@@ -11,7 +11,6 @@ use App\Models\ParticipantProfile;
 use App\Models\PeriodRequirement;
 use App\Models\Registration;
 use App\Models\RegistrationPeriod;
-use App\Models\Requirement;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -120,11 +119,11 @@ final class RegistrationRevisionTest extends TestCase
         $profile = ParticipantProfile::factory()->for($participant, 'user')->create(['jabatan' => 'Analis Kepegawaian']);
         $period = RegistrationPeriod::factory()->create(['aktif' => true]);
         $category = ExamCategory::factory()->create(['kode' => 'ud-i']);
-        $requirement = Requirement::factory()->create([
+        $applicability = PeriodRequirement::factory()->create([
+            'periode_id' => $period->id,
             'kode' => 'rank_decree', 'ekstensi_diizinkan' => ['pdf'],
             'tipe_mime_diizinkan' => ['application/pdf'], 'ukuran_maksimal_kb' => 2048,
         ]);
-        $applicability = PeriodRequirement::factory()->for($requirement)->create(['periode_id' => $period->id]);
         $oldDocument = app(PrivateUploadService::class)->store($participant, $applicability, UploadedFile::fake()->create('lama.pdf', 10, 'application/pdf'));
         $registration = Registration::factory()->for($participant, 'participant')->create([
             'periode_id' => $period->id, 'kategori_id' => $category->id,
