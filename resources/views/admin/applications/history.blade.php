@@ -4,7 +4,7 @@
 
 @section('content')
 <section class="admin-page" aria-labelledby="history-title">
-    <div class="admin-page-heading"><div><a class="back-link" href="{{ route('admin.applications.index') }}">&larr; Data Pendaftaran Peserta</a><h1 id="history-title">Riwayat pendaftaran</h1><p>{{ $registration->kode ?? 'Belum berkode' }} · {{ $registration->participant->participantProfile?->display_name ?? $registration->participant->name }}</p></div><span class="status-pill status-{{ $registration->status->value }}">{{ $registration->status->label() }}</span></div>
+    <div class="admin-page-heading"><div><a class="back-link" href="{{ route(request('from') === 'reports' ? 'admin.reports.index' : 'admin.applications.index') }}">&larr; {{ request('from') === 'reports' ? 'Laporan registrasi' : 'Data Pendaftaran Peserta' }}</a><h1 id="history-title">Riwayat pendaftaran</h1><p>{{ $registration->kode ?? 'Belum berkode' }} · {{ $registration->participant->participantProfile?->display_name ?? $registration->participant->name }}</p></div><span class="status-pill status-{{ $registration->status->value }}">{{ $registration->status->label() }}</span></div>
     <div class="card admin-section-card"><div class="card-body">
         <ol class="history-timeline mb-0">
             @forelse($registration->statusHistories->sortByDesc('diubah_pada') as $history)

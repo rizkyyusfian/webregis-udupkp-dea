@@ -82,7 +82,7 @@ final class EligibilityEvaluatorTest extends TestCase
             ['d-i', 'd-ii', 'II/a', 'II/b'],
             ['d-ii', 'd-iii', 'II/b', 'II/c'],
             ['d-iii', 'd-iv', 'II/d', 'III/a'],
-            ['d-iv', 's-1', 'II/d', 'III/a'],
+            ['d-iv', 's-2', 'III/a', 'III/b'],
             ['s-1', 's-2', 'III/a', 'III/b'],
             ['s-2', 's-3', 'III/b', 'III/c'],
         ];
@@ -98,8 +98,8 @@ final class EligibilityEvaluatorTest extends TestCase
 
     public function test_upkp_d_iv_or_s_one_target_position_holder_declares_degree_relevance(): void
     {
-        self::assertFalse($this->evaluate('upkp', 'II/d', '2020-01-01', 'd-iv', true, 'IV.a', 'Makalah', false)->eligible);
-        self::assertTrue($this->evaluate('upkp', 'II/d', '2020-01-01', 'd-iv', true, 'IV.a', 'Makalah', true)->eligible);
+        self::assertFalse($this->evaluate('upkp', 'II/d', '2020-01-01', 'd-iii', true, 'IV.a', 'Makalah', false)->eligible);
+        self::assertTrue($this->evaluate('upkp', 'II/d', '2020-01-01', 'd-iii', true, 'IV.a', 'Makalah', true)->eligible);
     }
 
     private function evaluate(

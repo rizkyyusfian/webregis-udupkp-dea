@@ -50,13 +50,14 @@
     </div></section>
 
     <section class="pb-5"><div class="container">
-        @if ($errors->any())
+        @if ($errors->any() && (!session('upload_error_requirement') || !$eligibilityIsCurrent))
             <div class="alert alert-danger profile-error-summary" role="alert" tabindex="-1"><strong>Data belum dapat diperiksa.</strong><ul class="mb-0 mt-2">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
         @endif
 
         @unless($period && $period->isOpenAt(now()))
             <div class="alert alert-warning">Belum ada periode registrasi yang sedang dibuka.</div>
         @else
+            <div class="registration-period mb-4"><span>Periode aktif</span><strong>{{ $period->nama }}</strong></div>
             <form method="post" action="{{ route('participant.pendaftaran.check') }}" data-registration-check-form data-profile-form novalidate>
                 @csrf
                 <input type="hidden" name="periode_id" value="{{ $period->id }}">
@@ -64,8 +65,7 @@
                 <section class="card registration-choice mb-4" aria-labelledby="exam-choice-title">
                     <div class="card-header"><h2 class="h4 mb-0" id="exam-choice-title">1. Pilih jenis ujian</h2></div>
                     <div class="card-body p-4 p-lg-5">
-                        <div class="registration-period mb-4"><span>Periode aktif</span><strong>{{ $period->nama }}</strong></div>
-                        <label class="form-label fw-semibold" for="registration-category">Jenis ujian <span aria-hidden="true">*</span></label>
+                        <label class="form-label fw-semibold" for="registration-category">Jenis ujian <span class="text-danger" aria-hidden="true">*</span></label>
                         <select class="form-select @error('kategori_id') is-invalid @enderror" id="registration-category" name="kategori_id" required>
                             <option value="">Pilih jenis ujian</option>
                             @foreach($categories as $category)<option value="{{ $category->id }}" data-code="{{ $category->kode }}" @selected($selectedCategory === (string) $category->id)>{{ $category->nama }}</option>@endforeach
@@ -85,7 +85,7 @@
 
             @if($eligibility)
                 <section class="eligibility-panel {{ data_get($eligibility, 'eligible') ? 'eligibility-panel--passed' : 'eligibility-panel--failed' }} mb-4" id="kelayakan" aria-labelledby="eligibility-title" data-eligibility-result>
-                    <div><p class="section-label mb-1">Hasil pemeriksaan</p><h2 class="h4 mb-1" id="eligibility-title">{{ data_get($eligibility, 'eligible') ? 'Anda memenuhi syarat' : 'Anda belum memenuhi syarat' }}</h2><p class="mb-0">{{ data_get($eligibility, 'eligible') ? 'Lanjutkan dengan mengunggah dokumen yang diminta.' : 'Perbarui data atau pilih jenis ujian yang sesuai.' }}</p></div>
+                    <div><p class="section-label mb-1">Hasil pemeriksaan</p><h2 class="h4 mb-1" id="eligibility-title">{{ data_get($eligibility, 'eligible') ? 'Anda memenuhi syarat' : 'Anda belum memenuhi syarat' }}</h2>@unless(data_get($eligibility, 'eligible'))<p class="mb-0">Perbarui data atau pilih jenis ujian yang sesuai.</p>@endunless</div>
                     <ul class="eligibility-rules">@foreach(data_get($eligibility, 'rules', []) as $rule)<li class="{{ data_get($rule, 'passed') ? 'is-passed' : 'is-failed' }}"><span aria-hidden="true"></span>{{ data_get($rule, 'message') }}</li>@endforeach</ul>
                 </section>
             @endif
@@ -94,16 +94,14 @@
                 <section class="card registration-documents" id="registration-documents" aria-labelledby="registration-documents-title">
                     <div class="card-header"><h2 class="h4 mb-0" id="registration-documents-title">4. Unggah dokumen</h2></div>
                     <div class="card-body p-4 p-lg-5"><div class="vstack">
-                        @forelse($persyaratan as $item)
-                            <div class="document-row">
+                        @forelse($persyaratan->reject(fn($item) => $item->requirement->kode === 'biodata') as $item)
+                            @php($uploadedDocument = $documents->get($item->id))
+                            <div @class(['document-row', 'document-row--uploaded' => $uploadedDocument]) id="upload-row-{{ $item->id }}" data-document-row>
                                 <div class="d-flex justify-content-between gap-3"><strong>{{ $item->requirement->nama }}</strong><span class="document-requirement">{{ $item->wajib ? 'Wajib' : 'Opsional' }}</span></div>
-                                <p class="document-guidance">{{ strtoupper(implode(', ', $item->requirement->ekstensi_diizinkan)) }} · Maks. {{ $item->requirement->ukuran_maksimal_kb >= 1024 ? rtrim(rtrim(number_format($item->requirement->ukuran_maksimal_kb / 1024, 1), '0'), '.').' MB' : $item->requirement->ukuran_maksimal_kb.' KB' }}</p>
-                                @if($item->requirement->kode === 'biodata')
-                                    <p class="document-state mb-0">Dibuat otomatis ketika pengajuan dikirim.</p>
-                                @else
-                                    @if($documents->has($item->id))<p class="document-state document-state--success">Berkas tersimpan.</p>@endif
-                                    <form class="document-upload" method="post" enctype="multipart/form-data" action="{{ route('participant.documents.store', $item) }}">@csrf<label class="visually-hidden" for="document-{{ $item->id }}">Pilih {{ $item->requirement->nama }}</label><input class="form-control" id="document-{{ $item->id }}" type="file" name="document" accept="{{ collect($item->requirement->ekstensi_diizinkan)->map(fn($extension) => '.'.$extension)->implode(',') }}" required><button class="btn btn-outline-primary" type="submit">Unggah</button></form>
-                                @endif
+                                <p class="document-guidance">{{ strtoupper(implode(', ', $item->requirement->uploadExtensions())) }} · Maks. {{ $item->requirement->maxUploadSizeKb() >= 1024 ? rtrim(rtrim(number_format($item->requirement->maxUploadSizeKb() / 1024, 1), '0'), '.').' MB' : $item->requirement->maxUploadSizeKb().' KB' }}</p>
+                                <x-document-upload-state :document="$uploadedDocument" />
+                                <form class="document-upload" data-document-upload method="post" enctype="multipart/form-data" action="{{ route('participant.documents.store', $item) }}">@csrf<label class="visually-hidden" for="document-{{ $item->id }}">Pilih {{ $item->requirement->nama }}</label><input class="form-control" id="document-{{ $item->id }}" type="file" name="document" aria-describedby="upload-feedback-{{ $item->id }}" accept="{{ collect($item->requirement->uploadExtensions())->map(fn($extension) => '.'.$extension)->implode(',') }}" required><button class="btn btn-outline-primary" type="submit">{{ $uploadedDocument ? 'Ganti dokumen' : 'Unggah' }}</button></form>
+                                <p id="upload-feedback-{{ $item->id }}" class="upload-feedback mb-0 mt-2 {{ session('upload_error_requirement') == $item->id ? 'text-danger' : 'text-secondary' }}" role="status" aria-live="polite" data-upload-feedback>{{ session('upload_error_requirement') == $item->id ? $errors->first('document') : '' }}</p>
                             </div>
                         @empty<p class="text-secondary mb-0">Tidak ada dokumen untuk pilihan ini.</p>@endforelse
                     </div></div>

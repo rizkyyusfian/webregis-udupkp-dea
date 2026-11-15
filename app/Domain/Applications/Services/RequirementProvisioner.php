@@ -13,19 +13,19 @@ final class RequirementProvisioner
 {
     /** @var array<string, array{name: string, extensions: list<string>, mimes: list<string>, max_kb: int, instructions: string}> */
     private const DEFINITIONS = [
-        'sk-pangkat' => ['name' => 'SK kenaikan pangkat terakhir', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 5120, 'instructions' => 'Unggah satu dokumen PDF yang jelas dan lengkap.'],
-        'sk-jabatan' => ['name' => 'SK jabatan struktural', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 5120, 'instructions' => 'Unggah SK jabatan terbaru.'],
+        'sk-pangkat' => ['name' => 'SK kenaikan pangkat terakhir', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 2048, 'instructions' => 'Unggah satu dokumen PDF yang jelas dan lengkap.'],
+        'sk-jabatan' => ['name' => 'SK jabatan struktural', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 2048, 'instructions' => 'Unggah SK jabatan terbaru.'],
         'pas-foto' => ['name' => 'Pas foto terbaru', 'extensions' => ['jpg', 'jpeg', 'png'], 'mimes' => ['image/jpeg', 'image/png'], 'max_kb' => 2048, 'instructions' => 'Gunakan latar merah dan pakaian khaki.'],
-        'sk-mutasi' => ['name' => 'SK pindah atau mutasi', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 5120, 'instructions' => 'Wajib bagi pegawai yang baru mutasi.'],
-        'ijazah' => ['name' => 'Ijazah terakhir', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 5120, 'instructions' => 'Unggah ijazah yang digunakan untuk UPKP.'],
-        'transkrip' => ['name' => 'Transkrip nilai', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 5120, 'instructions' => 'Unggah transkrip untuk ijazah terakhir.'],
-        'izin-belajar' => ['name' => 'Rekomendasi atau surat izin belajar', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 5120, 'instructions' => 'Unggah rekomendasi atau surat izin belajar dari Bupati Sorong.'],
-        'pddikti' => ['name' => 'Screenshot profil PDDIKTI', 'extensions' => ['jpg', 'jpeg', 'png'], 'mimes' => ['image/jpeg', 'image/png'], 'max_kb' => 2048, 'instructions' => 'Unggah screenshot profil pada website PDDIKTI.'],
-        'makalah' => ['name' => 'Makalah', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 5120, 'instructions' => 'Judul pada makalah harus sama dengan judul pada formulir.'],
-        'anjab' => ['name' => 'Dokumen Analisis Jabatan (ANJAB)', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 5120, 'instructions' => 'Wajib bagi peserta dari instansi luar.'],
-        'abk' => ['name' => 'Dokumen Analisis Beban Kerja (ABK)', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 5120, 'instructions' => 'Wajib bagi peserta dari instansi luar.'],
-        'rpjmd' => ['name' => 'RPJMD instansi asal', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 5120, 'instructions' => 'Wajib bagi peserta dari instansi luar.'],
-        'biodata' => ['name' => 'Biodata peserta', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 5120, 'instructions' => 'Dibuat otomatis saat pengajuan dikirim.'],
+        'sk-mutasi' => ['name' => 'SK pindah atau mutasi', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 2048, 'instructions' => 'Wajib bagi pegawai yang baru mutasi.'],
+        'ijazah' => ['name' => 'Ijazah terakhir', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 2048, 'instructions' => 'Unggah ijazah yang digunakan untuk UPKP.'],
+        'transkrip' => ['name' => 'Transkrip nilai', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 2048, 'instructions' => 'Unggah transkrip untuk ijazah terakhir.'],
+        'izin-belajar' => ['name' => 'Rekomendasi atau surat izin belajar', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 2048, 'instructions' => 'Unggah rekomendasi atau surat izin belajar dari Bupati Sorong.'],
+        'pddikti' => ['name' => 'Screenshot profil PDDIKTI', 'extensions' => ['jpg', 'jpeg', 'png', 'pdf'], 'mimes' => ['image/jpeg', 'image/png', 'application/pdf'], 'max_kb' => 2048, 'instructions' => 'Unggah screenshot profil pada website PDDIKTI.'],
+        'makalah' => ['name' => 'Makalah', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 2048, 'instructions' => 'Judul pada makalah harus sama dengan judul pada formulir.'],
+        'anjab' => ['name' => 'Dokumen Analisis Jabatan (ANJAB)', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 2048, 'instructions' => 'Wajib bagi peserta dari instansi luar.'],
+        'abk' => ['name' => 'Dokumen Analisis Beban Kerja (ABK)', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 2048, 'instructions' => 'Wajib bagi peserta dari instansi luar.'],
+        'rpjmd' => ['name' => 'RPJMD instansi asal', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 2048, 'instructions' => 'Wajib bagi peserta dari instansi luar.'],
+        'biodata' => ['name' => 'Biodata peserta', 'extensions' => ['pdf'], 'mimes' => ['application/pdf'], 'max_kb' => 2048, 'instructions' => 'Dibuat otomatis saat pengajuan dikirim.'],
     ];
 
     public function provision(RegistrationPeriod $period): void

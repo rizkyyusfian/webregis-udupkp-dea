@@ -17,7 +17,10 @@
                     <img class="institutional-logo" src="{{ asset('images/logo-kabupaten-sorong.png') }}" width="688" height="720" alt="Lambang Kabupaten Sorong">
                     <span><strong class="d-block">Registrasi UD-UPKP</strong><span class="site-brand__caption brand-caption">BKDD Kabupaten Sorong</span></span>
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#participantNavigation" aria-controls="participantNavigation" aria-expanded="false" aria-label="Buka navigasi peserta"><span class="navbar-toggler-icon"></span></button>
+                <div class="participant-header-actions d-flex align-items-center gap-2">
+                    <x-notification-list :notifications="$headerNotifications" :unread-count="$unreadNotificationCount" />
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#participantNavigation" aria-controls="participantNavigation" aria-expanded="false" aria-label="Buka navigasi peserta"><span class="navbar-toggler-icon"></span></button>
+                </div>
                 <div class="collapse navbar-collapse" id="participantNavigation">
                     <ul class="navbar-nav ms-auto gap-lg-3">
                         @foreach (['participant.dashboard' => ['Dasbor', 'participant.dashboard'], 'participant.pendaftaran.create' => ['Registrasi', 'participant.pendaftaran.*,participant.revisions.*,participant.profile.*']] as $route => [$label, $pattern])

@@ -2,9 +2,14 @@
 
 namespace Tests\Feature\Participant;
 
+use App\Domain\Applications\Enums\ApplicationStatus;
 use App\Http\Middleware\ExpireIdleSession;
+use App\Models\ExamCategory;
+use App\Models\InAppNotification;
 use App\Models\Institution;
 use App\Models\ParticipantProfile;
+use App\Models\Registration;
+use App\Models\RegistrationPeriod;
 use App\Models\User;
 use App\Models\WorkUnit;
 use Database\Seeders\ReferenceDataSeeder;
@@ -130,8 +135,9 @@ final class ProfileTest extends TestCase
             ]))
             ->assertOk()
             ->assertSee('value="Nama Yang Dipertahankan"', false)
-            ->assertSee('aria-describedby="nomor_whatsapp-help nomor_whatsapp-error"', false)
-            ->assertSee('id="nomor_whatsapp-error"', false);
+            ->assertSee('aria-describedby="nomor_whatsapp-error"', false)
+            ->assertSee('id="nomor_whatsapp-error"', false)
+            ->assertDontSee('nomor_whatsapp-help', false);
     }
 
     public function test_nomor_whatsapp_is_normalized_to_digits_only_e164_style(): void
@@ -244,16 +250,19 @@ final class ProfileTest extends TestCase
         $this->actingAs($admin)->put(route('participant.profile.update'), $this->validPayload())->assertForbidden();
     }
 
-    public function test_dashboard_links_to_profile_and_reports_completion_state(): void
+    public function test_dashboard_invites_registration_regardless_of_profile_completion(): void
     {
         $this->actingAs($this->participant)
             ->get(route('participant.dashboard'))
             ->assertOk()
             ->assertSee('participant-dashboard', false)
             ->assertSee('dashboard-primary-action', false)
-            ->assertSee('dashboard-readiness', false)
+            ->assertDontSee('dashboard-readiness', false)
+            ->assertDontSee('Alur pendaftaran')
+            ->assertSee('participant-notifications', false)
             ->assertSee('dashboard-history', false)
-            ->assertSee('Profil belum lengkap')
+            ->assertSee('Mulai registrasi ujian')
+            ->assertDontSee('Lengkapi profil')
             ->assertSee(route('participant.pendaftaran.create'));
 
         ParticipantProfile::factory()->for($this->participant, 'user')->create([
@@ -264,7 +273,92 @@ final class ProfileTest extends TestCase
         $this->actingAs($this->participant->fresh())
             ->get(route('participant.dashboard'))
             ->assertOk()
-            ->assertSee('Profil lengkap');
+            ->assertSee('Mulai registrasi ujian')->assertDontSee('Profil lengkap');
+    }
+
+    public function test_dashboard_keeps_the_next_action_for_each_active_application_state(): void
+    {
+        $period = RegistrationPeriod::active()->firstOrFail();
+        $registration = Registration::factory()->for($this->participant, 'participant')->create([
+            'periode_id' => $period->id,
+            'kategori_id' => ExamCategory::firstOrFail()->id,
+        ]);
+        foreach ([
+            'draft' => ['Lanjutkan registrasi', route('participant.pendaftaran.create')],
+            'submitted' => ['Lihat pengajuan', route('participant.pendaftaran.show', $registration)],
+            'resubmitted' => ['Lihat pengajuan', route('participant.pendaftaran.show', $registration)],
+            'revision_required' => ['Perbaiki pengajuan', route('participant.revisions.edit', $registration)],
+            'verified' => ['Unduh bukti registrasi', route('participant.pendaftaran.proof', $registration)],
+            'ineligible' => ['Lihat pengajuan', route('participant.pendaftaran.show', $registration)],
+        ] as $status => [$label, $url]) {
+            $registration->update(['status' => ApplicationStatus::from($status)]);
+            $this->actingAs($this->participant->fresh())->get(route('participant.dashboard'))
+                ->assertOk()->assertSee($label)->assertSee('href="'.$url.'"', false)
+                ->assertSee('Riwayat pengajuan')->assertSee($status === 'draft' ? 'Belum dikirim' : $registration->status->label());
+        }
+    }
+
+    public function test_dashboard_distinguishes_open_scheduled_and_closed_periods(): void
+    {
+        ParticipantProfile::factory()->for($this->participant, 'user')->create([
+            'instansi_id' => $this->institution->id, 'unit_kerja_id' => $this->workUnit->id,
+        ]);
+        $period = RegistrationPeriod::active()->firstOrFail();
+        foreach ([
+            [now()->subDay(), now()->addDay(), 'Mulai registrasi ujian', 'Mulai registrasi'],
+            [now()->addDay(), now()->addDays(2), 'Menunggu periode registrasi', 'Lihat informasi registrasi'],
+            [now()->subDays(2), now()->subDay(), 'Periode registrasi telah ditutup', 'Lihat informasi registrasi'],
+        ] as [$start, $end, $heading, $label]) {
+            $period->update(['dibuka_pada' => $start, 'ditutup_pada' => $end]);
+            $this->actingAs($this->participant->fresh())->get(route('participant.dashboard'))
+                ->assertOk()->assertSee($heading)->assertSee($label);
+        }
+        $period->update(['aktif' => false]);
+        $this->actingAs($this->participant->fresh())->get(route('participant.dashboard'))
+            ->assertOk()->assertSee('Menunggu periode registrasi')->assertSee('Lihat informasi registrasi');
+    }
+
+    public function test_header_notifications_show_unread_count_and_keep_read_controls(): void
+    {
+        $notification = InAppNotification::create([
+            'pengguna_id' => $this->participant->id, 'jenis' => 'revision_required',
+            'judul' => 'Perbaikan diperlukan', 'pesan' => 'Periksa dokumen Anda.',
+        ]);
+        $this->actingAs($this->participant)->get(route('participant.dashboard'))
+            ->assertOk()->assertSee('aria-label="Notifikasi, 1 belum dibaca"', false)
+            ->assertSee('aria-expanded="false"', false)
+            ->assertDontSee('dashboard-notifications', false)
+            ->assertSee('1 belum dibaca')->assertSee('Tandai dibaca')
+            ->assertSee(route('participant.notifications.read', $notification));
+        $this->patch(route('participant.notifications.read', $notification))->assertRedirect();
+        $this->get(route('participant.dashboard'))->assertOk()
+            ->assertDontSee('1 belum dibaca')->assertDontSee('Tandai dibaca')
+            ->assertSee('Notifikasi, tidak ada yang belum dibaca')
+            ->assertSee('Perbaikan diperlukan');
+    }
+
+    public function test_header_notifications_are_available_on_registration_and_prioritize_owned_unread_messages(): void
+    {
+        $other = User::factory()->participant()->create();
+        InAppNotification::create([
+            'pengguna_id' => $other->id, 'jenis' => 'submitted', 'judul' => 'Pesan akun lain', 'pesan' => 'Pribadi.',
+        ]);
+        for ($i = 0; $i < 12; $i++) {
+            InAppNotification::create([
+                'pengguna_id' => $this->participant->id, 'jenis' => 'submitted',
+                'judul' => 'Pesan baru '.$i, 'pesan' => 'Periksa pengajuan.',
+            ]);
+        }
+        $this->actingAs($this->participant)->get(route('participant.pendaftaran.create'))
+            ->assertOk()->assertSee('Notifikasi, 12 belum dibaca')
+            ->assertSee('notification-badge', false)->assertDontSee('Pesan akun lain');
+        InAppNotification::where('pengguna_id', $this->participant->id)->update(['dibaca_pada' => now()]);
+        $old = InAppNotification::where('pengguna_id', $this->participant->id)->firstOrFail();
+        $old->update(['dibaca_pada' => null]);
+        $old->forceFill(['created_at' => now()->subDays(30)])->save();
+        $this->get(route('participant.dashboard'))->assertOk()
+            ->assertSee('Notifikasi, 1 belum dibaca')->assertSee($old->judul)
+            ->assertSee(route('participant.notifications.read', $old));
     }
 
     public function test_sorong_profile_completeness_requires_active_matching_references(): void

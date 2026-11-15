@@ -66,7 +66,7 @@ final class RegistrationSubmissionTest extends TestCase
             ->assertSee('name="jabatan"', false)
             ->assertDontSee('name="position"', false)
             ->assertSee('Pangkat dan golongan')
-            ->assertSee('Cari pangkat atau golongan')
+            ->assertSee('Cari pangkat dan golongan')
             ->assertDontSee('id="grade-display"', false);
     }
 
@@ -93,6 +93,20 @@ final class RegistrationSubmissionTest extends TestCase
             'category_data' => ['paper_title' => 'Makalah UPKP'],
         ])->assertSessionHasNoErrors();
 
+        self::assertSame($level->id, Registration::firstOrFail()->jenjang_upkp_id);
+        self::assertSame('s-2', data_get(Registration::firstOrFail()->hasil_kelayakan, 'upkp_level_code'));
+
+        $registration = Registration::firstOrFail();
+        $legacyFingerprint = $registration->sidik_kelayakan;
+        $education->update(['kode' => 'd-iv', 'nama' => 'D-IV']);
+        self::assertNotSame($legacyFingerprint, app(EligibilityFingerprint::class)->for($profile->fresh(), $registration));
+        $this->get(route('participant.pendaftaran.create'))->assertOk()
+            ->assertSee('data-upkp-label="UPKP S-2"', false)
+            ->assertDontSee('id="registration-documents"', false);
+        $this->post(route('participant.pendaftaran.check'), [
+            ...$this->eligibilityPayload($profile->fresh(), $period, $upkp),
+            'category_data' => ['paper_title' => 'Makalah UPKP D-IV'],
+        ])->assertSessionHasNoErrors();
         self::assertSame($level->id, Registration::firstOrFail()->jenjang_upkp_id);
         self::assertSame('s-2', data_get(Registration::firstOrFail()->hasil_kelayakan, 'upkp_level_code'));
     }

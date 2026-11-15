@@ -20,7 +20,6 @@ final class ProfileController extends Controller
         return view('participant.dashboard', [
             'profile' => $request->user()->participantProfile,
             'activePeriod' => RegistrationPeriod::active()->first(),
-            'notifications' => $request->user()->inAppNotifications()->latest()->limit(10)->get(),
             'pendaftaran' => $request->user()->pendaftaran()->with(['period', 'category', 'upkpLevel'])->latest()->get(),
         ]);
     }

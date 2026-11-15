@@ -21,8 +21,9 @@ final class RequirementProvisionerTest extends TestCase
         self::assertSame(2048, $photo->ukuran_maksimal_kb);
 
         $pddikti = Requirement::where('kode', 'pddikti')->firstOrFail();
-        self::assertSame(['jpg', 'jpeg', 'png'], $pddikti->ekstensi_diizinkan);
+        self::assertSame(['jpg', 'jpeg', 'png', 'pdf'], $pddikti->ekstensi_diizinkan);
         self::assertSame(2048, $pddikti->ukuran_maksimal_kb);
+        self::assertSame([2048], Requirement::query()->pluck('ukuran_maksimal_kb')->unique()->values()->all());
 
         $pddiktiLevels = PeriodRequirement::query()
             ->where('persyaratan_id', $pddikti->id)

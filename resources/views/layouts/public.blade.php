@@ -11,11 +11,6 @@
     @vite('resources/js/app.js')
 </head>
 <body>
-    @php
-        $dashboardUrl = auth()->user()?->peran === \App\Domain\Accounts\Enums\UserRole::Admin
-            ? route('admin.dashboard')
-            : route('participant.dashboard');
-    @endphp
     <a class="skip-link btn btn-warning fw-semibold" href="#main-content">Lewati ke konten utama</a>
 
     <div class="institutional-bar" aria-hidden="true"></div>
@@ -44,7 +39,9 @@
                         <li class="nav-item ms-lg-2"><a class="btn btn-outline-primary" href="{{ route('participant.login') }}">Masuk</a></li>
                         <li class="nav-item"><a class="btn btn-warning fw-semibold" href="{{ route('participant.register') }}">Daftar</a></li>
                     @else
-                        <li class="nav-item ms-lg-2"><a class="btn btn-primary" href="{{ $dashboardUrl }}">Dashboard</a></li>
+                        @if(auth()->user()->peran === \App\Domain\Accounts\Enums\UserRole::Participant)
+                            <li class="nav-item ms-lg-2"><a class="btn btn-primary" href="{{ route('participant.dashboard') }}">Dashboard</a></li>
+                        @endif
                     @endguest
                 </ul>
             </div>

@@ -94,11 +94,11 @@
                         <section>
                             <h4 class="h5 text-primary mb-3">B. Berkas Digital</h4>
                             <ul class="requirement-list">
-                                <li>SK kenaikan pangkat terakhir — PDF, maksimal 5 MB.</li>
-                                <li>SK pindah atau mutasi — PDF, maksimal 5 MB; khusus pegawai yang baru mutasi.</li>
-                                <li>SK jabatan struktural — PDF, maksimal 5 MB; sesuai kondisi jabatan peserta.</li>
+                                <li>SK kenaikan pangkat terakhir — PDF, maksimal 2 MB.</li>
+                                <li>SK pindah atau mutasi — PDF, maksimal 2 MB; khusus pegawai yang baru mutasi.</li>
+                                <li>SK jabatan struktural — PDF, maksimal 2 MB; sesuai kondisi jabatan peserta.</li>
                                 <li>Pas foto terbaru berlatar merah dengan pakaian khaki — JPG/PNG, maksimal 2 MB.</li>
-                                <li>UD II wajib mengisi judul dan mengunggah makalah — PDF, maksimal 5 MB.</li>
+                                <li>UD II wajib mengisi judul dan mengunggah makalah — PDF, maksimal 2 MB.</li>
                                 <li>Biodata peserta dibuat otomatis dari data yang diisi pada formulir.</li>
                                 <li>Peserta dari luar Instansi Pemerintah Kabupaten Sorong wajib melampirkan ANJAB, ABK, dan RPJMD instansi asal.</li>
                             </ul>
@@ -125,14 +125,14 @@
                         <section>
                             <h4 class="h5 text-primary mb-3">B. Berkas Digital</h4>
                             <ul class="requirement-list requirement-list--columns">
-                                <li>SK kenaikan pangkat terakhir — PDF, maksimal 5 MB.</li>
-                                <li>SK pindah atau mutasi — PDF, maksimal 5 MB; khusus pegawai yang baru mutasi.</li>
-                                <li>SK jabatan terakhir — PDF, maksimal 5 MB; khusus peserta yang menduduki jabatan.</li>
-                                <li>Ijazah terakhir dan transkrip nilai — masing-masing PDF, maksimal 5 MB.</li>
-                                <li>Rekomendasi atau surat izin belajar dari Bupati Sorong — PDF, maksimal 5 MB.</li>
-                                <li>Screenshot profil web <a href="https://pddikti.kemdiktisaintek.go.id/" target="_blank" rel="noopener noreferrer">PDDIKTI</a> — JPG/PNG, maksimal 2 MB; untuk D-III, D-IV/S-1, S-2, dan S-3.</li>
+                                <li>SK kenaikan pangkat terakhir — PDF, maksimal 2 MB.</li>
+                                <li>SK pindah atau mutasi — PDF, maksimal 2 MB; khusus pegawai yang baru mutasi.</li>
+                                <li>SK jabatan terakhir — PDF, maksimal 2 MB; khusus peserta yang menduduki jabatan.</li>
+                                <li>Ijazah terakhir dan transkrip nilai — masing-masing PDF, maksimal 2 MB.</li>
+                                <li>Rekomendasi atau surat izin belajar dari Bupati Sorong — PDF, maksimal 2 MB.</li>
+                                <li>Screenshot profil web <a href="https://pddikti.kemdiktisaintek.go.id/" target="_blank" rel="noopener noreferrer">PDDIKTI</a> — JPG/PNG/PDF, maksimal 2 MB; untuk D-III, D-IV/S-1, S-2, dan S-3.</li>
                                 <li>Pas foto terbaru berlatar merah dengan pakaian khaki — JPG/PNG, maksimal 2 MB.</li>
-                                <li>Makalah — PDF, maksimal 5 MB; khusus UPKP S-1, S-2, dan S-3.</li>
+                                <li>Makalah — PDF, maksimal 2 MB; khusus UPKP S-1, S-2, dan S-3.</li>
                                 <li>Biodata peserta dibuat otomatis dari data yang diisi pada formulir.</li>
                                 <li>Peserta dari luar Instansi Pemerintah Kabupaten Sorong wajib melampirkan ANJAB, ABK, dan RPJMD instansi asal.</li>
                             </ul>

@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 
 final class PrivateDocumentController extends Controller
 {
@@ -22,6 +23,19 @@ final class PrivateDocumentController extends Controller
             $this->safeDownloadName($documentUpload),
             ['Content-Type' => $documentUpload->tipe_mime],
         );
+    }
+
+    public function preview(DocumentUpload $documentUpload): BinaryFileResponse
+    {
+        Gate::authorize('view', $documentUpload);
+        abort_unless($documentUpload->canPreview(), 415);
+        $disk = Storage::disk($documentUpload->media_penyimpanan);
+        abort_unless($disk->exists($documentUpload->jalur), 404);
+
+        return response()->file($disk->path($documentUpload->jalur), [
+            'Content-Type' => $documentUpload->tipe_mime,
+            'X-Content-Type-Options' => 'nosniff',
+        ])->setContentDisposition(ResponseHeaderBag::DISPOSITION_INLINE, $this->safeDownloadName($documentUpload));
     }
 
     private function safeDownloadName(DocumentUpload $document): string

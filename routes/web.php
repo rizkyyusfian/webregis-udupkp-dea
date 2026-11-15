@@ -45,6 +45,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware(['auth', 'idle', 'sensitive.no-store'])->group(function () {
     Route::get('/berkas/{documentUpload}', PrivateDocumentController::class)->name('documents.show');
+    Route::get('/berkas/{documentUpload}/pratinjau', [PrivateDocumentController::class, 'preview'])->name('documents.preview');
 
     Route::post('/keluar', function (Request $request) {
         Auth::logout();
@@ -119,6 +120,7 @@ Route::middleware(['auth', 'idle', 'sensitive.no-store'])->group(function () {
             Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
             Route::get('/laporan/excel', [ReportController::class, 'excel'])->name('reports.excel');
             Route::get('/laporan/pdf', [ReportController::class, 'pdf'])->name('reports.pdf');
+            Route::get('/laporan/{registration}', [ReportController::class, 'detail'])->name('reports.detail');
 
             Route::get('/akun-peserta', [ParticipantAccountController::class, 'index'])->name('participants.index');
             Route::patch('/akun-peserta/{participant}/kata-sandi', [ParticipantAccountController::class, 'resetPassword'])->name('participants.password');

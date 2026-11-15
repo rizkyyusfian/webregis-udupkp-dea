@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Requirement extends Model
 {
+    public const MAX_UPLOAD_KB = 2048;
+
     protected $table = 'persyaratan';
 
     /** @use HasFactory<RequirementFactory> */
@@ -51,6 +53,21 @@ class Requirement extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('aktif', true);
+    }
+
+    public function maxUploadSizeKb(): int
+    {
+        return min(self::MAX_UPLOAD_KB, max(1, $this->ukuran_maksimal_kb));
+    }
+
+    public function uploadExtensions(): array
+    {
+        return array_values(array_unique([...$this->ekstensi_diizinkan, ...($this->kode === 'pddikti' ? ['pdf'] : [])]));
+    }
+
+    public function uploadMimeTypes(): array
+    {
+        return array_values(array_unique([...$this->tipe_mime_diizinkan, ...($this->kode === 'pddikti' ? ['application/pdf'] : [])]));
     }
 
     public function periodRequirements(): HasMany

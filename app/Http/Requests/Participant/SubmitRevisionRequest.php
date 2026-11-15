@@ -21,6 +21,23 @@ final class SubmitRevisionRequest extends FormRequest
             && $registration?->status === ApplicationStatus::RevisionRequired;
     }
 
+    protected function getRedirectUrl(): string
+    {
+        if ($this->route()->getActionMethod() === 'uploadDocument') {
+            return route('participant.revisions.edit', $this->route('registration')).'#revision-upload-'.rawurlencode($this->route('snapshotKey'));
+        }
+
+        return parent::getRedirectUrl();
+    }
+
+    protected function failedValidation(\Illuminate\Contracts\Validation\Validator $validator): void
+    {
+        if ($this->route()->getActionMethod() === 'uploadDocument' && ! $this->expectsJson()) {
+            $this->session()->flash('upload_error_snapshot', $this->route('snapshotKey'));
+        }
+        parent::failedValidation($validator);
+    }
+
     protected function prepareForValidation(): void
     {
         $values = [];

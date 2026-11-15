@@ -49,13 +49,31 @@ final class RegistrationRevisionTest extends TestCase
 
         $this->actingAs($participant)->post(route('participant.revisions.document', [$registration, 'rank_decree']), [
             'document' => UploadedFile::fake()->create('pengganti.pdf', 20, 'application/pdf'),
-        ])->assertRedirect();
+        ])->assertRedirect(route('participant.revisions.edit', $registration).'#revision-upload-rank_decree');
 
         $newDocument = $participant->documentUploads()->latest('versi')->firstOrFail();
         self::assertSame(2, $newDocument->versi);
         self::assertFalse($oldDocument->fresh()->terbaru);
         Storage::disk('private')->assertExists($oldDocument->jalur);
         Storage::disk('private')->assertExists($newDocument->jalur);
+    }
+
+    public function test_revision_upload_returns_json_and_native_errors_return_to_the_document(): void
+    {
+        [$participant, $registration] = $this->scenario();
+        $url = route('participant.revisions.document', [$registration, 'rank_decree']);
+        $this->actingAs($participant)->post($url, [])
+            ->assertRedirect(route('participant.revisions.edit', $registration).'#revision-upload-rank_decree')
+            ->assertSessionHasErrors('document')->assertSessionHas('upload_error_snapshot', 'rank_decree');
+        $this->postJson($url, [])->assertUnprocessable()->assertJsonValidationErrors('document');
+        $this->postJson($url, ['document' => UploadedFile::fake()->create('salah.txt', 10, 'text/plain')])
+            ->assertUnprocessable()->assertJsonValidationErrors('document');
+        self::assertSame(1, DocumentUpload::count());
+        $this->postJson($url, ['document' => UploadedFile::fake()->create('pengganti.pdf', 10, 'application/pdf')])
+            ->assertOk()->assertJsonPath('document.name', 'pengganti.pdf')->assertJsonPath('document.version', 2);
+        $latest = DocumentUpload::where('terbaru', true)->firstOrFail();
+        $this->get(route('participant.revisions.edit', $registration))->assertOk()
+            ->assertSee(route('documents.preview', $latest))->assertSee('Sudah diunggah')->assertSee('pengganti.pdf');
     }
 
     public function test_correction_creates_new_submission_and_admin_can_verify_directly(): void

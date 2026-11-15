@@ -59,6 +59,8 @@ final class PrivateUploadService
             throw ValidationException::withMessages(['document' => $errors]);
         }
 
+        $photoContents = $requirement->requirement->kode === 'pas-foto' ? $this->photoValidator->normalize($file) : null;
+
         $extension = strtolower($file->getClientOriginalExtension());
         $mimeType = strtolower((string) $file->getMimeType());
         $uuid = (string) Str::uuid();
@@ -74,14 +76,14 @@ final class PrivateUploadService
             }
 
             try {
-                if (! $disk->put($temporaryPath, $stream)) {
+                if (! $disk->put($temporaryPath, $photoContents ?? $stream)) {
                     throw new RuntimeException('Berkas sementara tidak dapat disimpan.');
                 }
             } finally {
                 fclose($stream);
             }
 
-            return DB::transaction(function () use ($owner, $requirement, $file, $extension, $mimeType, $temporaryPath, $finalPath, $disk, $allowInactive): DocumentUpload {
+            return DB::transaction(function () use ($owner, $requirement, $file, $photoContents, $extension, $mimeType, $temporaryPath, $finalPath, $disk, $allowInactive): DocumentUpload {
                 $lockedOwner = User::query()->lockForUpdate()->findOrFail($owner->id);
                 $lockedRequirement = PeriodRequirement::query()
                     ->with('requirement')
@@ -106,7 +108,7 @@ final class PrivateUploadService
                     ->where('terbaru', true)
                     ->update(['terbaru' => false, 'slot_terbaru' => null]);
 
-                $dimensions = str_starts_with($mimeType, 'image/') ? @getimagesize($file->getRealPath()) : false;
+                $dimensions = $photoContents !== null ? getimagesizefromstring($photoContents) : (str_starts_with($mimeType, 'image/') ? @getimagesize($file->getRealPath()) : false);
                 $document = $lockedOwner->documentUploads()->create([
                     'persyaratan_periode_id' => $lockedRequirement->id,
                     'versi' => $nextVersion,
@@ -116,10 +118,10 @@ final class PrivateUploadService
                     'nama_asli' => mb_substr(basename($file->getClientOriginalName()), 0, 255),
                     'ekstensi' => $extension,
                     'tipe_mime' => $mimeType,
-                    'ukuran_bita' => (int) $file->getSize(),
+                    'ukuran_bita' => $photoContents !== null ? strlen($photoContents) : (int) $file->getSize(),
                     'lebar' => $dimensions === false ? null : $dimensions[0],
                     'tinggi' => $dimensions === false ? null : $dimensions[1],
-                    'hash_sha256' => hash_file('sha256', $file->getRealPath()),
+                    'hash_sha256' => $photoContents !== null ? hash('sha256', $photoContents) : hash_file('sha256', $file->getRealPath()),
                 ]);
 
                 if (! $disk->move($temporaryPath, $finalPath)) {
@@ -147,15 +149,15 @@ final class PrivateUploadService
         $mimeType = strtolower((string) $file->getMimeType());
         $errors = [];
 
-        if (! in_array($extension, $definition->ekstensi_diizinkan, true)) {
+        if (! in_array($extension, $definition->uploadExtensions(), true)) {
             $errors[] = 'Ekstensi berkas tidak sesuai dengan persyaratan.';
         }
 
-        if (! in_array($mimeType, $definition->tipe_mime_diizinkan, true)) {
+        if (! in_array($mimeType, $definition->uploadMimeTypes(), true)) {
             $errors[] = 'Jenis isi berkas tidak sesuai dengan persyaratan.';
         }
 
-        $maximumKb = max(1, $definition->ukuran_maksimal_kb);
+        $maximumKb = $definition->maxUploadSizeKb();
 
         if (($file->getSize() ?: 0) > $maximumKb * 1024) {
             $errors[] = "Ukuran berkas tidak boleh melebihi {$maximumKb} KB.";

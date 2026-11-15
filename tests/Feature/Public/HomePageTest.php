@@ -42,7 +42,7 @@ final class HomePageTest extends TestCase
             ->assertDontSee('href="'.route('home').'#kontak"', false);
     }
 
-    public function test_header_shows_guest_actions_or_the_correct_authenticated_dashboard(): void
+    public function test_header_shows_guest_actions_and_only_participant_dashboard(): void
     {
         $this->get(route('home'))
             ->assertSee('href="'.route('participant.login').'"', false)
@@ -55,10 +55,12 @@ final class HomePageTest extends TestCase
             ->assertDontSee('href="'.route('participant.register').'"', false);
 
         $admin = User::factory()->admin()->create();
-        $this->actingAs($admin)->get(route('home'))
-            ->assertSee('href="'.route('admin.dashboard').'"', false)
-            ->assertSee('Dashboard')
-            ->assertDontSee('href="'.route('participant.login').'"', false);
+        $response = $this->actingAs($admin)->get(route('home'))->assertOk();
+        $header = explode('<main id="main-content"', $response->getContent())[0];
+        self::assertStringNotContainsString('href="'.route('admin.dashboard').'"', $header);
+        self::assertStringNotContainsString('Dashboard', $header);
+        self::assertStringNotContainsString('href="'.route('participant.login').'"', $header);
+
     }
 
     public function test_focus_indicator_uses_contrasting_inner_and_outer_rings(): void

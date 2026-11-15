@@ -67,6 +67,30 @@ final class ReferenceConfigurationTest extends TestCase
         ])->assertSessionHasErrors('ditutup_pada', null, 'period-create');
     }
 
+    public function test_create_period_modal_reopens_with_retained_input_and_scoped_errors(): void
+    {
+        $url = route('admin.periods.index');
+        $this->actingAs($this->admin)->from($url)->post(route('admin.periods.store'), [
+            'nama' => 'Periode belum valid', 'dibuka_pada' => '2026-10-31', 'ditutup_pada' => '2026-10-01',
+        ])->assertSessionHasErrors('ditutup_pada', null, 'period-create');
+        $this->get($url)->assertOk()->assertSee('id="createPeriod"', false)
+            ->assertSee('data-modal-open="true"', false)->assertSee('Periode belum valid')
+            ->assertSee('Tanggal penutupan harus setelah tanggal pembukaan.')
+            ->assertSee('Tambah Periode')->assertDontSee('Simpan periode');
+    }
+
+    public function test_reference_edit_reopens_with_input_and_visible_validation_feedback(): void
+    {
+        $url = route('admin.references.index');
+        $rank = RankGrade::firstOrFail();
+        $this->actingAs($this->admin)->from($url)->put(route('admin.references.rank-grades.update', $rank), [
+            'nama' => 'Pangkat perlu koreksi', 'kode' => $rank->kode, 'golongan' => '',
+        ])->assertSessionHasErrors('golongan', null, 'rank-grade-'.$rank->id);
+        $this->get($url)->assertOk()->assertSee('Perubahan referensi belum disimpan.')
+            ->assertSee('Pangkat perlu koreksi')->assertSee('Golongan wajib diisi.')
+            ->assertSee('aria-invalid="true"', false)->assertSee('<details  open', false);
+    }
+
     public function test_official_reference_page_contains_only_four_editable_master_types(): void
     {
         $this->actingAs($this->admin)->get(route('admin.references.index'))

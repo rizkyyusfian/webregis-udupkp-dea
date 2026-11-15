@@ -137,7 +137,6 @@ p {
   border: 1px solid var(--border-control);
   border-radius: var(--radius-sm);
   background: var(--surface);
-  box-shadow: 0 0.75rem 2rem rgba(11, 37, 69, 0.16);
 }
 
 .combobox-option {
@@ -145,7 +144,7 @@ p {
   width: 100%;
   padding: 0.65rem 0.75rem;
   border: 0;
-  border-radius: 0.35rem;
+  border-radius: var(--radius-sm);
   color: var(--text-ink);
   background: transparent;
   text-align: left;
@@ -267,7 +266,7 @@ p {
   background: var(--institutional-navy);
   box-shadow: 1rem 0 2.5rem rgba(11, 37, 69, 0.18);
   transform: translateX(-105%);
-  transition: transform 180ms ease-out, width 180ms ease-out;
+  transition: transform 180ms ease-out;
 }
 .admin-app .admin-brand {
   display: flex;
@@ -348,7 +347,7 @@ p {
   inset: 0;
   z-index: 1035;
   border: 0;
-  background: rgba(4, 16, 33, 0.56);
+  background: color-mix(in srgb, var(--institutional-navy) 56%, transparent);
 }
 .admin-app .admin-shell[data-mobile-sidebar-open] .admin-sidebar {
   transform: translateX(0);
@@ -427,7 +426,8 @@ p {
   gap: 0.1rem;
   margin-top: 0.85rem;
   padding: 0.75rem 1rem;
-  border-left: 3px solid var(--institutional-gold);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
   background: var(--surface);
 }
 .admin-app .period-chip span, .admin-app .period-chip small, .admin-app .period-chip .small {
@@ -609,16 +609,13 @@ p {
   display: none;
 }
 .admin-app .reference-edit-popover {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% + 0.35rem);
-  right: 0;
-  width: min(21rem, 100vw - 3rem);
+  position: static;
+  margin-top: 0.75rem;
+  width: min(21rem, 100%);
   padding: 1rem;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-panel);
   background: var(--surface);
-  box-shadow: 0 0.75rem 2rem rgba(11, 37, 69, 0.16);
 }
 .admin-app .reference-empty {
   padding: 1rem 0;
@@ -626,9 +623,10 @@ p {
 }
 .admin-app .table-actions, .admin-app .account-actions {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
   gap: 0.4rem;
-  white-space: nowrap;
+  white-space: normal;
 }
 .admin-app .account-actions details {
   position: relative;
@@ -640,15 +638,12 @@ p {
   display: none;
 }
 .admin-app .account-actions .account-edit-form {
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + 0.4rem);
-  right: 0;
+  position: static;
+  width: min(24rem, 100%);
   padding: 1rem;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-panel);
   background: var(--surface);
-  box-shadow: 0 0.75rem 2rem rgba(11, 37, 69, 0.16);
   white-space: normal;
 }
 .admin-app .review-layout {
@@ -933,10 +928,6 @@ p {
   .btn {
     white-space: normal;
   }
-  .account-edit-form {
-    width: calc(100vw - 5rem);
-    min-width: 15rem;
-  }
   .admin-app .admin-topbar-start > div {
     display: none;
   }
@@ -971,4 +962,117 @@ p {
   .btn, .nav-link, .page-link {
     transition: none;
   }
+}
+
+/* Shared admin forms stay inside their scroll regions when expanded. */
+.admin-app .account-actions details[open] {
+  flex-basis: 100%;
+}
+.admin-app .reference-row:has(details[open]) {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.admin-app .reference-actions:has(details[open]) {
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.admin-app .reference-actions details[open] {
+  flex-basis: 100%;
+}
+.admin-app .reference-row[hidden] {
+  display: none;
+}
+.admin-app .admin-page-heading > div,
+.admin-app .section-heading > div {
+  min-width: 0;
+}
+.admin-app .summary-definition dd,
+.admin-app .review-field dd {
+  overflow-wrap: anywhere;
+}
+.admin-app .table td,
+.admin-app .metric-card strong {
+  font-variant-numeric: tabular-nums;
+}
+.admin-app .modal-content > form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.admin-app .modal-body {
+  overscroll-behavior: contain;
+}
+.admin-app :is(button, a, summary) {
+  touch-action: manipulation;
+}
+
+.admin-app .admin-table {
+  min-width: 48rem;
+}
+.admin-app [aria-labelledby="report-title"] .admin-table {
+  min-width: 68rem;
+}
+.admin-app .account-table {
+  min-width: 42rem;
+}
+
+.admin-app .status-pill {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.admin-app .admin-table .status-pill {
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+  max-width: none;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.admin-app .status-submitted {
+  color: var(--institutional-blue);
+  background: var(--surface-muted);
+  border-color: var(--bs-primary-border-subtle);
+}
+.admin-app .status-resubmitted {
+  color: var(--bs-info-text-emphasis);
+  background: var(--bs-info-bg-subtle);
+  border-color: var(--bs-info-border-subtle);
+}
+.admin-app .status-revision_required {
+  color: var(--bs-warning-text-emphasis);
+  background: var(--bs-warning-bg-subtle);
+  border-color: var(--bs-warning-border-subtle);
+}
+.admin-app .status-verified {
+  color: var(--bs-success-text-emphasis);
+  background: var(--bs-success-bg-subtle);
+  border-color: var(--bs-success-border-subtle);
+}
+.admin-app .status-ineligible {
+  color: var(--bs-danger-text-emphasis);
+  background: var(--bs-danger-bg-subtle);
+  border-color: var(--bs-danger-border-subtle);
+}
+.admin-app .status-cancelled,
+.admin-app .status-draft {
+  color: var(--bs-secondary-color);
+  background: var(--bs-tertiary-bg);
+  border-color: var(--bs-border-color);
+}
+.admin-app .modal-content {
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+.invalid-feedback {
+  color: var(--text-danger);
+}
+
+.admin-app .table-actions .btn {
+  white-space: nowrap;
+  flex-shrink: 0;
 }

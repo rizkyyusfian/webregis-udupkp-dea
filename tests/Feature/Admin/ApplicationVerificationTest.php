@@ -72,6 +72,55 @@ final class ApplicationVerificationTest extends TestCase
             ->assertSee('Belum pernah dikirim')->assertSee($registration->kode);
     }
 
+    public function test_verification_link_only_appears_for_submitted_and_resubmitted_applications(): void
+    {
+        [$registration, $admin] = $this->scenario();
+        foreach (ApplicationStatus::cases() as $status) {
+            if ($status === ApplicationStatus::Draft) {
+                continue;
+            }
+            $registration->update(['status' => $status]);
+            $response = $this->actingAs($admin)->get(route('admin.applications.index'));
+            $response->assertOk()->assertSee(route('admin.applications.history', $registration), false);
+            if (in_array($status, [ApplicationStatus::Submitted, ApplicationStatus::Resubmitted], true)) {
+                $response->assertSee('href="'.route('admin.applications.review', $registration).'"', false);
+            } else {
+                $response->assertDontSee('href="'.route('admin.applications.review', $registration).'"', false);
+            }
+        }
+    }
+
+    public function test_report_detail_uses_submission_snapshot_without_decision_actions(): void
+    {
+        [$registration, $admin, $participant] = $this->scenario();
+        $response = $this->actingAs($admin)->get(route('admin.reports.detail', $registration));
+        $response->assertOk()->assertSee('Detail pegawai')->assertSee('Peserta Uji')->assertSee('Analis Kepegawaian')
+            ->assertDontSee('Keputusan verifikasi')->assertDontSee('id="verifyModal"', false)
+            ->assertDontSee(route('admin.applications.verify', $registration), false)
+            ->assertSee(route('admin.reports.index'), false);
+        self::assertSame(ApplicationStatus::Submitted, $registration->fresh()->status);
+        $this->actingAs($admin)->get(route('admin.reports.index'))
+            ->assertOk()->assertSee(route('admin.reports.detail', $registration), false)
+            ->assertDontSee('href="'.route('admin.applications.review', $registration).'"', false);
+        $this->actingAs($participant)->get(route('admin.reports.detail', $registration))->assertForbidden();
+    }
+
+    public function test_cancelled_registration_without_submission_has_history_and_employee_detail(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $registration = Registration::factory()->create(['status' => ApplicationStatus::Cancelled]);
+        $this->actingAs($admin)->get(route('admin.applications.index'))
+            ->assertOk()->assertSee(route('admin.applications.history', $registration), false)
+            ->assertDontSee('href="'.route('admin.applications.review', $registration).'"', false);
+        $this->get(route('admin.reports.index'))->assertOk()
+            ->assertSee(route('admin.reports.detail', $registration), false);
+        $this->get(route('admin.reports.detail', $registration))->assertOk()
+            ->assertSee($registration->participant->nip)->assertSee('Belum pernah dikirim')
+            ->assertDontSee('Keputusan verifikasi');
+        $this->get(route('admin.applications.history', ['registration' => $registration, 'from' => 'reports']))
+            ->assertOk()->assertSee('Laporan registrasi');
+    }
+
     /** @return array{Registration, User, User} */
     private function scenario(): array
     {

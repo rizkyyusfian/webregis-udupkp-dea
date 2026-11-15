@@ -25,6 +25,11 @@ enum ApplicationStatus: string
         };
     }
 
+    public function needsVerification(): bool
+    {
+        return in_array($this, [self::Submitted, self::Resubmitted], true);
+    }
+
     public function occupiesPeriodSlot(): bool
     {
         return $this !== self::Cancelled;

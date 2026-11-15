@@ -1,4 +1,4 @@
-<table class="profile-grid"><tr><td class="profile-content">
+<div class="profile-grid"><div class="profile-content">
     <table class="data-table">
         <tr><th>Nama lengkap beserta gelar</th><td><strong>{{ $display_name }}</strong></td></tr>
         <tr><th>NIP</th><td>{{ $profile['nip'] }}</td></tr>
@@ -6,9 +6,9 @@
         <tr><th>Pendidikan terakhir</th><td>{{ $profile['pendidikan_terakhir'] ?? '—' }}</td></tr>
         <tr><th>Nomor WhatsApp</th><td>{{ $profile['nomor_whatsapp'] ?? '—' }}</td></tr>
     </table>
-</td><td style="width: 90px">
+</div><div class="profile-photo">
     <div class="photo-box">@if ($photo_data_uri)<img src="{{ $photo_data_uri }}" alt="Pas foto peserta">@else<div class="photo-placeholder">PAS FOTO<br>3 x 4</div>@endif</div>
-</td></tr></table>
+</div></div>
 
 <h2>Data Kepegawaian</h2>
 <table class="data-table">

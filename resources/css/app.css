@@ -30,6 +30,47 @@ body {
   overflow-wrap: anywhere;
 }
 
+.error-page {
+  display: flex;
+  align-items: center;
+  min-height: calc(100vh - 10.5rem);
+  min-height: calc(100svh - 10.5rem);
+  padding: 4rem 0;
+}
+
+.error-page-content {
+  max-width: 38rem;
+  margin-inline: auto;
+}
+
+.error-page-code {
+  margin: 0 0 1rem;
+  color: var(--institutional-blue);
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.error-page h1 {
+  margin-bottom: 1rem;
+  color: var(--institutional-navy);
+  font-size: 2rem;
+  text-wrap: balance;
+}
+
+.error-page-description {
+  margin-bottom: 2rem;
+  color: var(--text-muted);
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+
+.error-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+
 :focus-visible {
   outline: 3px solid var(--institutional-navy) !important;
   outline-offset: 3px;
@@ -77,6 +118,13 @@ body {
 
 .site-brand {
   color: var(--institutional-navy);
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.site-brand > span {
+  min-width: 0;
 }
 
 .site-brand:hover,
