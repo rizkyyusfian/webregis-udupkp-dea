@@ -73,6 +73,8 @@ final class SubmissionPdfData
             'category' => $application['category_name'] ?? $registration->category->nama,
             'level' => $application['upkp_level_name'] ?? $registration->upkpLevel?->nama,
             'status' => ApplicationStatus::Verified->label(),
+            'photo_data_uri' => $this->photoDataUri(collect($submission->snapshot_persyaratan)),
+            'verification_date' => $verification->diubah_pada->timezone('Asia/Jayapura')->locale('id')->translatedFormat('d F Y'),
             'diverifikasi_pada' => $verification->diubah_pada->timezone('Asia/Jayapura')->format('d-m-Y H.i').' WIT',
             'verifier_name' => $verification->actor->name,
             'generated_at' => now()->timezone('Asia/Jayapura')->format('d-m-Y H.i').' WIT',

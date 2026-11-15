@@ -99,11 +99,10 @@
                     <div class="footer-map">
                         <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d5308.575427568114!2d131.36373197496525!3d-0.9897689990006812!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2d5bfbd0b25471f1%3A0x31236e2d812f2e6d!2sBKD%20Kabupaten%20Sorong!5e1!3m2!1sen!2sid!4v1788790061107!5m2!1sen!2sid" title="Lokasi BKDD Kabupaten Sorong" width="600" height="450" style="border:0" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
                     </div>
-                    <a class="footer-link d-inline-block mt-2" href="https://www.google.com/maps/search/?api=1&amp;query=-0.9897689990006812%2C131.36373197496525" target="_blank" rel="noopener noreferrer">Buka lokasi di Google Maps</a>
                 </section>
             </div>
             <hr class="border-light opacity-25 my-4">
-            <p class="small footer-copy mb-0">&copy; {{ date('Y') }} BKDD Kabupaten Sorong. Sistem Informasi Registrasi Digital UD-UPKP.</p>
+            <p class="small footer-copy text-center mb-0">&copy; {{ date('Y') }} BKDD Kabupaten Sorong.</p>
         </div>
     </footer>
     @endif

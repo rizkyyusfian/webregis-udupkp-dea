@@ -1,5 +1,5 @@
 @extends('layouts.participant')
-@section('title', 'Dasbor Peserta | Registrasi UD-UPKP')
+@section('title', 'Dashboard Peserta | Registrasi UD-UPKP')
 @section('content')
     @php
         $current = $activePeriod ? $pendaftaran->first(fn ($item) => $item->periode_id === $activePeriod->id && $item->slot_aktif !== null) : null;
@@ -32,8 +32,9 @@
     @endphp
     <div class="participant-dashboard">
     <section class="participant-header py-4" aria-labelledby="dashboard-title"><div class="container">
-        <h1 class="display-6 fw-bold text-primary mb-2" id="dashboard-title">Dasbor peserta</h1>
-        <p class="text-secondary mb-0">{{ $profile?->display_name ?? 'Peserta UD-UPKP' }} · NIP {{ auth()->user()->nip }}</p>
+        <h1 class="display-6 fw-bold text-primary mb-2" id="dashboard-title">Dashboard peserta</h1>
+        <p class="fw-semibold mb-1">{{ $profile?->display_name ?? 'Peserta UD-UPKP' }}</p>
+        <p class="text-secondary mb-0">NIP {{ auth()->user()->nip }}</p>
     </div></section>
     <section class="pb-5"><div class="container">
         <article class="dashboard-primary-action p-4 p-lg-5 mb-4" aria-labelledby="next-action-title">

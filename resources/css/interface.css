@@ -1076,3 +1076,107 @@ p {
   white-space: nowrap;
   flex-shrink: 0;
 }
+
+.admin-app .dashboard-charts {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 1.5rem 2rem;
+  padding: 1.5rem 0;
+}
+
+.admin-app .dashboard-chart {
+  min-width: 0;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 1rem;
+}
+
+.admin-app .dashboard-chart-list {
+  display: grid;
+  gap: .75rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.admin-app .dashboard-chart-label {
+  display: flex;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: .25rem;
+  color: var(--text-ink);
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+
+.admin-app .dashboard-chart-label strong {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-app .dashboard-chart-track {
+  height: .5rem;
+  background: var(--surface-muted);
+  border-radius: var(--radius-sm);
+}
+
+.admin-app .dashboard-chart-track span {
+  display: block;
+  height: 100%;
+  background: var(--institutional-blue);
+  border-radius: inherit;
+}
+
+@media (min-width: 768px) {
+  .admin-app .dashboard-charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.admin-app .dashboard-chart.card {
+  padding: 0;
+}
+
+.admin-app .dashboard-distribution {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: center;
+}
+
+.admin-app .dashboard-circle {
+  display: grid;
+  place-items: center;
+  width: min(100%, 10.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  justify-self: center;
+}
+
+.admin-app .dashboard-donut-center {
+  display: grid;
+  place-content: center;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--surface-page);
+  color: var(--institutional-navy);
+  text-align: center;
+}
+
+.admin-app .dashboard-donut-center strong {
+  font-size: 1.5rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-app .dashboard-chart-swatch {
+  display: inline-block;
+  width: .625rem;
+  height: .625rem;
+  margin-inline-end: .5rem;
+  border-radius: 50%;
+}
+
+.admin-app .dashboard-chart-legend {
+  gap: .5rem;
+}

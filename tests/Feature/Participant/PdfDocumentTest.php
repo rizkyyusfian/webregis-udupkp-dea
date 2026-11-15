@@ -107,6 +107,20 @@ final class PdfDocumentTest extends TestCase
         $this->actingAs($pendingParticipant)->get(route('participant.pendaftaran.proof', $pending))->assertNotFound();
 
         [$verified, $participant, $admin, $submission] = $this->scenario(ApplicationStatus::Verified);
+        Storage::fake('private');
+        $requirement = Requirement::factory()->create([
+            'kode' => 'pas-foto', 'ekstensi_diizinkan' => ['png'], 'tipe_mime_diizinkan' => ['image/png'],
+        ]);
+        $periodRequirement = PeriodRequirement::factory()->for($requirement)->create();
+        $photo = app(PrivateUploadService::class)->store($participant, $periodRequirement, UploadedFile::fake()->image('foto.png', 600, 600));
+        $submission = $submission->replicate();
+        $submission->fill([
+            'urutan' => 2,
+            'kunci_idempotensi' => hash('sha256', fake()->uuid()),
+            'snapshot_persyaratan' => [
+                ['kode' => 'pas-foto', 'unggahan_dokumen_id' => $photo->id],
+            ],
+        ])->save();
         $response = $this->actingAs($participant)->get(route('participant.pendaftaran.proof', $verified));
         $response->assertOk()->assertHeader('content-type', 'application/pdf');
         self::assertStringStartsWith('%PDF-', $response->getContent());
@@ -116,7 +130,10 @@ final class PdfDocumentTest extends TestCase
         self::assertSame($admin->name, $data['verifier_name']);
         self::assertSame('Terverifikasi', $data['status']);
         $html = view('pdf.registration-proof', $data)->render();
-        self::assertStringContainsString('Dokumen ini dibuat secara otomatis oleh sistem.', $html);
+        self::assertStringContainsString('class="page-footer">Dokumen ini dibuat secara otomatis oleh sistem.', $html);
+        self::assertStringContainsString('data:image/png;base64,'.base64_encode(Storage::disk('private')->get($photo->jalur)), $html);
+        self::assertStringContainsString('<strong>Terverifikasi</strong>', $html);
+        self::assertStringNotContainsString('Tanda tangan', $html);
         self::assertStringContainsString($data['nip'], $html);
         self::assertStringNotContainsString('QR', $html);
     }

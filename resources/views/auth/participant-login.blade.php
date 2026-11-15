@@ -19,8 +19,7 @@
             @csrf
             <div class="mb-4">
                 <label class="form-label" for="nip">NIP</label>
-                <input class="form-control form-control-lg @error('nip') is-invalid @enderror" id="nip" name="nip" value="{{ old('nip') }}" inputmode="numeric" autocomplete="username" maxlength="18" pattern="[0-9]{18}" aria-invalid="{{ $errors->has('nip') ? 'true' : 'false' }}" aria-describedby="{{ $errors->has('nip') ? 'participant-nip-error' : 'participant-nip-help' }}" required>
-                <div class="form-text" id="participant-nip-help">Masukkan 18 digit NIP tanpa spasi.</div>
+                <input class="form-control form-control-lg @error('nip') is-invalid @enderror" id="nip" name="nip" value="{{ old('nip') }}" inputmode="numeric" autocomplete="username" maxlength="18" pattern="[0-9]{18}" aria-invalid="{{ $errors->has('nip') ? 'true' : 'false' }}" @error('nip') aria-describedby="participant-nip-error" @enderror required>
                 @error('nip')<div class="invalid-feedback" id="participant-nip-error">{{ $message }}</div>@enderror
             </div>
             <div class="mb-2">

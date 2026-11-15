@@ -33,6 +33,9 @@
         .signature-space { height: 46px; }
         .muted { color: #64748b; }
         .small { font-size: 7.5pt; }
+        .data-table .proof-photo { width: 26mm; padding: 0 0 0 4mm; border: 0; vertical-align: middle; text-align: right; }
+        .proof-photo img { display: block; margin-left: auto; max-width: 21mm; max-height: 28mm; }
+        .proof-status { margin-top: 12px; }
         .biodata { color: #171717; font-size: 9.5pt; line-height: 1.4; }
         .biodata .letterhead { border-bottom: 1px solid #404040; margin-bottom: 7mm; padding-bottom: 4mm; }
         .biodata .letterhead h1 { color: #171717; font-size: 14pt; margin: 0; }
@@ -48,7 +51,7 @@
     </style>
 </head>
 <body class="{{ ($is_biodata ?? false) ? 'biodata' : '' }}">
-    @unless($is_biodata ?? false)<div class="page-footer">Sistem Registrasi UD-UPKP Kabupaten Sorong - Halaman <span class="page-number"></span></div>@endunless
+    @unless($is_biodata ?? false)<div class="page-footer">@hasSection('pdf-footer')@yield('pdf-footer')@else Sistem Registrasi UD-UPKP Kabupaten Sorong - Halaman <span class="page-number"></span>@endif</div>@endunless
     <header class="letterhead">
         @if($is_biodata ?? false)
         <h1>{{ $biodata_heading }}</h1>
