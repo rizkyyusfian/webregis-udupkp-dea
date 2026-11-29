@@ -19,7 +19,7 @@ php artisan storage:link
 php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-Sebelum menjalankan seeder, isi `ADMIN_INITIAL_USERNAME`, `ADMIN_INITIAL_NAME`, `ADMIN_INITIAL_PASSWORD`, dan `DEMO_PARTICIPANT_PASSWORD` di `.env`. Kata sandi awal administrator harus diganti setelah masuk. Jangan menggunakan identitas atau dokumen pegawai nyata pada data demo.
+Sebelum menjalankan seeder, isi `ADMIN_INITIAL_USERNAME`, `ADMIN_INITIAL_NAME`, `ADMIN_INITIAL_PASSWORD`, dan `DEMO_PARTICIPANT_PASSWORD` di `.env`. Kata sandi awal administrator harus diganti setelah masuk. Akun demo menggunakan nama dan gelar dari sheet peserta, NIP serta dokumen sintetis, dan satu kata sandi bersama dari `DEMO_PARTICIPANT_PASSWORD`. Menjalankan ulang seeder mempertahankan akun administrator yang sudah ada.
 
 Buka `http://127.0.0.1:8000`. Hentikan server Laravel dengan `Ctrl+C` pada terminal yang menjalankannya.
 
@@ -29,7 +29,7 @@ Skema akhir memiliki 16 tabel aplikasi, di luar tabel bawaan Laravel. Detail atu
 
 Untuk database yang sudah ada, cadangkan database sebelum menjalankan `php artisan migrate`. Migrasi mempertahankan ID aturan per periode dan unggahan yang merujuknya, tetapi menghapus dua tabel lama setelah menyalin data yang masih dipakai. Untuk kembali ke skema lama, pulihkan cadangan; migrasi ini tidak menyediakan rollback otomatis.
 
-Untuk demo bersih, gunakan database **baru yang kosong**, lalu jalankan `php artisan migrate --seed`. Seeder menyiapkan tujuh akun fiktif yang mencakup seluruh status pendaftaran, beserta foto dan PDF dummy untuk pengajuan yang telah dikirim. Berkas dibuat di penyimpanan privat. Gunakan penyimpanan privat terpisah jika menjalankan demo berdampingan dengan instalasi lain.
+Untuk demo bersih, gunakan database **baru yang kosong**, lalu jalankan `php artisan migrate --seed`. Seeder menyiapkan enam akun demo, masing-masing dua untuk UD I, UD II, dan UPKP, beserta foto dan PDF dummy untuk pengajuan yang telah dikirim. Berkas dibuat di penyimpanan privat. Gunakan penyimpanan privat terpisah jika menjalankan demo berdampingan dengan instalasi lain. Untuk mengganti dataset demo lama, gunakan database demo baru agar akun ketujuh dan snapshot pengajuan lama tidak ikut terbawa.
 
 ## Pengembangan frontend dan server
 

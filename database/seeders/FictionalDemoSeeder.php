@@ -22,6 +22,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
+use RuntimeException;
 
 class FictionalDemoSeeder extends Seeder
 {
@@ -35,21 +36,41 @@ class FictionalDemoSeeder extends Seeder
         $echelon = Echelon::where('kode', 'IV.a')->firstOrFail();
         $categories = ExamCategory::whereIn('kode', ['ud-i', 'ud-ii', 'upkp'])->get()->keyBy('kode');
         $s2 = UpkpLevel::where('kode', 's-2')->firstOrFail();
-        $admin = User::whereNotNull('username')->firstOrFail();
-        $statuses = ApplicationStatus::cases();
+        $admin = User::where('username', (string) env('ADMIN_INITIAL_USERNAME', 'admin_bkdd'))->firstOrFail();
+        $password = (string) env('DEMO_PARTICIPANT_PASSWORD', '');
+        if ($password === '' && ! app()->environment('testing')) {
+            throw new RuntimeException('DEMO_PARTICIPANT_PASSWORD wajib diisi sebelum menjalankan seeder demo.');
+        }
 
-        foreach ($statuses as $index => $status) {
+        // Keep the demo NIPs and exam categories stable across seed runs.
+        $participants = [
+            ['Nany Naomy', null, 'upkp', ApplicationStatus::Draft],
+            ['Erna Panjaitan', null, 'ud-i', ApplicationStatus::Submitted],
+            ['Fredy Hendrik Leiwakabessy', 'ST', 'ud-ii', ApplicationStatus::RevisionRequired],
+            ['Krisince Siwele', 'S.M', 'upkp', ApplicationStatus::Resubmitted],
+            ['Sapar Wahyono', 'S.IP', 'ud-ii', ApplicationStatus::Verified],
+            ['Yosafat Yadanfle', null, 'ud-i', ApplicationStatus::Ineligible],
+        ];
+
+        foreach ($participants as $index => [$name, $degree, $categoryCode, $status]) {
             $number = $index + 1;
-            $nip = '990000000000000'.str_pad((string) $number, 3, '0', STR_PAD_LEFT);
-            $user = User::updateOrCreate(['nip' => $nip], ['name' => "Peserta Fiktif {$number}, S.E.", 'username' => null, 'password' => env('DEMO_PARTICIPANT_PASSWORD', 'DemoPeserta!123'), 'peran' => UserRole::Participant, 'aktif' => true, 'wajib_ganti_password' => false, 'password_diubah_pada' => now()]);
+            $nip = sprintf('990000000000000%03d', $number);
+            $user = User::updateOrCreate(['nip' => $nip], [
+                'name' => $degree ? "{$name}, {$degree}" : $name,
+                'username' => null,
+                'password' => $password !== '' ? $password : 'TestingDemo!12345',
+                'peran' => UserRole::Participant,
+                'aktif' => true,
+                'wajib_ganti_password' => false,
+                'password_diubah_pada' => now(),
+            ]);
             if ($user->privasi_disetujui_pada === null) {
                 $user->update(['versi_privasi_disetujui' => '1.0', 'privasi_disetujui_pada' => now()]);
             }
-            $categoryCode = $index % 3 === 0 ? 'upkp' : ($index % 2 === 0 ? 'ud-ii' : 'ud-i');
             $education = $categoryCode === 'ud-i' ? $educations['slta'] : $educations['s-1'];
             $rankGrade = $categoryCode === 'ud-ii' ? $rankGrades['iii-d'] : $rankGrades['ii-d'];
             $holdsPosition = $categoryCode === 'ud-ii';
-            $profile = $user->participantProfile()->updateOrCreate([], ['nama_lengkap' => "Peserta Fiktif {$number}", 'gelar' => 'S.E.', 'tempat_lahir' => 'Tempat Fiktif', 'tanggal_lahir' => '1990-01-01', 'pendidikan_terakhir' => $education->nama, 'jenjang_pendidikan_id' => $education->id, 'pangkat' => $rankGrade->nama, 'golongan' => $rankGrade->golongan, 'pangkat_golongan_id' => $rankGrade->id, 'nomor_sk_pangkat' => "SK-FIKTIF-{$number}", 'tanggal_sk_pangkat' => '2020-01-01', 'tmt_pangkat' => '2020-02-01', 'penandatangan_sk_pangkat' => 'Pejabat Fiktif', 'jabatan' => 'Analis Fiktif', 'menduduki_jabatan' => $holdsPosition, 'tmt_jabatan' => $holdsPosition ? '2021-01-01' : null, 'eselon' => $holdsPosition ? $echelon->kode : null, 'eselon_id' => $holdsPosition ? $echelon->id : null, 'jenis_asal' => 'sorong', 'instansi_id' => $institution->id, 'unit_kerja_id' => $workUnit->id, 'nama_instansi_luar' => null, 'nama_unit_kerja_luar' => null, 'nomor_whatsapp' => '080000000'.str_pad((string) $number, 3, '0', STR_PAD_LEFT), 'pegawai_baru_mutasi' => false]);
+            $profile = $user->participantProfile()->updateOrCreate([], ['nama_lengkap' => $name, 'gelar' => $degree, 'tempat_lahir' => 'Tempat Fiktif', 'tanggal_lahir' => '1990-01-01', 'pendidikan_terakhir' => $education->nama, 'jenjang_pendidikan_id' => $education->id, 'pangkat' => $rankGrade->nama, 'golongan' => $rankGrade->golongan, 'pangkat_golongan_id' => $rankGrade->id, 'nomor_sk_pangkat' => "SK-FIKTIF-{$number}", 'tanggal_sk_pangkat' => '2020-01-01', 'tmt_pangkat' => '2020-02-01', 'penandatangan_sk_pangkat' => 'Pejabat Fiktif', 'jabatan' => 'Analis Fiktif', 'menduduki_jabatan' => $holdsPosition, 'tmt_jabatan' => $holdsPosition ? '2021-01-01' : null, 'eselon' => $holdsPosition ? $echelon->kode : null, 'eselon_id' => $holdsPosition ? $echelon->id : null, 'jenis_asal' => 'sorong', 'instansi_id' => $institution->id, 'unit_kerja_id' => $workUnit->id, 'nama_instansi_luar' => null, 'nama_unit_kerja_luar' => null, 'nomor_whatsapp' => '080000000'.str_pad((string) $number, 3, '0', STR_PAD_LEFT), 'pegawai_baru_mutasi' => false]);
             $paperTitle = in_array($categoryCode, ['ud-ii', 'upkp'], true) ? 'Makalah fiktif untuk demonstrasi' : null;
             $registration = Registration::updateOrCreate(['peserta_id' => $user->id, 'periode_id' => $period->id], ['kategori_id' => $categories[$categoryCode]->id, 'jenjang_upkp_id' => $categoryCode === 'upkp' ? $s2->id : null, 'status' => $status, 'kode' => $status === ApplicationStatus::Draft ? null : sprintf('DEMO-2026-%04d', $number), 'urutan_kode' => $status === ApplicationStatus::Draft ? null : $number, 'data_draf' => $paperTitle ? ['paper_title' => $paperTitle] : [], 'pendidikan_sesuai_jabatan' => null, 'dikirim_pada' => $status === ApplicationStatus::Draft ? null : now()->subDays(8 - $number)]);
             $eligibility = app(EligibilityEvaluator::class)->evaluate($profile->fresh(['educationLevel', 'rankGrade', 'echelonReference']), $categories[$categoryCode], $paperTitle, null, CarbonImmutable::now('Asia/Jayapura'));
@@ -57,26 +78,23 @@ class FictionalDemoSeeder extends Seeder
 
             if ($status !== ApplicationStatus::Draft) {
                 $profile = $user->participantProfile()->with(['user', 'institution', 'workUnit'])->firstOrFail();
-                if (! $registration->submissions()->where('urutan', 1)->exists()) {
-                    $registration->submissions()->create([
-                        'urutan' => 1,
-                        'kunci_idempotensi' => hash('sha256', "demo-submission-{$number}"),
-                        'snapshot_profil' => $profile->snapshot(),
-                        'snapshot_pendaftaran' => [
-                            'periode_id' => $period->id, 'period_name' => $period->nama,
-                            'kategori_id' => $categories[$categoryCode]->id, 'category_code' => $categoryCode,
-                            'category_name' => $categories[$categoryCode]->nama,
-                            'jenjang_upkp_id' => $categoryCode === 'upkp' ? $s2->id : null,
-                            'upkp_level_code' => $categoryCode === 'upkp' ? $s2->kode : null,
-                            'upkp_level_name' => $categoryCode === 'upkp' ? $s2->nama : null,
-                            'category_data' => $registration->data_draf, 'eligibility_snapshot' => $eligibility->toArray(), 'konfirmasi_peringatan_luar' => false,
-                        ],
-                        'snapshot_persyaratan' => $this->demoDocuments($registration, $user, $resolver, $uploads),
-                        'versi_pernyataan' => 'truth-v1',
-                        'pernyataan_disetujui_pada' => $registration->dikirim_pada, 'dikirim_pada' => $registration->dikirim_pada,
-                        'dikirim_oleh' => $user->id,
-                    ]);
-                }
+                $registration->submissions()->firstOrCreate(['urutan' => 1], fn () => [
+                    'kunci_idempotensi' => hash('sha256', "demo-submission-{$number}"),
+                    'snapshot_profil' => $profile->snapshot(),
+                    'snapshot_pendaftaran' => [
+                        'periode_id' => $period->id, 'period_name' => $period->nama,
+                        'kategori_id' => $categories[$categoryCode]->id, 'category_code' => $categoryCode,
+                        'category_name' => $categories[$categoryCode]->nama,
+                        'jenjang_upkp_id' => $categoryCode === 'upkp' ? $s2->id : null,
+                        'upkp_level_code' => $categoryCode === 'upkp' ? $s2->kode : null,
+                        'upkp_level_name' => $categoryCode === 'upkp' ? $s2->nama : null,
+                        'category_data' => $registration->data_draf, 'eligibility_snapshot' => $eligibility->toArray(), 'konfirmasi_peringatan_luar' => false,
+                    ],
+                    'snapshot_persyaratan' => $this->demoDocuments($registration, $user, $resolver, $uploads),
+                    'versi_pernyataan' => 'truth-v1',
+                    'pernyataan_disetujui_pada' => $registration->dikirim_pada, 'dikirim_pada' => $registration->dikirim_pada,
+                    'dikirim_oleh' => $user->id,
+                ]);
                 $registration->statusHistories()->firstOrCreate(['status_tujuan' => $status->value], [
                     'status_asal' => ApplicationStatus::Draft, 'pelaku_id' => $status === ApplicationStatus::Submitted ? $user->id : $admin->id,
                     'alasan' => in_array($status, [ApplicationStatus::RevisionRequired, ApplicationStatus::Ineligible, ApplicationStatus::Cancelled], true) ? 'Keterangan fiktif untuk demonstrasi.' : null,
