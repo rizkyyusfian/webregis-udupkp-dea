@@ -31,7 +31,7 @@ final class ApplicationReviewController extends Controller
         ]);
 
         $applications = Registration::query()
-            ->with(['participant.participantProfile.institution', 'period', 'category', 'upkpLevel'])
+            ->with(['participant.participantProfile.institution', 'participant.participantProfile.workUnit', 'period', 'category', 'upkpLevel'])
             ->withCount('submissions')
             ->whereNot('status', ApplicationStatus::Draft)
             ->when($filters['periode_id'] ?? null, fn ($query, $value) => $query->where('periode_id', $value))

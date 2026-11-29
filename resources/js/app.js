@@ -1,17 +1,41 @@
 import './bootstrap';
-import { Modal } from 'bootstrap';
-import '../css/app.scss';
+import { Modal, Dropdown } from 'bootstrap';
+import '../css/bootstrap.css';
+import '../css/app.css';
+import '../css/participant.css';
+import '../css/interface.css';
 import { initializeAdminShell } from './admin-shell';
 import { initializeComboboxes } from './combobox';
+import { initializeDocumentUploads } from './document-upload';
 
-if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
-    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
-}
+import { initializePwa } from './pwa';
+
+initializePwa();
 
 document.addEventListener('DOMContentLoaded', () => {
     initializeAdminShell();
     initializeComboboxes();
+    initializeDocumentUploads();
+    document.querySelectorAll('.participant-notifications [data-bs-toggle="dropdown"]').forEach((button) => {
+        Dropdown.getOrCreateInstance(button);
+        button.addEventListener('shown.bs.dropdown', () => document.getElementById(button.getAttribute('aria-controls'))?.focus());
+    });
     document.querySelector('[role="alert"][tabindex="-1"]')?.focus();
+
+    document.querySelectorAll('.is-invalid[id]').forEach((input) => {
+        const feedback = input.nextElementSibling?.matches('.invalid-feedback') ? input.nextElementSibling : input.parentElement.querySelector('.invalid-feedback');
+        input.setAttribute('aria-invalid', 'true');
+        if (feedback) {
+            feedback.id ||= `${input.id}-error`;
+            input.setAttribute('aria-describedby', [...new Set([...(input.getAttribute('aria-describedby') || '').split(/\s+/), feedback.id].filter(Boolean))].join(' '));
+        }
+    });
+    document.querySelectorAll('.admin-app .modal').forEach((element) => {
+        element.addEventListener('shown.bs.modal', () => {
+            (element.querySelector('.is-invalid') || element.querySelector('input:not([type="hidden"]), textarea') || element.querySelector('.btn-close'))?.focus();
+        });
+        if (element.dataset.modalOpen === 'true') Modal.getOrCreateInstance(element).show();
+    });
 
     document.querySelectorAll('[data-password-toggle]').forEach((button) => {
         const input = document.getElementById(button.dataset.passwordToggle);

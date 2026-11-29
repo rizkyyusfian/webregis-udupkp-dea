@@ -29,6 +29,8 @@ class User extends Authenticatable
         'aktif',
         'wajib_ganti_password',
         'password_diubah_pada',
+        'versi_privasi_disetujui',
+        'privasi_disetujui_pada',
     ];
 
     /**
@@ -54,6 +56,7 @@ class User extends Authenticatable
             'aktif' => 'boolean',
             'wajib_ganti_password' => 'boolean',
             'password_diubah_pada' => 'datetime',
+            'privasi_disetujui_pada' => 'datetime',
         ];
     }
 

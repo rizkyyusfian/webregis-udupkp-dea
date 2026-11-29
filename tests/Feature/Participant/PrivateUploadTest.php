@@ -10,7 +10,6 @@ use App\Models\ExamCategory;
 use App\Models\ParticipantProfile;
 use App\Models\PeriodRequirement;
 use App\Models\Registration;
-use App\Models\Requirement;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -130,6 +129,13 @@ final class PrivateUploadTest extends TestCase
         $this->actingAs($owner)->get(route('documents.show', $document))->assertOk();
         $this->actingAs($admin)->get(route('documents.show', $document))->assertOk();
         $this->actingAs($other)->get(route('documents.show', $document))->assertForbidden();
+        foreach ([$owner, $admin] as $allowed) {
+            $response = $this->actingAs($allowed)->get(route('documents.preview', $document))->assertOk()
+                ->assertHeader('Content-Type', 'application/pdf')->assertHeader('X-Content-Type-Options', 'nosniff');
+            self::assertStringStartsWith('inline;', $response->headers->get('Content-Disposition'));
+            self::assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        }
+        $this->actingAs($other)->get(route('documents.preview', $document))->assertForbidden();
     }
 
     public function test_participant_upload_endpoint_stores_own_document_and_admin_cannot_use_it(): void
@@ -152,12 +158,32 @@ final class PrivateUploadTest extends TestCase
             ->post(route('participant.documents.store', $applicability), [
                 'document' => UploadedFile::fake()->create('dokumen.pdf', 10, 'application/pdf'),
             ])
-            ->assertRedirect()
+            ->assertRedirect(route('participant.pendaftaran.create').'#upload-row-'.$applicability->id)
             ->assertSessionHas('status');
 
         $document = DocumentUpload::firstOrFail();
         self::assertSame($participant->id, $document->pemilik_id);
         Storage::disk('private')->assertExists($document->jalur);
+
+        $this->actingAs($participant)->postJson(route('participant.documents.store', $applicability), [
+            'document' => UploadedFile::fake()->create('versi-baru.pdf', 10, 'application/pdf'),
+        ])->assertOk()->assertJsonPath('document.name', 'versi-baru.pdf')->assertJsonPath('document.version', 2)
+            ->assertJsonPath('document.preview_url', route('documents.preview', DocumentUpload::where('terbaru', true)->firstOrFail()));
+        self::assertFalse($document->fresh()->terbaru);
+        self::assertSame(2, DocumentUpload::count());
+        $this->postJson(route('participant.documents.store', $applicability), [])->assertUnprocessable()->assertJsonValidationErrors('document');
+        $this->postJson(route('participant.documents.store', $applicability), [
+            'document' => UploadedFile::fake()->create('tidak-sesuai.txt', 10, 'text/plain'),
+        ])->assertUnprocessable()->assertJsonValidationErrors('document');
+        $this->post(route('participant.documents.store', $applicability), [
+            'document' => UploadedFile::fake()->create('tidak-sesuai.txt', 10, 'text/plain'),
+        ])->assertRedirect(route('participant.pendaftaran.create').'#upload-row-'.$applicability->id)
+            ->assertSessionHas('upload_error_requirement', $applicability->id)->assertSessionHasErrors('document');
+        $profile->update(['jabatan' => 'Jabatan berbeda']);
+        $this->postJson(route('participant.documents.store', $applicability), [
+            'document' => UploadedFile::fake()->create('stale.pdf', 10, 'application/pdf'),
+        ])->assertUnprocessable()->assertJsonValidationErrors('document');
+        self::assertSame(2, DocumentUpload::count());
 
         $this->actingAs($admin)
             ->post(route('participant.documents.store', $applicability), [
@@ -177,19 +203,85 @@ final class PrivateUploadTest extends TestCase
         );
 
         $this->get(route('documents.show', $document))->assertRedirect(route('participant.login'));
+        $this->get(route('documents.preview', $document))->assertRedirect(route('participant.login'));
         $this->post(route('participant.documents.store', $applicability), [
             'document' => UploadedFile::fake()->create('dokumen.pdf', 10, 'application/pdf'),
         ])->assertRedirect(route('participant.login'));
     }
 
+    public function test_preview_supports_images_and_rejects_unsafe_mime_or_missing_files(): void
+    {
+        $owner = User::factory()->participant()->create();
+        $requirement = PeriodRequirement::factory()->create([
+            'ekstensi_diizinkan' => ['png'], 'tipe_mime_diizinkan' => ['image/png'],
+        ]);
+        $document = app(PrivateUploadService::class)->store($owner, $requirement, UploadedFile::fake()->image('gambar.png'));
+        $this->actingAs($owner)->get(route('documents.preview', $document))->assertOk()->assertHeader('Content-Type', 'image/png');
+        $document->update(['tipe_mime' => 'text/html']);
+        $this->get(route('documents.preview', $document))->assertStatus(415);
+        $document->update(['tipe_mime' => 'image/png']);
+        Storage::disk('private')->delete($document->jalur);
+        $this->get(route('documents.preview', $document))->assertNotFound();
+    }
+
+    public function test_legacy_document_rules_accept_pddikti_pdf_and_enforce_two_mb_limit(): void
+    {
+        $owner = User::factory()->participant()->create();
+        $legacy = PeriodRequirement::factory()->create([
+            'kode' => 'pddikti', 'ekstensi_diizinkan' => ['jpg', 'jpeg', 'png'],
+            'tipe_mime_diizinkan' => ['image/jpeg', 'image/png'], 'ukuran_maksimal_kb' => 5120,
+        ]);
+        $applicability = $legacy;
+        $service = app(PrivateUploadService::class);
+        $document = $service->store($owner, $applicability, UploadedFile::fake()->create('pddikti.pdf', 2048, 'application/pdf'));
+        self::assertSame('application/pdf', $document->tipe_mime);
+        self::assertSame(2048, $legacy->maxUploadSizeKb());
+
+        foreach ([$applicability, $this->applicability(maxSizeKb: 5120)] as $item) {
+            try {
+                $service->store($owner, $item, UploadedFile::fake()->create('besar.pdf', 2049, 'application/pdf'));
+                self::fail('Berkas di atas 2 MB harus ditolak, termasuk persyaratan lama.');
+            } catch (ValidationException $exception) {
+                self::assertContains('Ukuran berkas tidak boleh melebihi 2048 KB.', $exception->errors()['document']);
+            }
+        }
+        self::assertSame(1, DocumentUpload::query()->count());
+    }
+
+    public function test_photo_upload_is_center_cropped_and_metadata_matches_processed_file(): void
+    {
+        $owner = User::factory()->participant()->create();
+        $definition = PeriodRequirement::factory()->create([
+            'kode' => 'pas-foto', 'ekstensi_diizinkan' => ['jpg', 'jpeg', 'png'],
+            'tipe_mime_diizinkan' => ['image/jpeg', 'image/png'],
+        ]);
+        $applicability = $definition;
+        $service = app(PrivateUploadService::class);
+
+        foreach ([['jpg', 800, 600], ['png', 600, 600], ['png', 354, 472]] as [$extension, $width, $height]) {
+            $document = $service->store($owner, $applicability, UploadedFile::fake()->image('foto.'.$extension, $width, $height));
+            $contents = Storage::disk('private')->get($document->jalur);
+            self::assertSame([354, 472], array_slice(getimagesizefromstring($contents), 0, 2));
+            self::assertSame(354, $document->lebar);
+            self::assertSame(472, $document->tinggi);
+            self::assertSame(strlen($contents), $document->ukuran_bita);
+            self::assertSame(hash('sha256', $contents), $document->hash_sha256);
+            self::assertLessThanOrEqual(2 * 1024 * 1024, strlen($contents));
+            self::assertSame($extension === 'jpg' ? 'image/jpeg' : 'image/png', getimagesizefromstring($contents)['mime']);
+            $this->actingAs($owner)->get(route('documents.preview', $document))->assertOk();
+        }
+        self::assertSame(3, DocumentUpload::query()->count());
+        self::assertSame(1, DocumentUpload::query()->where('terbaru', true)->count());
+    }
+
     private function applicability(int $maxSizeKb = 2048): PeriodRequirement
     {
-        $requirement = Requirement::factory()->create([
+        $requirement = PeriodRequirement::factory()->create([
             'ekstensi_diizinkan' => ['pdf'],
             'tipe_mime_diizinkan' => ['application/pdf'],
             'ukuran_maksimal_kb' => $maxSizeKb,
         ]);
 
-        return PeriodRequirement::factory()->for($requirement)->create();
+        return $requirement;
     }
 }

@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PeriodRequirement extends Model
 {
+    public const MAX_UPLOAD_KB = 2048;
+
     protected $table = 'persyaratan_periode';
 
     /** @use HasFactory<PeriodRequirementFactory> */
@@ -20,7 +22,13 @@ class PeriodRequirement extends Model
         'periode_id',
         'kategori_id',
         'jenjang_upkp_id',
-        'persyaratan_id',
+        'kode',
+        'versi',
+        'nama',
+        'petunjuk',
+        'ekstensi_diizinkan',
+        'tipe_mime_diizinkan',
+        'ukuran_maksimal_kb',
         'kondisi',
         'wajib',
         'urutan',
@@ -32,6 +40,10 @@ class PeriodRequirement extends Model
     protected function casts(): array
     {
         return [
+            'versi' => 'integer',
+            'ekstensi_diizinkan' => 'array',
+            'tipe_mime_diizinkan' => 'array',
+            'ukuran_maksimal_kb' => 'integer',
             'kondisi' => RequirementCondition::class,
             'wajib' => 'boolean',
             'aktif' => 'boolean',
@@ -59,8 +71,38 @@ class PeriodRequirement extends Model
         return $this->belongsTo(UpkpLevel::class, 'jenjang_upkp_id');
     }
 
-    public function requirement(): BelongsTo
+    public function maxUploadSizeKb(): int
     {
-        return $this->belongsTo(Requirement::class, 'persyaratan_id');
+        return min(self::MAX_UPLOAD_KB, max(1, $this->ukuran_maksimal_kb));
+    }
+
+    public function uploadExtensions(): array
+    {
+        return array_values(array_unique([...$this->ekstensi_diizinkan, ...($this->kode === 'pddikti' ? ['pdf'] : [])]));
+    }
+
+    public function uploadMimeTypes(): array
+    {
+        return array_values(array_unique([...$this->tipe_mime_diizinkan, ...($this->kode === 'pddikti' ? ['application/pdf'] : [])]));
+    }
+
+    /** @return array<string, mixed> */
+    public function snapshot(?DocumentUpload $document): array
+    {
+        return [
+            'persyaratan_periode_id' => $this->id,
+            'kode' => $this->kode,
+            'nama' => $this->nama,
+            'requirement_version' => $this->versi,
+            'wajib' => $this->wajib,
+            'kondisi' => $this->kondisi->value,
+            'condition_label' => $this->kondisi->label(),
+            'ekstensi_diizinkan' => $this->ekstensi_diizinkan,
+            'tipe_mime_diizinkan' => $this->tipe_mime_diizinkan,
+            'ukuran_maksimal_kb' => $this->ukuran_maksimal_kb,
+            'unggahan_dokumen_id' => $document?->id,
+            'document_version' => $document?->versi,
+            'document_checksum' => $document?->hash_sha256,
+        ];
     }
 }

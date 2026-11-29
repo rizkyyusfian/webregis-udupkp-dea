@@ -1,9 +1,8 @@
 @extends('layouts.admin')
 @section('title', 'Akun Peserta | Administrator')
 @section('content')
-<section class="py-5"><div class="container">
-    <h1 class="display-6 fw-bold text-primary">Data Akun Peserta</h1>
-    <p class="text-secondary mb-4">Cari peserta untuk mengoreksi NIP, mengatur akses, atau membantu pemulihan kata sandi.</p>
+<section class="admin-page" aria-labelledby="accounts-title">
+    <div class="admin-page-heading"><div><h1 id="accounts-title">Data Akun Peserta</h1><p>Cari peserta untuk mengoreksi NIP, mengatur akses, atau membantu pemulihan kata sandi.</p></div></div>
     @if($errors->any())
         <div class="alert alert-danger" role="alert" tabindex="-1">
             <strong>Perubahan akun belum disimpan.</strong>
@@ -11,15 +10,15 @@
         </div>
     @endif
     <form class="row g-2 mb-4">
-        <div class="col-md-8"><label class="visually-hidden" for="q">Cari nama atau NIP</label><input id="q" name="q" value="{{ $search }}" class="form-control" placeholder="Cari nama atau NIP"></div>
-        <div class="col-md-4"><button class="btn btn-primary">Cari peserta</button></div>
+        <div class="col-md-8"><label class="form-label" for="q">Cari nama atau NIP</label><input id="q" name="q" type="search" autocomplete="off" value="{{ $search }}" class="form-control" placeholder="Contoh: nama peserta atau 18 digit NIP…"></div>
+        <div class="col-md-4 d-flex align-items-end"><button class="btn btn-primary">Cari peserta</button></div>
     </form>
-    <div class="table-responsive"><table class="table align-middle account-table"><thead><tr><th>Peserta</th><th>Status</th><th>Tindakan</th></tr></thead><tbody>
+    <div class="table-responsive"><table class="table admin-table align-middle account-table"><thead><tr><th scope="col">Peserta</th><th scope="col">Status</th><th scope="col">Tindakan</th></tr></thead><tbody>
     @forelse($participants as $participant)
         @php
             $failed = $errors->any() && (string) session('account_error_context._account_id') === (string) $participant->id;
         @endphp
-        <tr><td><strong>{{ $participant->name ?: 'Profil belum lengkap' }}</strong><br><span class="text-secondary">NIP {{ $participant->nip }}</span></td>
+        <tr><td><strong>{{ $participant->name ?: 'Profil belum lengkap' }}</strong><br><span class="text-secondary text-nowrap">NIP {{ $participant->nip }}</span></td>
         <td>{{ $participant->aktif ? 'Aktif' : 'Nonaktif' }}@if($participant->wajib_ganti_password)<br><span class="badge text-bg-warning">Wajib ganti kata sandi</span>@endif</td>
         <td><div class="account-actions">
             @foreach(['nip' => 'Koreksi NIP', 'password' => 'Reset kata sandi'] as $action => $label)
@@ -53,5 +52,5 @@
     @empty<tr><td colspan="3">Tidak ada peserta yang cocok. Coba nama atau NIP lain.</td></tr>@endforelse
     </tbody></table></div>
     {{ $participants->links() }}
-</div></section>
+</section>
 @endsection

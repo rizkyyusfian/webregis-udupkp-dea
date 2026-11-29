@@ -8,12 +8,10 @@ use App\Domain\Accounts\Services\LoginThrottleKey;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginParticipantRequest;
 use App\Http\Requests\Auth\RegisterParticipantRequest;
-use App\Models\Consent;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
@@ -33,18 +31,15 @@ final class ParticipantAuthController extends Controller
 
     public function register(RegisterParticipantRequest $request): RedirectResponse
     {
-        $user = DB::transaction(function () use ($request): User {
-            $user = User::query()->create([
-                'nip' => $request->validated('nip'),
-                'password' => Hash::make($request->validated('password')),
-                'peran' => UserRole::Participant,
-                'aktif' => true,
-                'password_diubah_pada' => now(),
-            ]);
-            Consent::create(['pengguna_id' => $user->id, 'jenis' => 'privacy', 'versi_teks' => '1.0', 'disetujui_pada' => now()]);
-
-            return $user;
-        });
+        $user = User::query()->create([
+            'nip' => $request->validated('nip'),
+            'password' => Hash::make($request->validated('password')),
+            'peran' => UserRole::Participant,
+            'aktif' => true,
+            'password_diubah_pada' => now(),
+            'versi_privasi_disetujui' => '1.0',
+            'privasi_disetujui_pada' => now(),
+        ]);
 
         Auth::login($user);
         $this->establishSession($request);

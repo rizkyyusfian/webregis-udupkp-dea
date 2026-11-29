@@ -21,6 +21,11 @@ final class SubmissionPdfData
         $persyaratan = collect($submission->snapshot_persyaratan);
         $level = $application['upkp_level_name'] ?? $registration->upkpLevel?->nama;
         $degreeLevel = in_array(strtoupper(str_replace(' ', '', (string) $level)), ['S-1', 'S-2', 'S-3', 'S1', 'S2', 'S3'], true);
+        $heading = match ($categoryCode) {
+            'ud-i' => 'BIODATA PESERTA UJIAN DINAS TINGKAT I',
+            'ud-ii' => 'BIODATA PESERTA UJIAN DINAS TINGKAT II',
+            default => 'BIODATA PESERTA UPKP'.($level ? ' '.preg_replace('/^S-([123])$/i', 'S$1', trim($level)) : ''),
+        };
 
         return [
             'view' => match ($categoryCode) {
@@ -29,15 +34,17 @@ final class SubmissionPdfData
                 'upkp' => 'pdf.biodata-upkp',
                 default => abort(422, 'Kategori pengajuan tidak mendukung Biodata.'),
             },
-            'document_title' => 'Biodata Peserta',
+            'document_title' => $heading,
+            'biodata_heading' => $heading,
+            'is_biodata' => true,
             'profile' => $profile,
             'display_name' => DisplayName::combine($profile['nama_lengkap'] ?? '', $profile['gelar'] ?? null),
             'category' => $application['category_name'] ?? $registration->category->nama,
             'level' => $level,
             'paper_title' => data_get($application, 'category_data.paper_title'),
-            'paper_document' => $persyaratan->firstWhere('kode', 'paper'),
+            'paper_document' => $persyaratan->first(fn ($item) => in_array($item['kode'], ['makalah', 'paper'], true)),
             'upkp_documents' => $persyaratan
-                ->whereIn('kode', ['diploma', 'transcript', 'study_recommendation', 'pddikti', ...($degreeLevel ? ['paper'] : [])])
+                ->whereIn('kode', ['ijazah', 'diploma', 'transkrip', 'transcript', 'izin-belajar', 'study_recommendation', 'pddikti', ...($degreeLevel ? ['makalah', 'paper'] : [])])
                 ->values(),
             'photo_data_uri' => $this->photoDataUri($persyaratan),
             'generated_at' => now()->timezone('Asia/Jayapura')->format('d-m-Y H.i').' WIT',
@@ -66,6 +73,8 @@ final class SubmissionPdfData
             'category' => $application['category_name'] ?? $registration->category->nama,
             'level' => $application['upkp_level_name'] ?? $registration->upkpLevel?->nama,
             'status' => ApplicationStatus::Verified->label(),
+            'photo_data_uri' => $this->photoDataUri(collect($submission->snapshot_persyaratan)),
+            'verification_date' => $verification->diubah_pada->timezone('Asia/Jayapura')->locale('id')->translatedFormat('d F Y'),
             'diverifikasi_pada' => $verification->diubah_pada->timezone('Asia/Jayapura')->format('d-m-Y H.i').' WIT',
             'verifier_name' => $verification->actor->name,
             'generated_at' => now()->timezone('Asia/Jayapura')->format('d-m-Y H.i').' WIT',
@@ -74,7 +83,7 @@ final class SubmissionPdfData
 
     private function photoDataUri(Collection $persyaratan): ?string
     {
-        $documentId = data_get($persyaratan->firstWhere('kode', 'photo'), 'unggahan_dokumen_id');
+        $documentId = data_get($persyaratan->first(fn ($item) => in_array($item['kode'], ['pas-foto', 'photo'], true)), 'unggahan_dokumen_id');
 
         if (! $documentId || ! ($document = DocumentUpload::query()->find($documentId))) {
             return null;

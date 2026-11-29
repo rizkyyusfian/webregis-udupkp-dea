@@ -19,7 +19,7 @@ final class EligibilityEvaluator
         'd-i' => ['level' => 'd-ii', 'max_grade' => 'II/a'],
         'd-ii' => ['level' => 'd-iii', 'max_grade' => 'II/b'],
         'd-iii' => ['level' => 'd-iv', 'max_grade' => 'II/d'],
-        'd-iv' => ['level' => 's-1', 'max_grade' => 'II/d'],
+        'd-iv' => ['level' => 's-2', 'max_grade' => 'III/a'],
         's-1' => ['level' => 's-2', 'max_grade' => 'III/a'],
         's-2' => ['level' => 's-3', 'max_grade' => 'III/b'],
     ];

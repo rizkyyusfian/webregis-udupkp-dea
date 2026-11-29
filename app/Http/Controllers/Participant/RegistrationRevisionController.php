@@ -15,8 +15,10 @@ use App\Models\RankGrade;
 use App\Models\Registration;
 use App\Models\WorkUnit;
 use App\Support\DisplayName;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 final class RegistrationRevisionController extends Controller
@@ -59,11 +61,28 @@ final class RegistrationRevisionController extends Controller
         return back()->with('status', 'Data profil berhasil diperbarui.');
     }
 
-    public function uploadDocument(SubmitRevisionRequest $request, Registration $registration, string $snapshotKey, PrivateUploadService $service): RedirectResponse
+    public function uploadDocument(SubmitRevisionRequest $request, Registration $registration, string $snapshotKey, PrivateUploadService $service): RedirectResponse|JsonResponse
     {
-        $service->storeRevision($request->user(), $registration, $snapshotKey, $request->validated('document'));
+        $returnUrl = route('participant.revisions.edit', $registration).'#revision-upload-'.rawurlencode($snapshotKey);
+        try {
+            $document = $service->storeRevision($request->user(), $registration, $snapshotKey, $request->validated('document'));
+        } catch (ValidationException $exception) {
+            if ($request->expectsJson()) {
+                throw $exception;
+            }
 
-        return back()->with('status', 'Dokumen pengganti berhasil diunggah sebagai versi baru.');
+            return redirect()->to($returnUrl)->withErrors($exception->errors())->with('upload_error_snapshot', $snapshotKey);
+        }
+        if ($request->expectsJson()) {
+            return response()->json(['document' => [
+                'name' => $document->nama_asli, 'version' => $document->versi,
+                'preview_url' => $document->canPreview() ? route('documents.preview', $document) : null,
+                'download_url' => route('documents.show', $document),
+            ]]);
+        }
+
+        return redirect()->to($returnUrl)->with('status', 'Dokumen pengganti berhasil diunggah sebagai versi baru.')
+            ->with('upload_success_snapshot', $snapshotKey);
     }
 
     public function submit(SubmitRevisionRequest $request, Registration $registration, SubmissionService $service): RedirectResponse

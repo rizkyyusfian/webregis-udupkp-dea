@@ -4,15 +4,19 @@ namespace Tests\Feature\Participant;
 
 use App\Domain\Applications\Enums\ApplicationStatus;
 use App\Domain\Applications\Services\SubmissionPdfData;
+use App\Domain\Documents\Services\PrivateUploadService;
 use App\Http\Middleware\ExpireIdleSession;
 use App\Models\ExamCategory;
 use App\Models\ParticipantProfile;
+use App\Models\PeriodRequirement;
 use App\Models\Registration;
 use App\Models\RegistrationPeriod;
 use App\Models\RegistrationSubmission;
 use App\Models\UpkpLevel;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 final class PdfDocumentTest extends TestCase
@@ -65,12 +69,57 @@ final class PdfDocumentTest extends TestCase
         }
     }
 
+    public function test_biodata_uses_uploaded_snapshot_photo_and_current_document_codes_with_formal_heading(): void
+    {
+        Storage::fake('private');
+        [$registration, $participant, , $submission] = $this->scenario(ApplicationStatus::Submitted, 'upkp', 'S-2');
+        $requirement = PeriodRequirement::factory()->create([
+            'kode' => 'pas-foto', 'ekstensi_diizinkan' => ['png'], 'tipe_mime_diizinkan' => ['image/png'],
+        ]);
+        $periodRequirement = $requirement;
+        $service = app(PrivateUploadService::class);
+        $photo = $service->store($participant, $periodRequirement, UploadedFile::fake()->image('foto.png', 600, 600));
+        $codes = ['diploma' => 'ijazah', 'transcript' => 'transkrip', 'study_recommendation' => 'izin-belajar', 'paper' => 'makalah'];
+        $snapshot = collect($submission->snapshot_persyaratan)->map(fn ($item) => [...$item, 'kode' => $codes[$item['kode']] ?? $item['kode']])->all();
+        $snapshot[] = ['kode' => 'pas-foto', 'nama' => 'Pas foto', 'unggahan_dokumen_id' => $photo->id, 'document_version' => 1];
+        $submission = $submission->replicate();
+        $submission->fill(['urutan' => 2, 'kunci_idempotensi' => hash('sha256', fake()->uuid()), 'snapshot_persyaratan' => $snapshot])->save();
+        $service->store($participant, $periodRequirement, UploadedFile::fake()->image('foto-baru.png', 800, 600));
+
+        $data = app(SubmissionPdfData::class)->biodata($registration, $submission);
+        self::assertSame('data:image/png;base64,'.base64_encode(Storage::disk('private')->get($photo->jalur)), $data['photo_data_uri']);
+        self::assertSame(['ijazah', 'transkrip', 'izin-belajar', 'pddikti', 'makalah'], $data['upkp_documents']->pluck('kode')->all());
+        self::assertSame('makalah', $data['paper_document']['kode']);
+        $html = view($data['view'], $data)->render();
+        self::assertStringContainsString('<h1>BIODATA PESERTA UPKP S2</h1>', $html);
+        self::assertStringContainsString($data['photo_data_uri'], $html);
+        self::assertStringContainsString('Judul Makalah Fiktif', $html);
+        self::assertStringNotContainsString('data berasal dari snapshot', $html);
+        self::assertStringNotContainsString('BADAN KEPEGAWAIAN DAN PENGEMBANGAN', $html);
+        self::assertStringNotContainsString('Sistem Registrasi UD-UPKP Kabupaten Sorong - Halaman', $html);
+        $this->actingAs($participant)->get(route('participant.pendaftaran.biodata', $registration))->assertOk()->assertHeader('content-type', 'application/pdf');
+    }
+
     public function test_registration_proof_is_available_only_after_verified_and_contains_verification_metadata(): void
     {
         [$pending, $pendingParticipant] = $this->scenario(ApplicationStatus::Submitted);
         $this->actingAs($pendingParticipant)->get(route('participant.pendaftaran.proof', $pending))->assertNotFound();
 
         [$verified, $participant, $admin, $submission] = $this->scenario(ApplicationStatus::Verified);
+        Storage::fake('private');
+        $requirement = PeriodRequirement::factory()->create([
+            'kode' => 'pas-foto', 'ekstensi_diizinkan' => ['png'], 'tipe_mime_diizinkan' => ['image/png'],
+        ]);
+        $periodRequirement = $requirement;
+        $photo = app(PrivateUploadService::class)->store($participant, $periodRequirement, UploadedFile::fake()->image('foto.png', 600, 600));
+        $submission = $submission->replicate();
+        $submission->fill([
+            'urutan' => 2,
+            'kunci_idempotensi' => hash('sha256', fake()->uuid()),
+            'snapshot_persyaratan' => [
+                ['kode' => 'pas-foto', 'unggahan_dokumen_id' => $photo->id],
+            ],
+        ])->save();
         $response = $this->actingAs($participant)->get(route('participant.pendaftaran.proof', $verified));
         $response->assertOk()->assertHeader('content-type', 'application/pdf');
         self::assertStringStartsWith('%PDF-', $response->getContent());
@@ -80,7 +129,10 @@ final class PdfDocumentTest extends TestCase
         self::assertSame($admin->name, $data['verifier_name']);
         self::assertSame('Terverifikasi', $data['status']);
         $html = view('pdf.registration-proof', $data)->render();
-        self::assertStringContainsString('Dokumen ini dibuat secara otomatis oleh sistem.', $html);
+        self::assertStringContainsString('class="page-footer">Dokumen ini dibuat secara otomatis oleh sistem.', $html);
+        self::assertStringContainsString('data:image/png;base64,'.base64_encode(Storage::disk('private')->get($photo->jalur)), $html);
+        self::assertStringContainsString('<strong>Terverifikasi</strong>', $html);
+        self::assertStringNotContainsString('Tanda tangan', $html);
         self::assertStringContainsString($data['nip'], $html);
         self::assertStringNotContainsString('QR', $html);
     }

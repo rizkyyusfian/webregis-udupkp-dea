@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <x-pwa-meta />
     <meta name="theme-color" content="#0b2545">
     <title>@yield('title', 'Administrator | Registrasi UD-UPKP')</title>
     <link rel="icon" href="/images/logo-kabupaten-sorong.png" type="image/png">
@@ -12,7 +13,7 @@
     <a class="skip-link btn btn-primary" href="#main-content">Lewati ke konten utama</a>
     <div class="admin-shell" data-admin-shell data-sidebar-state="expanded">
         <aside class="admin-sidebar" id="adminSidebar" data-admin-sidebar aria-label="Navigasi administrator">
-            <a class="admin-brand" href="{{ route('admin.dashboard') }}">
+            <a class="admin-brand" href="{{ route('home') }}" aria-label="Registrasi UD-UPKP, beranda">
                 <img class="institutional-logo" src="{{ asset('images/logo-kabupaten-sorong.png') }}" width="688" height="720" alt="Lambang Kabupaten Sorong">
                 <span class="admin-nav-label"><strong>Registrasi UD-UPKP</strong><small>Administrator BKDD</small></span>
             </a>

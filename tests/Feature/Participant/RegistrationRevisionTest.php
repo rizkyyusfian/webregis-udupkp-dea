@@ -11,7 +11,6 @@ use App\Models\ParticipantProfile;
 use App\Models\PeriodRequirement;
 use App\Models\Registration;
 use App\Models\RegistrationPeriod;
-use App\Models\Requirement;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -49,13 +48,31 @@ final class RegistrationRevisionTest extends TestCase
 
         $this->actingAs($participant)->post(route('participant.revisions.document', [$registration, 'rank_decree']), [
             'document' => UploadedFile::fake()->create('pengganti.pdf', 20, 'application/pdf'),
-        ])->assertRedirect();
+        ])->assertRedirect(route('participant.revisions.edit', $registration).'#revision-upload-rank_decree');
 
         $newDocument = $participant->documentUploads()->latest('versi')->firstOrFail();
         self::assertSame(2, $newDocument->versi);
         self::assertFalse($oldDocument->fresh()->terbaru);
         Storage::disk('private')->assertExists($oldDocument->jalur);
         Storage::disk('private')->assertExists($newDocument->jalur);
+    }
+
+    public function test_revision_upload_returns_json_and_native_errors_return_to_the_document(): void
+    {
+        [$participant, $registration] = $this->scenario();
+        $url = route('participant.revisions.document', [$registration, 'rank_decree']);
+        $this->actingAs($participant)->post($url, [])
+            ->assertRedirect(route('participant.revisions.edit', $registration).'#revision-upload-rank_decree')
+            ->assertSessionHasErrors('document')->assertSessionHas('upload_error_snapshot', 'rank_decree');
+        $this->postJson($url, [])->assertUnprocessable()->assertJsonValidationErrors('document');
+        $this->postJson($url, ['document' => UploadedFile::fake()->create('salah.txt', 10, 'text/plain')])
+            ->assertUnprocessable()->assertJsonValidationErrors('document');
+        self::assertSame(1, DocumentUpload::count());
+        $this->postJson($url, ['document' => UploadedFile::fake()->create('pengganti.pdf', 10, 'application/pdf')])
+            ->assertOk()->assertJsonPath('document.name', 'pengganti.pdf')->assertJsonPath('document.version', 2);
+        $latest = DocumentUpload::where('terbaru', true)->firstOrFail();
+        $this->get(route('participant.revisions.edit', $registration))->assertOk()
+            ->assertSee(route('documents.preview', $latest))->assertSee('Sudah diunggah')->assertSee('pengganti.pdf');
     }
 
     public function test_correction_creates_new_submission_and_admin_can_verify_directly(): void
@@ -102,11 +119,11 @@ final class RegistrationRevisionTest extends TestCase
         $profile = ParticipantProfile::factory()->for($participant, 'user')->create(['jabatan' => 'Analis Kepegawaian']);
         $period = RegistrationPeriod::factory()->create(['aktif' => true]);
         $category = ExamCategory::factory()->create(['kode' => 'ud-i']);
-        $requirement = Requirement::factory()->create([
+        $applicability = PeriodRequirement::factory()->create([
+            'periode_id' => $period->id,
             'kode' => 'rank_decree', 'ekstensi_diizinkan' => ['pdf'],
             'tipe_mime_diizinkan' => ['application/pdf'], 'ukuran_maksimal_kb' => 2048,
         ]);
-        $applicability = PeriodRequirement::factory()->for($requirement)->create(['periode_id' => $period->id]);
         $oldDocument = app(PrivateUploadService::class)->store($participant, $applicability, UploadedFile::fake()->create('lama.pdf', 10, 'application/pdf'));
         $registration = Registration::factory()->for($participant, 'participant')->create([
             'periode_id' => $period->id, 'kategori_id' => $category->id,

@@ -3,19 +3,14 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <x-pwa-meta />
     <meta name="description" content="Layanan registrasi Ujian Dinas dan Ujian Penyesuaian Kenaikan Pangkat BKDD Kabupaten Sorong.">
     <meta name="theme-color" content="#073b70">
-    <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" href="/images/logo-kabupaten-sorong.png" type="image/png">
     <title>@yield('title', 'Registrasi UD-UPKP | BKDD Kabupaten Sorong')</title>
     @vite('resources/js/app.js')
 </head>
 <body>
-    @php
-        $dashboardUrl = auth()->user()?->peran === \App\Domain\Accounts\Enums\UserRole::Admin
-            ? route('admin.dashboard')
-            : route('participant.dashboard');
-    @endphp
     <a class="skip-link btn btn-warning fw-semibold" href="#main-content">Lewati ke konten utama</a>
 
     <div class="institutional-bar" aria-hidden="true"></div>
@@ -40,21 +35,32 @@
                     <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#persyaratan">Persyaratan</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#unduh-dokumen">Unduhan</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('home') }}#dasar-hukum">Dasar Hukum</a></li>
-                    @guest
+                    @if(($offlinePublic ?? false) || auth()->guest())
                         <li class="nav-item ms-lg-2"><a class="btn btn-outline-primary" href="{{ route('participant.login') }}">Masuk</a></li>
                         <li class="nav-item"><a class="btn btn-warning fw-semibold" href="{{ route('participant.register') }}">Daftar</a></li>
                     @else
-                        <li class="nav-item ms-lg-2"><a class="btn btn-primary" href="{{ $dashboardUrl }}">Dashboard</a></li>
-                    @endguest
+                        @if(auth()->user()->peran === \App\Domain\Accounts\Enums\UserRole::Participant)
+                            <li class="nav-item ms-lg-2"><a class="btn btn-primary" href="{{ route('participant.dashboard') }}">Dashboard</a></li>
+                        @endif
+                    @endif
                 </ul>
             </div>
         </div>
     </nav>
 
     <main id="main-content" tabindex="-1">
-        @if (session('status'))
+        @if (!($offlinePublic ?? false) && session('status'))
             <div class="container pt-4">
                 <div class="alert alert-info mb-0" role="status">{{ session('status') }}</div>
+            </div>
+        @endif
+        @if($offlinePublic ?? false)
+            <div class="container pt-4">
+                <div class="alert alert-warning" role="status">
+                    <strong>Anda sedang melihat salinan offline.</strong> Informasi mungkin belum diperbarui.
+                    Login, registrasi, unduhan, dan tautan eksternal memerlukan internet.
+                    <a href="{{ request()->is('pwa/privasi') ? route('privacy') : route('home') }}" class="alert-link">Coba muat ulang</a>
+                </div>
             </div>
         @endif
         @yield('content')
@@ -99,14 +105,15 @@
                             <li>Kantor Bupati Jl. Klamono Aimas II Km. 24 Sorong</li>
                         </ul>
                     </address>
+                    @unless($offlinePublic ?? false)
                     <div class="footer-map">
                         <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d5308.575427568114!2d131.36373197496525!3d-0.9897689990006812!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2d5bfbd0b25471f1%3A0x31236e2d812f2e6d!2sBKD%20Kabupaten%20Sorong!5e1!3m2!1sen!2sid!4v1788790061107!5m2!1sen!2sid" title="Lokasi BKDD Kabupaten Sorong" width="600" height="450" style="border:0" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
                     </div>
-                    <a class="footer-link d-inline-block mt-2" href="https://www.google.com/maps/search/?api=1&amp;query=-0.9897689990006812%2C131.36373197496525" target="_blank" rel="noopener noreferrer">Buka lokasi di Google Maps</a>
+                    @endunless
                 </section>
             </div>
             <hr class="border-light opacity-25 my-4">
-            <p class="small footer-copy mb-0">&copy; {{ date('Y') }} BKDD Kabupaten Sorong. Sistem Informasi Registrasi Digital UD-UPKP.</p>
+            <p class="small footer-copy text-center mb-0">&copy; {{ date('Y') }} BKDD Kabupaten Sorong.</p>
         </div>
     </footer>
     @endif

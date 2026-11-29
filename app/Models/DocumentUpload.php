@@ -50,6 +50,11 @@ class DocumentUpload extends Model
         return $query->where('terbaru', true);
     }
 
+    public function canPreview(): bool
+    {
+        return in_array($this->tipe_mime, ['application/pdf', 'image/jpeg', 'image/png'], true);
+    }
+
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'pemilik_id');

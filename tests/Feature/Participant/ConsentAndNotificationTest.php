@@ -5,7 +5,6 @@ namespace Tests\Feature\Participant;
 use App\Domain\Applications\Enums\ApplicationStatus;
 use App\Domain\Applications\Services\ApplicationNotificationService;
 use App\Http\Middleware\ExpireIdleSession;
-use App\Models\Consent;
 use App\Models\InAppNotification;
 use App\Models\Registration;
 use App\Models\User;
@@ -30,9 +29,8 @@ final class ConsentAndNotificationTest extends TestCase
         ]);
         $response->assertRedirect(route('participant.dashboard'));
         $user = User::where('nip', '199001012020121001')->firstOrFail();
-        $consent = Consent::where('pengguna_id', $user->id)->where('jenis', 'privacy')->firstOrFail();
-        self::assertSame('1.0', $consent->versi_teks);
-        self::assertNotNull($consent->disetujui_pada);
+        self::assertSame('1.0', $user->versi_privasi_disetujui);
+        self::assertNotNull($user->privasi_disetujui_pada);
     }
 
     public function test_status_notification_is_internal_status_specific_and_owned(): void

@@ -47,7 +47,7 @@ final class HomeContentTest extends TestCase
             ->assertSee('+62 822-2709-4945')
             ->assertSee('Kantor Bupati Jl. Klamono Aimas II Km. 24 Sorong')
             ->assertSee('www.google.com/maps/embed', false)
-            ->assertSee('Buka lokasi di Google Maps')
+            ->assertDontSee('Buka lokasi di Google Maps')
             ->assertDontSee('Simulasi CAT')->assertDontSee('Materi belajar')
             ->assertDontSee('Diklat PIM')->assertDontSee('2 rangkap')
             ->assertDontSee('Surat uraian tugas');

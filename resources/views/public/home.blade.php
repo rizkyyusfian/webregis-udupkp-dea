@@ -4,7 +4,7 @@
 
 @section('content')
     @php
-        $registrationUrl = match (auth()->user()?->peran) {
+        $registrationUrl = match (($offlinePublic ?? false) ? null : auth()->user()?->peran) {
             \App\Domain\Accounts\Enums\UserRole::Admin => route('admin.dashboard'),
             \App\Domain\Accounts\Enums\UserRole::Participant => route('participant.pendaftaran.create'),
             default => route('participant.register'),
@@ -53,6 +53,18 @@
         </div>
     </section>
 
+    <aside class="container py-4" data-pwa-install hidden aria-label="Pasang aplikasi">
+        <div class="border-bottom pb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <h2 class="h6 mb-1">Akses lebih mudah dari layar utama</h2>
+                <p class="small text-body-secondary mb-0">Pasang UD-UPKP di perangkat Anda. Registrasi tetap memerlukan koneksi internet.</p>
+                <p class="small mb-0 mt-2" data-pwa-ios hidden>Di Safari, buka menu Bagikan, lalu pilih Tambahkan ke Layar Utama.</p>
+                <p class="small mb-0" role="status"></p>
+            </div>
+            <button class="btn btn-outline-primary" type="button" hidden>Pasang aplikasi</button>
+        </div>
+    </aside>
+
     <section class="public-information py-5 py-lg-6" id="informasi" aria-labelledby="informasi-title">
         <div class="container">
             <header class="section-intro text-center mx-auto mb-5">
@@ -94,11 +106,11 @@
                         <section>
                             <h4 class="h5 text-primary mb-3">B. Berkas Digital</h4>
                             <ul class="requirement-list">
-                                <li>SK kenaikan pangkat terakhir — PDF, maksimal 5 MB.</li>
-                                <li>SK pindah atau mutasi — PDF, maksimal 5 MB; khusus pegawai yang baru mutasi.</li>
-                                <li>SK jabatan struktural — PDF, maksimal 5 MB; sesuai kondisi jabatan peserta.</li>
+                                <li>SK kenaikan pangkat terakhir — PDF, maksimal 2 MB.</li>
+                                <li>SK pindah atau mutasi — PDF, maksimal 2 MB; khusus pegawai yang baru mutasi.</li>
+                                <li>SK jabatan struktural — PDF, maksimal 2 MB; sesuai kondisi jabatan peserta.</li>
                                 <li>Pas foto terbaru berlatar merah dengan pakaian khaki — JPG/PNG, maksimal 2 MB.</li>
-                                <li>UD II wajib mengisi judul dan mengunggah makalah — PDF, maksimal 5 MB.</li>
+                                <li>UD II wajib mengisi judul dan mengunggah makalah — PDF, maksimal 2 MB.</li>
                                 <li>Biodata peserta dibuat otomatis dari data yang diisi pada formulir.</li>
                                 <li>Peserta dari luar Instansi Pemerintah Kabupaten Sorong wajib melampirkan ANJAB, ABK, dan RPJMD instansi asal.</li>
                             </ul>
@@ -125,14 +137,14 @@
                         <section>
                             <h4 class="h5 text-primary mb-3">B. Berkas Digital</h4>
                             <ul class="requirement-list requirement-list--columns">
-                                <li>SK kenaikan pangkat terakhir — PDF, maksimal 5 MB.</li>
-                                <li>SK pindah atau mutasi — PDF, maksimal 5 MB; khusus pegawai yang baru mutasi.</li>
-                                <li>SK jabatan terakhir — PDF, maksimal 5 MB; khusus peserta yang menduduki jabatan.</li>
-                                <li>Ijazah terakhir dan transkrip nilai — masing-masing PDF, maksimal 5 MB.</li>
-                                <li>Rekomendasi atau surat izin belajar dari Bupati Sorong — PDF, maksimal 5 MB.</li>
-                                <li>Screenshot profil web <a href="https://pddikti.kemdiktisaintek.go.id/" target="_blank" rel="noopener noreferrer">PDDIKTI</a> — JPG/PNG, maksimal 2 MB; untuk D-III, D-IV/S-1, S-2, dan S-3.</li>
+                                <li>SK kenaikan pangkat terakhir — PDF, maksimal 2 MB.</li>
+                                <li>SK pindah atau mutasi — PDF, maksimal 2 MB; khusus pegawai yang baru mutasi.</li>
+                                <li>SK jabatan terakhir — PDF, maksimal 2 MB; khusus peserta yang menduduki jabatan.</li>
+                                <li>Ijazah terakhir dan transkrip nilai — masing-masing PDF, maksimal 2 MB.</li>
+                                <li>Rekomendasi atau surat izin belajar dari Bupati Sorong — PDF, maksimal 2 MB.</li>
+                                <li>Screenshot profil web <a href="https://pddikti.kemdiktisaintek.go.id/" target="_blank" rel="noopener noreferrer">PDDIKTI</a> — JPG/PNG/PDF, maksimal 2 MB; untuk D-III, D-IV/S-1, S-2, dan S-3.</li>
                                 <li>Pas foto terbaru berlatar merah dengan pakaian khaki — JPG/PNG, maksimal 2 MB.</li>
-                                <li>Makalah — PDF, maksimal 5 MB; khusus UPKP S-1, S-2, dan S-3.</li>
+                                <li>Makalah — PDF, maksimal 2 MB; khusus UPKP S-1, S-2, dan S-3.</li>
                                 <li>Biodata peserta dibuat otomatis dari data yang diisi pada formulir.</li>
                                 <li>Peserta dari luar Instansi Pemerintah Kabupaten Sorong wajib melampirkan ANJAB, ABK, dan RPJMD instansi asal.</li>
                             </ul>

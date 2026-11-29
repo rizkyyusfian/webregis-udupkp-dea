@@ -8,6 +8,7 @@ use App\Exports\ApplicationReportExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ApplicationReportRequest;
 use App\Models\ExamCategory;
+use App\Models\Registration;
 use App\Models\RegistrationPeriod;
 use App\Models\UpkpLevel;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -30,6 +31,17 @@ final class ReportController extends Controller
             'categories' => ExamCategory::query()->orderBy('urutan')->get(),
             'levels' => UpkpLevel::query()->orderBy('urutan')->get(),
             'statuses' => ApplicationStatus::cases(),
+        ]);
+    }
+
+    public function detail(Registration $registration): View
+    {
+        $registration->load(['period', 'category', 'upkpLevel', 'participant.participantProfile.institution', 'participant.participantProfile.workUnit', 'latestSubmission']);
+
+        return view('admin.applications.review', [
+            'registration' => $registration,
+            'submission' => $registration->latestSubmission,
+            'readOnly' => true,
         ]);
     }
 

@@ -1,8 +1,6 @@
 @extends('pdf.layout')
 
 @section('content')
-    <h1>Biodata Peserta Ujian Dinas Tingkat II</h1>
-    <p class="subtitle">Data berasal dari snapshot pengajuan yang telah dikirim.</p>
     @include('pdf.partials.biodata-common')
     <h2>Jabatan dan Makalah</h2>
     <table class="data-table">

@@ -13,7 +13,7 @@
     $selectedOption = collect($options)->first(fn ($option) => (string) $option['value'] === (string) $selected);
 @endphp
 <div class="combobox" data-combobox>
-    <label class="form-label fw-semibold" for="{{ $id }}-search">{{ $label }} @if($required)<span aria-hidden="true">*</span>@endif</label>
+    <label class="form-label fw-semibold" for="{{ $id }}-search">{{ $label }} @if($required)<span class="text-danger" aria-hidden="true">*</span>@endif</label>
     <input
         class="form-control combobox-search @if($error) is-invalid @endif"
         id="{{ $id }}-search"
