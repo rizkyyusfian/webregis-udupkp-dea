@@ -70,3 +70,7 @@ Registrasi, login, unggahan, dan pratinjau dokumen tetap memerlukan internet. Sa
 Pemeriksaan perangkat sebelum rilis: buka beranda melalui HTTPS, pasang aplikasi, buka dari layar utama, coba login dan registrasi, matikan koneksi untuk melihat halaman offline, lalu aktifkan koneksi dan muat ulang. Pengujian browser otomatis tidak menggantikan pemeriksaan instalasi pada Android/iOS fisik.
 
 Salinan publik dan aset tampilannya disiapkan saat service worker dipasang, lalu diperbarui ketika beranda atau privasi dikunjungi online. Peta, tautan eksternal, dan unduhan memerlukan internet. Cache bisa dihapus browser; bila salinan tidak tersedia, halaman offline umum tetap menjadi fallback. Gunakan build produksi (`npm run build`) untuk menguji offline; aset Vite dev server tidak disimpan.
+
+## Author
+
+Muhammad Rizky Yusfian Yusuf ([@rizkyyusfian](https://github.com/rizkyyusfian)). [MIT](LICENSE) covers original contributions only. Third-party assets, datasets and dependencies retain their own terms.
